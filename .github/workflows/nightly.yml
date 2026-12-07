@@ -25,6 +25,8 @@ jobs:
       - name: Live tests (only when the ANTHROPIC_API_KEY secret is set)
         if: env.ANTHROPIC_API_KEY != ''
         run: python -m pytest -q -m live || [ $? -eq 5 ]
+      - name: Verify warehouse export and report on 10,000 synthetic spans
+        run: python -m integrations.warehouse.benchmark --spans 10000
       - name: Runaway benchmark
         run: python -m eval.harness
       - name: Judge benchmark (fallback; Claude too when the key is set)

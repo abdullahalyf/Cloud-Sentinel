@@ -1,0 +1,16 @@
+services:
+  n8n:
+    image: n8nio/n8n:1.110.1
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      - CS_WEBHOOK_SECRET=${CS_WEBHOOK_SECRET:?Set CS_WEBHOOK_SECRET in your environment}
+      - CS_ALERT_SLACK_CHANNEL=${CS_ALERT_SLACK_CHANNEL:?Set CS_ALERT_SLACK_CHANNEL in your environment}
+      - CS_ALERT_EMAIL_FROM=${CS_ALERT_EMAIL_FROM:-}
+      - CS_ALERT_EMAIL_TO=${CS_ALERT_EMAIL_TO:-}
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+volumes:
+  n8n_data:

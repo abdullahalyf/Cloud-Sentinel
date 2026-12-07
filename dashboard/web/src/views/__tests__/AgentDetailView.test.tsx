@@ -6,9 +6,11 @@ import { AgentDetailView } from '../AgentDetailView';
 import { api, ApiError } from '../../api/client';
 import { ToastProvider } from '../../components/Toast';
 
-vi.mock('../../api/client', () => ({
+vi.mock('../../api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../api/client')>()),
   api: {
     getAgent: vi.fn(),
+    getSimilarIncidents: vi.fn().mockResolvedValue({ enabled: false, k: 3, items: [] }),
     getAgentNodes: vi.fn(),
     getMemoryHistory: vi.fn(),
     getToolCalls: vi.fn(),

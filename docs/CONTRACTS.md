@@ -1,4 +1,4 @@
-# CONTRACTS v2 — frozen on Day 1 (2026-11-05)
+# CONTRACTS v3 — frozen on Day 1 (2026-11-05), v3 on 2026-12-01 (final round, §12)
 
 These are the **only** ways the five layers talk to each other. The code version of this file is
 `shared/contracts.py` (dataclasses + constants) and `telemetry/db/schema.sql` (tables).
@@ -8,7 +8,7 @@ If the code and this doc disagree, **the code wins** — and open an issue.
 Only Alif or Taseen edit `shared/`. Adding an *optional* field with a default is a minor change
 (1 approval); renaming or removing anything is a major change (both approve + everyone notified).
 
-`CONTRACT_VERSION = 2`
+`CONTRACT_VERSION = 3` (v3 adds the final-round API, §12 C2 and C3)
 
 ---
 
@@ -46,9 +46,10 @@ Tests live **inside the owner's folder**: `brain/tests/`, `telemetry/tests/`, `e
 | Var | Default | Used by | Meaning |
 |---|---|---|---|
 | `ANTHROPIC_API_KEY` | "" | brain | Claude judge. Empty → fallback judge |
-| `JUDGE_PROVIDER` | `auto` | brain | `auto` (claude if key, else gemini if key, else fallback) · `claude` · `gemini` · `fallback` |
+| `JUDGE_PROVIDER` | `auto` | brain | `auto` (claude if key, else gemini if key, else fallback) · `claude` · `gemini` · `ollama` · `openai_compat` · `fallback`. `auto` never picks `ollama` or `openai_compat` |
 | `CLAUDE_MODEL` | `claude-haiku-5-5` | brain | judge model |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | "", `gemini-3.8-flash` | brain | optional judge |
+| `OPENAI_COMPAT_BASE_URL`, `OPENAI_COMPAT_API_KEY`, `OPENAI_COMPAT_MODEL` *(final round, TM-2)* | "", "", "" | brain | judge for any OpenAI-compatible service (OpenAI, DeepSeek, Groq, OpenRouter), used only with `JUDGE_PROVIDER=openai_compat`. The base URL is the part before `/chat/completions`. The key is secret: never log it |
 | `SUPABASE_URL`, `SUPABASE_KEY` | "" | store | both set → Supabase, else SQLite |
 | `LOCAL_DB_PATH` | `data/cloudsentinel.db` | store | SQLite file |
 | `CS_API_URL` | `http://localhost:8000` | dashboard, sdk, mcp | where the C2 API is |
@@ -202,7 +203,7 @@ Every table has `id` (auto increment). Columns marked JSON are TEXT containing J
 | `spans` | trace_id, span_id, parent_span_id, agent_id, operation, name, provider, model, input_tokens, output_tokens, cost_usd, tool_name, tool_args (JSON), prompt_preview, prompt_hash, task_id, task_status, status (`ok`·`error`), error_type, start_ts, end_ts, duration_ms, detail (JSON; `graph_node`: `{node, step, framework, changed, next}`, else `{}`), created_at | collector / fake fleet | brain, api, eval |
 | `agent_metrics` | agent_id, state, tokens_per_min, usd_per_min, calls_per_sec, total_tokens, spend_usd, budget_usd, exact_repeats, loop_score, tool_cycle (0/1), memory_mb, memory_pct, created_at | brain | api, eval |
 | `alerts` | agent_id, severity (`info`·`warning`·`critical`), rule, message, created_at | brain | api |
-| `verdicts` | agent_id, source (`claude`·`gemini`·`fallback`), action (`KILL`·`PAUSE`·`WARN`·`IGNORE`), confidence, pattern, reason, suggested_fix, latency_ms, created_at | brain | api, eval |
+| `verdicts` | agent_id, source (`claude`·`gemini`·`ollama`·`openai_compat`·`fallback`), action (`KILL`·`PAUSE`·`WARN`·`IGNORE`), confidence, pattern, reason, suggested_fix, latency_ms, created_at, provider *(v3)*, similar_incidents (JSON) *(v3)* | brain | api, eval |
 | `actions` | agent_id, action (see enum), actor (`rules`·`claude`·`gemini`·`fallback`·`human`·`policy`·`mcp`), reason, usd_saved_estimate, tokens_saved_estimate, created_at | brain, api | api, eval |
 | `commands` | agent_id, command (`KILL`·`PAUSE`·`RESUME`·`RESTART`·`GO_ROGUE`·`SET_BUDGET`), params (JSON), requested_by (`dashboard`·`mcp`·`terminal`·`eval`), reason, status (`pending`·`done`·`failed`), result, created_at | api | brain |
 | `agent_memory` (append-only versions) | agent_id, version, content (JSON object), edited_by (`agent`·`human`·`mcp`), reason, created_at | api | api (SDK via API) |
@@ -248,7 +249,7 @@ Interactive docs at `/docs`. Errors: `{"detail": "..."}` with 400/404/409.
 
 | Method + path | Body → Response | Caller |
 |---|---|---|
-| `GET /v1/health` | → `{"ok": true, "mode": "fake"|"docker"|"k8s"|"mock", "judge": "claude"|"gemini"|"fallback", "contract": 2}` | all |
+| `GET /v1/health` | → `{"ok": true, "mode": "fake"|"docker"|"k8s"|"mock", "judge": "claude"|"gemini"|"ollama"|"openai_compat"|"fallback", "contract": 3}` | all |
 | `GET /v1/health` *(added 8 Nov, A8)* | the same, plus `"workers": [{"worker_id", "started_at", "last_seen", "agents_owned", "pid"}]` and `"agents_total": int` — one entry per live worker, and how many agents the fleet has between them | all |
 | `GET /v1/fleet` | → `{"agents": [AgentView]}` | dashboard, mcp |
 | `GET /v1/agents/{id}` | → `{"agent": AgentView, "spans": [SpanRow ≤50], "verdicts": [VerdictRow ≤10], "memory": MemoryRow|null}` | dashboard, mcp |
@@ -266,7 +267,7 @@ Interactive docs at `/docs`. Errors: `{"detail": "..."}` with 400/404/409.
 | `GET /v1/tool-calls?status=pending` | → `{"items": [ToolCallRow]}` | dashboard, mcp |
 | `POST /v1/tool-calls/{call_id}/decision` | `{"decision": "allow"|"deny"|"rewrite","final_args":{}|null,"decided_by","reason"}` → `ToolCallRow` | dashboard, mcp |
 | `GET /v1/tool-risk?agent_id=` *(added 8 Nov, A14)* | → `ToolRiskReport` (below) — what a human has approved, per (agent, tool, args) | dashboard, mcp |
-| `GET /v1/incidents/{id}/postmortem` *(added 8 Nov, B2)* | → `PostmortemReport` (below) — the structured postmortem of one incident | dashboard, mcp |
+| `GET /v1/incidents/{id}/postmortem` | → `PostmortemReport` (below) plus nullable `archive_url`. With token authentication, the URL opens the latest published private Markdown archive for one hour. | dashboard, mcp |
 | `GET /v1/incidents/{id}/postmortem.md` *(added 8 Nov, B2)* | → the same postmortem as markdown (`text/markdown`) | dashboard, mcp |
 | `GET /v1/heal-proposals?status=&agent_id=&limit=50` *(added 8 Nov)* | → `{"items": [HealProposalRow]}` | dashboard, mcp |
 | `POST /v1/heal-proposals/{id}/decision` *(added 8 Nov)* | `{"decision": "apply"|"reject","reason","requested_by"}` → `HealProposalRow` | dashboard, mcp |
@@ -281,6 +282,7 @@ Interactive docs at `/docs`. Errors: `{"detail": "..."}` with 400/404/409.
 | `POST /v1/security/tools` *(added 8 Nov, B8)* | `{"registry": str, "tools": [{"name", "description"}], "reported_by": str}` → `SecurityToolsView` (below) — a registry reports the tools it serves; the brain checks the **descriptions** and answers with the verdict on each | mcp, dashboard |
 | `GET /v1/security/tools?registry=&status=` *(added 8 Nov, B8)* | → `SecurityToolsView` (below) — what the brain found in the tools the registries serve. `status=poisoned` filters to the ones that tried to steer the agent | dashboard, mcp |
 | `GET /v1/security/report` *(added 8 Nov, B8)* | → `SecurityReportView` (below) — the findings of the last scan: what fired, how bad it was, and **why** | dashboard, mcp |
+| `GET /v1/agents/{id}/similar-incidents` · `GET /v1/incidents/{id}/similar` · `GET /v1/judge/providers` · `GET`/`PUT /v1/alerts/config` · `POST /v1/alerts/test` · `GET /v1/memory/search` · `GET /v1/memory/recent` *(v3, final round)* | see §12 C2 | dashboard, mcp |
 | `WS /v1/stream` | server pushes `{"type": "metric"|"verdict"|"action"|"alert"|"tool_call","data":{...}}` | optional clients |
 
 **`PolicyView`** *(added 8 Nov)* — the policy actually in force:
@@ -778,6 +780,11 @@ so it installs on its own (a laptop, Claude Desktop, a container that has never 
 | `get_roi_report` | — | RoiReport | no |
 | `get_policy` *(added 8 Nov)* | — | PolicyView (the policy in force) | no |
 | `validate_policy` *(added 8 Nov)* | `yaml: str` | `{"ok": bool, "errors": [...]}` | no |
+| `find_similar_incidents` *(v3, TM-5)* | `agent_id?` or `text?`, `k=3` | `SimilarView` or `MemorySearchView` (§12 C2): with `agent_id` it calls `GET /v1/agents/{id}/similar-incidents`, with `text` `GET /v1/memory/search`. Also in read-only mode | no |
+
+**18 tools** from contract v3 (17 before; `find_similar_incidents` lands with TM-5). TM-5 also adds two
+read-only MCP resources: `postmortem://{incident_id}` (`GET /v1/incidents/{id}/postmortem.md`) and
+`memory://recent` (`GET /v1/memory/recent`).
 
 `requested_by` / `decided_by` / `edited_by` = `"mcp"` for everything sent through MCP (audit trail).
 
@@ -929,3 +936,212 @@ path traversal, a URL to a host that is not on `CS_INJECTION_ALLOWED_HOSTS`, too
 
 The judge's `pattern` may now be `unsafe_tool_input` as well as `prompt_injection` (both added to
 `shared.contracts.PATTERNS`).
+
+---
+
+## 12. Final-round contracts
+
+The ownership table in §1 records the preliminary round. For final-round work on the fork's `final-dev`, Tamjid owns `brain/` (`tamjid/*`), Alif owns `dashboard/` (`alif/*`), and Fojle owns `telemetry/` and `integrations/` (`fojle/*`). Orin has a read-only PR reporting task. Alif and Taseen continue to own shared contracts.
+
+C1–C4 below describe the final-round interfaces. Contract v3 (`shared.contracts.CONTRACT_VERSION = 3`) fixes the C2 and C3 shapes; the mock serves them first and the brain follows in TM-4 (the mock may lead the real API, see the parity test).
+
+### C1: Incident memory API (Fojle provides, Tamjid + Alif consume)
+Python module `telemetry/memory/` (Fojle):
+```python
+@dataclass
+class MemoryDoc:
+    doc_id: str            # e.g. "incident:42" or "postmortem:42" or "import:abc"
+    kind: str              # "incident" | "verdict" | "postmortem" | "import"
+    agent_id: str | None
+    pattern: str | None    # e.g. "infinite_loop", "token_bomb", "risky_tool"
+    text: str              # what gets embedded (symptoms + root cause + fix)
+    fix: str | None        # the patch / action that worked
+    outcome: str | None    # "healed" | "killed" | "approved" | "denied" | ...
+    created_at: str
+
+@dataclass
+class MemoryMatch:
+    doc: MemoryDoc
+    score: float           # fused score 0..1
+    vector_score: float
+    keyword_score: float
+
+def index_doc(doc: MemoryDoc) -> None: ...
+def search_similar(query: str, k: int = 3, *, pattern: str | None = None,
+                   exclude_doc_ids: set[str] | None = None) -> list[MemoryMatch]: ...
+```
+- Works with **Supabase (pgvector + Postgres full-text)** and falls back to **SQLite (FTS5 + numpy cosine)** with no setup. Tests must run offline.
+- Embeddings via `CS_EMBED_PROVIDER = gemini | ollama | hash` (`hash` = deterministic offline fallback for tests and the `--fake` demo).
+
+#### C1 configuration and failure handling
+
+Shared settings expose the following environment variables. Provider names are
+case-insensitive. An empty embedding model selects the provider's default model.
+
+| Environment variable | Settings attribute | Default |
+|---|---|---|
+| `CS_MEMORY_ENABLED` | `memory_enabled` | `false` |
+| `CS_EMBED_PROVIDER` | `embed_provider` | `hash` |
+| `CS_EMBED_MODEL` | `embed_model` | empty |
+| `CS_MEMORY_K` | `memory_k` | `3` |
+| `CS_MEMORY_MIN_SCORE` | `memory_min_score` | `0.15` |
+| `CS_MEMORY_MIN_VECTOR_SCORE` | `memory_min_vector_score` | `0.15` |
+| `OLLAMA_URL` | `ollama_url` | `http://127.0.0.1:11434` |
+| `OLLAMA_MODEL` | `ollama_model` | `qwen2.5:3b` |
+| `CS_EMBED_TIMEOUT_SECONDS` | `embed_timeout_seconds` | `5` |
+
+The following behavior is the agreed target for the FJ-1 follow-up implementation.
+Callers enable retrieval only when `memory_enabled` is true. When disabled, public
+`index_doc` does nothing and public `search_similar` returns `[]`. Explicit backend
+instances remain available for isolated tests. Calls without an explicit result
+limit use `memory_k`; a limit of zero returns no results. Negative configured limits
+are clamped to zero. Fused scores are normalized to 0..1 and results below
+`memory_min_score` are omitted. The configured threshold is clamped to 0..1.
+Results whose raw cosine `vector_score` is below `memory_min_vector_score` are
+also omitted, before the result limit is applied. This separate setting is
+clamped to 0..1; its default 0.15 is an initial retrieval floor, not a calibrated
+confidence or a guarantee that a fix is safe to reuse. At zero, keyword matches
+with negative vector similarity are still omitted. Retrieval and applicability
+of a fix are separate decisions; calibrate the floor for each embedding model.
+
+Provider transport, HTTP and invalid-response errors are wrapped in
+`telemetry.memory.MemoryUnavailable`, with the original error retained as its cause.
+Failed embeddings must leave existing documents intact. Callers may catch this
+exception and continue without retrieved context. Dimension incompatibility remains
+a `ValueError` identifying affected documents and dimensions.
+
+Ollama embeddings and the local judge share `ollama_url`; `ollama_model` selects
+the judge model and `embed_model` selects the embedding model. Configure the embedding
+timeout below the judge timeout. Defaults are 5 and 8 seconds respectively. The
+embedding timeout has a 0.1-second lower bound. These configuration changes supply
+the settings; the telemetry follow-up implements the behavior above.
+
+### C2: Final-round REST API (contract v3)
+
+Tamjid implements the endpoints in the brain (`brain/api.py`, TM-4). The mock (`shared/mocks/mock_api.py`)
+serves the same shapes with fake data, built by the same functions in `shared/contracts.py`
+(`similar_view`, `judge_providers_view`, `alerts_config_view`, `alert_test_result`, `memory_search_view`,
+`memory_recent_view`). Every endpoint uses the same auth as the rest of the API (`X-CS-Token` when
+`CS_API_TOKEN` is set) and the same errors (`{"detail": "..."}` with 400 or 404). `POST /v1/memory/import`
+is Fojle's and is not part of this list.
+
+| Method and path | Response |
+|---|---|
+| `GET /v1/agents/{agent_id}/similar-incidents?k=3` | `SimilarView` with `agent_id`. Built from the agent's current state (the same query the judge uses, TM-3). 404 for an unknown agent |
+| `GET /v1/incidents/{incident_id}/similar?k=3` | `SimilarView` with `incident_id`. Built from the incident's post-mortem; the incident's own docs (`postmortem:<id>`, its chunks, `incident:<id>`) are never in the items. 404 for an unknown incident |
+| `GET /v1/judge/providers` | `JudgeProvidersView` |
+| `GET /v1/alerts/config` | `AlertsConfigView` |
+| `PUT /v1/alerts/config` | body `{"enabled"?: bool, "min_severity"?: "warn"|"critical", "webhook_url"?: str}` → `AlertsConfigView`. 400 for a bad value |
+| `POST /v1/alerts/test` | `AlertTestResult` |
+| `GET /v1/memory/search?q=&k=3` *(read-only, for TM-5)* | `MemorySearchView`. 400 when `q` is empty or longer than 500 characters |
+| `GET /v1/memory/recent?limit=20` *(read-only, for TM-5)* | `MemoryRecentView` |
+
+`k` is limited to 1..10 and `limit` to 1..100: a smaller or larger value is clamped, not refused.
+
+```
+SimilarView = {
+  "agent_id": str,               # GET /v1/agents/{id}/similar-incidents
+  # or "incident_id": int,       # GET /v1/incidents/{id}/similar
+  "enabled": bool,               # false when CS_MEMORY_ENABLED is off; items is then []
+  "k": int,                      # the k used, after clamping
+  "items": [SimilarItem]         # best first, at most k
+}
+SimilarItem = {                  # a C1 MemoryMatch
+  "doc": MemoryDocView,
+  "score": float,                # the fused score, 0..1
+  "vector_score": float,
+  "keyword_score": float,
+  "postmortem_url": str|null     # "/v1/incidents/42/postmortem" for postmortem:42, postmortem:42#n
+                                 # and incident:42; null for other docs
+}
+MemoryDocView = {                # a C1 MemoryDoc, without the embedding
+  "doc_id": str, "kind": str, "agent_id": str|null, "pattern": str|null,
+  "text": str,                   # at most 1,000 characters
+  "fix": str|null, "outcome": str|null, "created_at": str
+}
+JudgeProvidersView = {
+  "active": str,                 # the provider the brain uses now (settings.judge)
+  "providers": [{"name": "claude"|"gemini"|"ollama"|"openai_compat"|"fallback",
+                 "configured": bool, "model": str, "active": bool}]   # always in this order
+}
+AlertsConfigView = {
+  "enabled": bool,
+  "min_severity": "warn"|"critical",
+  "webhook_host": str|null,      # host[:port] only; never the path, the query or a password
+  "secret_set": bool             # never the secret itself
+}
+AlertTestResult = {"ok": bool, "status": int|null, "error": str}
+MemorySearchView = {"q": str, "k": int, "enabled": bool, "items": [SimilarItem]}
+MemoryRecentView = {"limit": int, "enabled": bool, "items": [MemoryDocView]}   # newest first
+```
+
+**Judge providers.** `configured` means the provider has what it needs to be asked: `claude` an
+Anthropic key, `gemini` a Gemini key, `ollama` an `OLLAMA_URL`, `openai_compat` all three
+`OPENAI_COMPAT_*` values, `fallback` always. `model` is the configured model name (`""` for the
+fallback). No key and no URL is ever in the answer.
+
+**Alerts.** `PUT /v1/alerts/config` changes the settings for the running brain only (a runtime
+override, lost on restart; `.env` stays the source on start). Only the fields in the body change.
+`webhook_url` must be `https://`, or `http://` for `localhost`, `127.0.0.1` or `::1` only, with no user
+or password in it; `""` removes the webhook (delivery is then off). The signing secret can only be set
+in `.env` (`CS_WEBHOOK_SECRET`). `POST /v1/alerts/test` sends one signed test event through Fojle's
+emitter (C4) with its short timeout, also while `enabled` is false, so a webhook can be checked before
+it is turned on. Without a webhook URL or secret the answer is `ok: false` with the reason in `error`.
+`shared.contracts.validate_webhook_url()` is the one validation the mock and the brain both use.
+
+**Needed from Fojle before TM-4 can finish** (FJ, not in this PR):
+- `telemetry.memory`: a way to list the newest memory docs, e.g. `recent_docs(limit) -> list[MemoryDoc]`,
+  newest first, on SQLite and Supabase. `GET /v1/memory/recent` needs it.
+- `integrations.alerts.emitter`: send one test event and say what happened, e.g.
+  `send_test(timeout=3.0) -> {"ok", "status", "error"}`; and use the runtime override of
+  `PUT /v1/alerts/config` (enabled, min_severity, webhook_url) instead of only `settings`.
+- A new migration in `telemetry/db/migrations/`: the two C3 columns below, for existing Supabase projects,
+  **and** an updated `fj3_insert_verdict` function. It lists the verdict columns by name, so without the
+  update it silently drops `provider` and `similar_incidents` from PAUSE and KILL verdicts.
+
+### C3: Verdict fields (contract v3)
+
+`VerdictRow` (and so every verdict in `/v1/verdicts`, `/v1/agents/{id}` and `AgentView.last_verdict`) has
+two optional fields:
+
+- `provider: str`: the judge provider that was asked (`claude`, `gemini`, `ollama`, `openai_compat`,
+  `fallback`). `source` says who answered: a failed LLM call has `source: "fallback"`.
+- `similar_incidents: list[{doc_id, score, fix}]`: the past incidents the LLM judge read (TM-3). `[]`
+  when memory is off, and always for a fallback answer.
+
+Older verdicts, and stores whose table does not have the columns yet, omit them: read them as `""`
+and `[]`. The table columns are `provider text not null default ''` and
+`similar_incidents text not null default '[]'` (JSON text, decoded by the store like the other JSON
+columns). **An empty value is not written** (`VerdictRow.to_row()` leaves it out), so a Supabase project
+keeps working before its migration has run. The brain starts filling the fields (TM-4) only after the
+migration is applied.
+
+### C4: Alert webhook payload
+
+Fojle owns the emitter and the n8n receiver. Tamjid calls the emitter from the engine when alerts are enabled. Supported event names are `incident.opened`, `agent.paused`, `agent.killed`, `tool.held` and `agent.healed`.
+
+```json
+{
+  "event": "agent.paused",
+  "agent_id": "beta",
+  "severity": "warn",
+  "reason": "Repeated retries",
+  "dollars_saved": 1.23,
+  "dashboard_url": "https://example.invalid/agents/beta",
+  "ts": "2026-12-01T03:00:00Z"
+}
+```
+
+Use `warn` or `critical` for severity. Put the HMAC-SHA256 signature in the `X-CS-Signature` header, as specified by FJ-6. The sender signs the transmitted JSON body with `CS_WEBHOOK_SECRET` and the receiver verifies those raw bytes before processing the event. Agree on the header value encoding in the implementation PR. The emitter runs in the background with a 3-second request timeout and at most one retry. It keeps delivery failures out of the engine tick.
+
+Set `CS_DASHBOARD_URL` on the engine to the dashboard page on-call recipients
+should open. Its default is empty. The engine includes the configured value in
+the signed `dashboard_url` field consumed by the Slack and email workflow.
+
+Shared configuration provides `CS_ALERTS_ENABLED=false` (`alerts_enabled`),
+`CS_WEBHOOK_URL` (`webhook_url`), `CS_WEBHOOK_SECRET` (`webhook_secret`) and
+`CS_ALERT_MIN_SEVERITY=warn` (`alert_min_severity`). Empty URL or secret leaves
+delivery unavailable. The implementation uses lowercase hexadecimal HMAC-SHA256
+over the exact UTF-8 JSON bytes. The receiver checks the signature before using
+the payload. The emitter accepts `warn` and `critical` severities and filters
+below the configured minimum.

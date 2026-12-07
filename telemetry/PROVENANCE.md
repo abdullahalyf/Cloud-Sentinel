@@ -5,6 +5,13 @@ Checked on 16 Nov 2026 against the installed packages (`importlib.metadata`) and
 
 ## Data
 
+- `telemetry/memory/seed_data/demo_incidents.jsonl` contains 20 synthetic incidents
+  for the fictional company ShopBD. Their agent IDs, symptoms and outcomes are
+  invented for the demo. Seeded document IDs use the `demo:shopbd:` prefix.
+- `telemetry/memory/examples/incident-history.sample.csv` contains 20 fictional
+  import examples. Customer CSV/JSONL imports, when explicitly provided, are
+  separate user-supplied data and are not part of the bundled demo seed.
+
 - The simulated agents (`telemetry/simulators/agent.py`), the demo agents in `telemetry/examples/` and
   `telemetry/simulators/real_agent.py` use **synthetic data only**: made-up customers, order numbers
   (for example 4471) and messages. No real customer data.
@@ -19,6 +26,8 @@ Checked on 16 Nov 2026 against the installed packages (`importlib.metadata`) and
 | `telemetry/simulators/real_agent.py` | `claude-haiku-5-5` (env `CLAUDE_MODEL`) | `ANTHROPIC_API_KEY` | One real Claude call per customer question; no `temperature` is sent. |
 | Brain judge (`brain/judge.py`) | Claude: `CLAUDE_MODEL`, default `claude-haiku-5-5`; Gemini: `GEMINI_MODEL`, default `gemini-3.8-flash` | `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` | `JUDGE_PROVIDER=auto` picks Claude, else Gemini, else the rule-based `fallback`, which calls no model. |
 | OpenAI Agents demo (`telemetry/examples/openai_agents_refund.py`) | `fake-model` | no | An offline fake model with fixed answers. |
+| Incident memory (`telemetry/memory/embed.py`) | `hash-ngram-v2`, 384 dimensions | no | Deterministic local word and adjacent-word hashing, not a hosted model. `CS_EMBED_PROVIDER=hash` is the default. |
+| Incident memory, optional | `gemini-embedding-001` / `nomic-embed-text` | Gemini key / local Ollama | Provider and model are configurable; the recorded retrieval evaluation uses hash, not these models. Gemini requests 384 dimensions; Ollama dimensions depend on its model. |
 
 Without any API key the whole system runs on the `fallback` judge and the simulators.
 

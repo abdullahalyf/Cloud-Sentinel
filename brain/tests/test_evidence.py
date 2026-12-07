@@ -503,8 +503,8 @@ DRIFTS = [
     ),
     (
         "the tool count",
-        lambda t: t.replace("**17 tools**", "**18 tools**").replace(
-            "| Tools | **17** |", "| Tools | **18** |"),
+        lambda t: t.replace("**18 tools**", "**19 tools**").replace(
+            "| Tools | **18** |", "| Tools | **19** |"),
         "test_the_tool_count_in_the_pack_is_the_real_one",
     ),
     (

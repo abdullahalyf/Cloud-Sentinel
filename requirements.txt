@@ -4,6 +4,7 @@ PyYAML>=6.0
 httpx>=0.27
 # Brain: C2 API + MCP + judge
 fastapi>=0.115
+python-multipart>=0.0.20
 uvicorn>=0.30
 mcp>=2.0,<3          # MCP Python SDK v2 (MCPServer)
 anthropic>=0.60
@@ -15,7 +16,9 @@ opentelemetry-proto>=1.30
 # Runtime
 docker>=7.0
 # Store
+numpy==2.3.5           # FJ-1 float32 embeddings and cosine scoring (Python 3.11+)
 supabase>=2.0
+duckdb==1.4.3         # FJ-7 Parquet warehouse
 # Dashboard
 streamlit>=1.40
 pandas>=2.0

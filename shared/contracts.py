@@ -1,5 +1,5 @@
 """
-CloudSentinel — THE CONTRACT (v2). Human-readable version: docs/CONTRACTS.md.
+CloudSentinel — THE CONTRACT (v3). Human-readable version: docs/CONTRACTS.md.
 
 Every layer talks to every other layer ONLY through the shapes in this file.
 Owners: Alif + Taseen. Do NOT change silently — open a `contract/...` PR (see docs/BRANCHING.md).
@@ -16,7 +16,7 @@ from dataclasses import asdict, dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Literal, Optional, Protocol
 
-CONTRACT_VERSION = 2
+CONTRACT_VERSION = 3   # 3: the final-round API (CONTRACTS §12, C2 and C3)
 
 
 def utc_now_iso() -> str:
@@ -75,7 +75,7 @@ ACTION_TYPES = ("KILL", "PAUSE", "RESUME", "RESTART", "WARN", "SET_BUDGET",
 # first.
 DEGRADATION_LADDER = ("THROTTLE", "DOWNGRADE", "PAUSE", "KILL")
 
-Actor = Literal["rules", "claude", "gemini", "fallback", "human", "policy", "mcp",
+Actor = Literal["rules", "claude", "gemini", "ollama", "openai_compat", "fallback", "human", "policy", "mcp",
                 "brain:autoheal", "brain:toolrisk"]
 
 CommandType = Literal["KILL", "PAUSE", "RESUME", "RESTART", "GO_ROGUE", "SET_BUDGET"]
@@ -327,7 +327,7 @@ class InjectionVerdict:
 class VerdictRow(_Row):
     """The judge's decision about one suspicious agent. Table: verdicts"""
     agent_id: str
-    source: str                    # claude | gemini | fallback
+    source: str                    # claude | gemini | ollama | openai_compat | fallback (who answered)
     action: str                    # KILL | PAUSE | WARN | IGNORE
     confidence: float
     pattern: str
@@ -335,6 +335,21 @@ class VerdictRow(_Row):
     suggested_fix: str = ""
     latency_ms: float = 0.0
     created_at: str = field(default_factory=utc_now_iso)
+    # C3 (contract v3, optional): the judge provider that was asked, and the past incidents the
+    # LLM judge read: [{"doc_id", "score", "fix"}] (JSON text in the table).
+    provider: str = ""
+    similar_incidents: list = field(default_factory=list)
+
+    # The C3 columns are optional: an empty one is left out of the row, so a store whose table
+    # does not have the column yet (a Supabase project before its migration) keeps working.
+    _OPTIONAL_COLUMNS = ("provider", "similar_incidents")
+
+    def to_row(self) -> dict:
+        row = _Row.to_row(self)
+        for name in self._OPTIONAL_COLUMNS:
+            if not getattr(self, name):
+                row.pop(name, None)
+        return row
 
 
 @dataclass
@@ -490,7 +505,7 @@ _mark_flat(HealProposalRow, json_columns=("patch",))
 # encodes a dict to JSON text exactly as their old `to_row()` overrides did.
 _mark_flat(MetricRow)
 _mark_flat(AlertRow)
-_mark_flat(VerdictRow)
+_mark_flat(VerdictRow, json_columns=("similar_incidents",))
 _mark_flat(ActionRow)
 
 
@@ -1475,3 +1490,133 @@ def security_report_view(findings: Optional[list] = None, enabled: bool = True,
                    "by_severity": by_severity},
         "as_of": as_of,
     }
+
+
+
+# ── final round (CONTRACTS §12): C2 response shapes ─────────────────────────
+# The brain (brain/api.py) and the mock (shared/mocks/mock_api.py) both build their answers with
+# these functions, so the two cannot drift apart.
+
+JUDGE_PROVIDERS = ("claude", "gemini", "ollama", "openai_compat", "fallback")
+ALERT_SEVERITIES = ("warn", "critical")
+SIMILAR_K_DEFAULT, SIMILAR_K_MAX = 3, 10          # ?k= on the similar-incident and memory-search endpoints
+MEMORY_RECENT_DEFAULT, MEMORY_RECENT_MAX = 20, 100   # ?limit= on GET /v1/memory/recent
+MEMORY_QUERY_MAX_CHARS = 500                       # ?q= on GET /v1/memory/search
+MEMORY_TEXT_MAX_CHARS = 1000                       # a memory doc's text in an API answer
+_LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
+
+
+def clamp_k(k: Any, default: int = SIMILAR_K_DEFAULT, top: int = SIMILAR_K_MAX) -> int:
+    """`k` limited to 1..top. Something that is not a number gives the default."""
+    try:
+        return min(top, max(1, int(k)))
+    except (TypeError, ValueError):
+        return default
+
+
+def memory_doc_view(doc: Any) -> dict:
+    """A C1 MemoryDoc (object or dict) as JSON. The embedding never leaves the store; long text is cut."""
+    get = doc.get if isinstance(doc, dict) else lambda name, default=None: getattr(doc, name, default)
+    return {"doc_id": str(get("doc_id", "")), "kind": str(get("kind", "") or ""),
+            "agent_id": get("agent_id"), "pattern": get("pattern"),
+            "text": str(get("text", "") or "")[:MEMORY_TEXT_MAX_CHARS],
+            "fix": get("fix"), "outcome": get("outcome"), "created_at": str(get("created_at", "") or "")}
+
+
+def postmortem_link(doc_id: str) -> Optional[str]:
+    """The post-mortem URL of a memory doc that is an incident or its post-mortem, else None.
+
+    `postmortem:42`, `postmortem:42#3` (a chunk) and `incident:42` all link to
+    `/v1/incidents/42/postmortem`. Other docs (verdicts, demo or imported incidents) have none.
+    """
+    match = re.fullmatch(r"(?:postmortem|incident):(\d+)(?:#\d+)?", str(doc_id or ""))
+    return f"/v1/incidents/{match.group(1)}/postmortem" if match else None
+
+
+def similar_item(doc: Any, score: float, vector_score: float = 0.0, keyword_score: float = 0.0) -> dict:
+    """One C1 MemoryMatch as JSON, plus the link to its post-mortem."""
+    view = memory_doc_view(doc)
+    return {"doc": view, "score": round(float(score), 4), "vector_score": round(float(vector_score), 4),
+            "keyword_score": round(float(keyword_score), 4), "postmortem_url": postmortem_link(view["doc_id"])}
+
+
+def similar_view(items: list, k: int, enabled: bool, *, agent_id: Optional[str] = None,
+                 incident_id: Optional[int] = None) -> dict:
+    """GET /v1/agents/{id}/similar-incidents (with agent_id) or /v1/incidents/{id}/similar (incident_id)."""
+    view: dict = {"agent_id": agent_id} if incident_id is None else {"incident_id": int(incident_id)}
+    view.update({"enabled": bool(enabled), "k": int(k), "items": list(items)[:k] if enabled else []})
+    return view
+
+
+def judge_provider(name: str, configured: bool, model: str, active: bool) -> dict:
+    """One judge provider. Never a key, never a URL."""
+    return {"name": name, "configured": bool(configured), "model": str(model or ""), "active": bool(active)}
+
+
+def judge_providers_view(active: str, providers: list[dict]) -> dict:
+    """GET /v1/judge/providers: every provider in JUDGE_PROVIDERS order, and the active one."""
+    by_name = {p["name"]: p for p in providers}
+    return {"active": active, "providers": [by_name[n] for n in JUDGE_PROVIDERS if n in by_name]}
+
+
+def webhook_host(url: str) -> Optional[str]:
+    """The host (and port) of a webhook URL: what the API may show. Never the path, query or credentials."""
+    from urllib.parse import urlsplit
+
+    try:
+        parts = urlsplit(str(url or "").strip())
+        host = parts.hostname
+        port = parts.port
+    except ValueError:
+        return None
+    if not host:
+        return None
+    return f"{host}:{port}" if port else host
+
+
+def validate_webhook_url(url: str) -> str:
+    """"" when the URL may be used, else why not. "" (no webhook) is allowed: delivery is then off.
+
+    https for any host; plain http only for localhost, 127.0.0.1 or ::1; no user or password in the URL.
+    """
+    from urllib.parse import urlsplit
+
+    text = str(url or "").strip()
+    if not text:
+        return ""
+    if len(text) > 2048:
+        return "the webhook URL is too long"
+    try:
+        parts = urlsplit(text)
+        host = parts.hostname or ""
+        parts.port   # raises ValueError for a bad port
+    except ValueError:
+        return "the webhook URL is not a valid URL"
+    if parts.scheme not in ("https", "http") or not host:
+        return "the webhook URL must start with https://"
+    if parts.username or parts.password:
+        return "the webhook URL must not contain a user name or password"
+    if parts.scheme == "http" and host not in _LOCAL_HOSTS:
+        return "the webhook URL must use https (http is allowed only for localhost)"
+    return ""
+
+
+def alerts_config_view(enabled: bool, min_severity: str, webhook_url: str, secret_set: bool) -> dict:
+    """GET and PUT /v1/alerts/config. The webhook host only: never the full URL, never the secret."""
+    return {"enabled": bool(enabled), "min_severity": str(min_severity),
+            "webhook_host": webhook_host(webhook_url), "secret_set": bool(secret_set)}
+
+
+def alert_test_result(ok: bool, status: Optional[int] = None, error: str = "") -> dict:
+    """POST /v1/alerts/test: did one signed test event reach the webhook?"""
+    return {"ok": bool(ok), "status": int(status) if status is not None else None, "error": str(error or "")}
+
+
+def memory_search_view(q: str, k: int, enabled: bool, items: list) -> dict:
+    """GET /v1/memory/search?q=&k= (read-only, for TM-5)."""
+    return {"q": str(q), "k": int(k), "enabled": bool(enabled), "items": list(items)[:k] if enabled else []}
+
+
+def memory_recent_view(limit: int, enabled: bool, items: list) -> dict:
+    """GET /v1/memory/recent?limit= (read-only, for TM-5): newest first, MemoryDoc views."""
+    return {"limit": int(limit), "enabled": bool(enabled), "items": list(items)[:limit] if enabled else []}

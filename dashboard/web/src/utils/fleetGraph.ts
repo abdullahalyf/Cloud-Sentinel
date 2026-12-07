@@ -1,25 +1,36 @@
-import type { GraphEdge, GraphNode, GraphResponse } from '../api/types';
+import type { AgentView, GraphEdge, GraphNode, GraphResponse } from '../api/types';
 
 /** Layout for the fleet graph (D13): agents | tools | models, one column each, stable by id. */
 
 export interface PlacedNode extends GraphNode {
   x: number;
   y: number;
+  height: number;
 }
 
 const COLUMN: Record<GraphNode['kind'], number> = { agent: 0, tool: 1, model: 2 };
 export const COL_W = 300;
-export const ROW_H = 84;
+const NODE_HEIGHT = 76;
+const ROW_GAP = 16;
+export const CALL_LABEL_GAP = 26;
 
 export function layoutGraph(g: GraphResponse): PlacedNode[] {
   const cols: Record<number, GraphNode[]> = { 0: [], 1: [], 2: [] };
   g.nodes.forEach((n) => cols[COLUMN[n.kind] ?? 1].push(n));
-  const tallest = Math.max(1, ...Object.values(cols).map((c) => c.length));
+  const outgoing = new Map<string, number>();
+  for (const edge of g.edges) outgoing.set(edge.source, (outgoing.get(edge.source) ?? 0) + 1);
+  const height = (node: GraphNode) => Math.max(NODE_HEIGHT, (outgoing.get(node.id) ?? 0) * CALL_LABEL_GAP + 14);
+  const columnHeight = (nodes: GraphNode[]) => nodes.reduce((total, node) => total + height(node) + ROW_GAP, 0);
+  const tallest = Math.max(...Object.values(cols).map(columnHeight));
   const out: PlacedNode[] = [];
   Object.entries(cols).forEach(([c, nodes]) => {
     const sorted = [...nodes].sort((a, b) => a.id.localeCompare(b.id));
-    const offset = ((tallest - sorted.length) * ROW_H) / 2; // centre short columns
-    sorted.forEach((n, i) => out.push({ ...n, x: Number(c) * COL_W, y: offset + i * ROW_H }));
+    let y = (tallest - columnHeight(sorted)) / 2;
+    for (const node of sorted) {
+      const nodeHeight = height(node);
+      out.push({ ...node, x: Number(c) * COL_W, y, height: nodeHeight });
+      y += nodeHeight + ROW_GAP;
+    }
   });
   return out;
 }
@@ -30,4 +41,20 @@ export function cyclicEdges(edges: GraphEdge[]): GraphEdge[] {
 
 export function edgeWidth(e: GraphEdge): number {
   return e.in_cycle ? 3 : 1 + Math.min(3, e.count / 10);
+}
+
+/** The graph API supplies an agent-wide hint. Attribute a loop only to tools named in its verdict. */
+export function confirmedGraphEdges(graph: GraphResponse, agents: readonly AgentView[]): GraphEdge[] {
+  const fleet = new Map(agents.map((agent) => [agent.agent_id, agent]));
+  const tools = new Map(graph.nodes.filter((node) => node.kind === 'tool').map((node) => [node.id, node.label.toLowerCase()]));
+  const evidence = new Map<string, Set<string>>();
+  for (const agent of fleet.values()) {
+    const verdict = agent.last_verdict;
+    if (agent.state === 'healthy' || !verdict || verdict.action === 'IGNORE' || verdict.pattern !== 'infinite_loop') continue;
+    evidence.set(agent.agent_id, new Set(verdict.reason.toLowerCase().match(/[\w.-]+/g)?.map((word) => word.replace(/\.+$/, '')) ?? []));
+  }
+  return graph.edges.map((edge) => {
+    const tool = tools.get(edge.target);
+    return { ...edge, in_cycle: Boolean(tool && evidence.get(edge.source)?.has(tool)) };
+  });
 }

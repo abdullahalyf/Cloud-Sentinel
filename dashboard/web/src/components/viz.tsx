@@ -48,8 +48,8 @@ export const TooltipCard: React.FC<{
       zIndex: 5,
       minWidth: 170,
       padding: '12px 14px',
-      background: 'rgba(250, 250, 255, 0.97)',
-      borderRadius: 14,
+      background: 'var(--color-surface)',
+      borderRadius: 'var(--radius-md)',
       boxShadow: 'var(--shadow-pop)',
       border: '1px solid var(--color-border)',
       fontSize: 12.5,
@@ -89,16 +89,16 @@ export interface GanttBar {
 }
 
 const KIND_FILL: Record<GanttKind, string> = {
-  tool: 'url(#g-tool)',
-  error: 'url(#g-error)',
-  llm: 'url(#g-llm)',
-  action: 'url(#g-action)',
+  tool: 'var(--chart-strong)',
+  error: 'var(--chart-alert)',
+  llm: 'var(--chart-soft)',
+  action: 'var(--chart-mid)',
 };
 const KIND_SOLID: Record<GanttKind, string> = {
-  tool: 'var(--chart-amber)',
-  error: 'var(--chart-red)',
-  llm: 'var(--chart-cyan)',
-  action: 'var(--chart-indigo)',
+  tool: 'var(--chart-warning)',
+  error: 'var(--chart-alert)',
+  llm: 'var(--chart-soft)',
+  action: 'var(--chart-strong)',
 };
 export const KIND_NAME: Record<GanttKind, string> = { tool: 'Tool', error: 'Error', llm: 'LLM', action: 'Action' };
 
@@ -169,27 +169,9 @@ export const GanttReplay: React.FC<GanttProps> = ({ bars, title = 'Session repla
         onMouseLeave={() => setHoverT(null)}
         onClick={() => hoverT !== null && onScrub?.(hoverT)}
       >
-        <defs>
-          <linearGradient id="g-tool" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" style={{ stopColor: '#ffd36b' }} />
-            <stop offset="100%" style={{ stopColor: 'var(--chart-amber)' }} />
-          </linearGradient>
-          <linearGradient id="g-error" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" style={{ stopColor: '#f5532b' }} />
-            <stop offset="100%" style={{ stopColor: '#f0405f' }} />
-          </linearGradient>
-          <linearGradient id="g-llm" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" style={{ stopColor: '#2ad8f0' }} />
-            <stop offset="100%" style={{ stopColor: 'var(--chart-cyan)' }} />
-          </linearGradient>
-          <linearGradient id="g-action" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" style={{ stopColor: '#5a3df0' }} />
-            <stop offset="100%" style={{ stopColor: 'var(--chart-indigo)' }} />
-          </linearGradient>
-        </defs>
 
         {grid.map((x, i) => (
-          <line key={i} x1={x} x2={x} y1={G_PAD.t} y2={G_PAD.t + plotH} stroke="rgba(25,18,34,0.06)" />
+          <line key={i} x1={x} x2={x} y1={G_PAD.t} y2={G_PAD.t + plotH} stroke="var(--color-border)" />
         ))}
 
         {rows.map((b, i) => {
@@ -212,7 +194,7 @@ export const GanttReplay: React.FC<GanttProps> = ({ bars, title = 'Session repla
         })}
 
         {/* bottom strip: one thin segment per event, coloured by kind */}
-        <line x1={G_PAD.l} x2={G_W - G_PAD.r} y1={stripY} y2={stripY} stroke="rgba(25,18,34,0.1)" strokeWidth="3" strokeLinecap="round" />
+        <line x1={G_PAD.l} x2={G_W - G_PAD.r} y1={stripY} y2={stripY} stroke="var(--color-border)" strokeWidth="3" strokeLinecap="round" />
         {rows.map((b) => (
           <line
             key={`s-${b.id}`}
@@ -234,8 +216,8 @@ export const GanttReplay: React.FC<GanttProps> = ({ bars, title = 'Session repla
 
         {t !== null && (
           <g pointerEvents="none">
-            <line x1={xAt(t)} x2={xAt(t)} y1={G_PAD.t} y2={stripY} stroke="var(--chart-indigo)" strokeWidth="2" />
-            <circle cx={xAt(t)} cy={stripY} r="5" fill="var(--chart-indigo)" />
+            <line x1={xAt(t)} x2={xAt(t)} y1={G_PAD.t} y2={stripY} stroke="var(--chart-strong)" strokeWidth="2" />
+            <circle cx={xAt(t)} cy={stripY} r="5" fill="var(--chart-strong)" />
           </g>
         )}
       </svg>
@@ -243,7 +225,7 @@ export const GanttReplay: React.FC<GanttProps> = ({ bars, title = 'Session repla
       {tipT !== null && active && (
         <TooltipCard left={`${(xAt(tipT) / G_W) * 100}%`} top={34} flip={xAt(tipT) > G_W * 0.62}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, marginBottom: 8 }}>
-            <span style={{ width: 12, height: 12, borderRadius: 4, background: KIND_SOLID[active.kind] }} />
+            <span style={{ width: 12, height: 12, borderRadius: 'var(--radius-indicator)', background: KIND_SOLID[active.kind] }} />
             {KIND_NAME[active.kind]}
             {active.who && <span style={{ color: 'var(--color-text-muted)', fontWeight: 500 }}>{active.who}</span>}
           </div>
@@ -331,17 +313,9 @@ export const LineAreaChart: React.FC<LineProps> = ({ series, xLabels, format, ma
         onMouseMove={move}
         onMouseLeave={() => setHover(null)}
       >
-        <defs>
-          {series.map((s, i) => (
-            <linearGradient key={i} id={`la-${testId ?? 'c'}-${i}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" style={{ stopColor: s.color, stopOpacity: 0.16 }} />
-              <stop offset="100%" style={{ stopColor: s.color, stopOpacity: 0.02 }} />
-            </linearGradient>
-          ))}
-        </defs>
         {yTicks.map((tk) => (
           <g key={tk.label + tk.value}>
-            <line x1={L_PAD.l} x2={L_W - L_PAD.r} y1={yAt(tk.value)} y2={yAt(tk.value)} stroke={tk.value === 0 ? 'rgba(25,18,34,0.28)' : 'rgba(25,18,34,0.07)'} />
+            <line x1={L_PAD.l} x2={L_W - L_PAD.r} y1={yAt(tk.value)} y2={yAt(tk.value)} stroke={tk.value === 0 ? 'var(--color-control-border)' : 'var(--color-border)'} />
             <text x={L_PAD.l - 8} y={yAt(tk.value) + 4} textAnchor="end" fontSize="11" fill="var(--color-text-muted)" style={MONO}>
               {tk.label}
             </text>
@@ -354,13 +328,13 @@ export const LineAreaChart: React.FC<LineProps> = ({ series, xLabels, format, ma
           {xLabels[xLabels.length - 1]}
         </text>
 
-        {series.map((s, si) => {
+        {series.map((s) => {
           const pts = s.values.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i).toFixed(1)} ${yAt(v).toFixed(1)}`).join(' ');
           const last = s.values.length - 1;
           return (
             <g key={s.name}>
               {s.fill !== false && (
-                <path className="fade-in" d={`${pts} L ${xAt(last)} ${base} L ${xAt(0)} ${base} Z`} fill={`url(#la-${testId ?? 'c'}-${si})`} />
+                <path className="fade-in" d={`${pts} L ${xAt(last)} ${base} L ${xAt(0)} ${base} Z`} fill={s.color} fillOpacity={0.12} />
               )}
               <path
                 className={s.dashed ? undefined : 'draw-line'}
@@ -393,12 +367,12 @@ export const LineAreaChart: React.FC<LineProps> = ({ series, xLabels, format, ma
               <circle cx={xAt(m.index)} cy={yAt(v)} r="14" fill="transparent" />
               <circle
                 className="dot-pop"
-                style={{ animationDelay: `${600 + mi * 90}ms`, filter: 'drop-shadow(0 2px 4px rgba(34,28,80,0.35))' }}
+                style={{ animationDelay: `${600 + mi * 90}ms` }}
                 cx={xAt(m.index)}
                 cy={yAt(v)}
                 r={active ? 9 : 7.5}
-                fill={m.color ?? 'var(--chart-amber)'}
-                stroke="#fff"
+                fill={m.color ?? 'var(--chart-warning)'}
+                stroke="var(--color-surface)"
                 strokeWidth="2.5"
               />
             </g>
@@ -407,7 +381,7 @@ export const LineAreaChart: React.FC<LineProps> = ({ series, xLabels, format, ma
 
         {hover !== null && dotHover === null && (
           <g pointerEvents="none">
-            <line x1={xAt(hover)} x2={xAt(hover)} y1={L_PAD.t} y2={base} stroke="rgba(25,18,34,0.25)" />
+            <line x1={xAt(hover)} x2={xAt(hover)} y1={L_PAD.t} y2={base} stroke="var(--color-control-border)" />
             {series.map((s) => s.values[hover] !== undefined && (
               <circle key={s.name} cx={xAt(hover)} cy={yAt(s.values[hover])} r="5" fill={s.color} stroke="var(--color-surface)" strokeWidth="2" />
             ))}
@@ -418,7 +392,7 @@ export const LineAreaChart: React.FC<LineProps> = ({ series, xLabels, format, ma
       {dotHover !== null && markers[dotHover] && (
         <TooltipCard left={`${(xAt(markers[dotHover].index) / L_W) * 100}%`} top={20} flip={markers[dotHover].index > n * 0.6}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, marginBottom: 4 }}>
-            <span style={{ width: 10, height: 10, borderRadius: '50%', background: markers[dotHover].color ?? 'var(--chart-amber)' }} />
+            <span style={{ width: 10, height: 10, borderRadius: '50%', background: markers[dotHover].color ?? 'var(--chart-warning)' }} />
             {markers[dotHover].label}
           </div>
           {markers[dotHover].meaning && <div style={{ color: 'var(--color-text-secondary)', maxWidth: 260, marginBottom: 4 }}>{markers[dotHover].meaning}</div>}
@@ -493,7 +467,7 @@ export const GroupedBars: React.FC<BarsProps> = ({ groups, format, height = 250,
             <g key={g.label} onMouseEnter={() => setHover(gi)}>
               <rect x={cx - slot / 2} y={0} width={slot} height={height} fill="transparent" />
               {hover === gi && (
-                <rect x={cx - gw / 2} y={pad.t - 6} width={gw} height={innerH + 38} rx={18} fill="rgba(117,72,231,0.09)" />
+                <rect x={cx - gw / 2} y={pad.t - 6} width={gw} height={innerH + 38} rx={18} fill="var(--color-fill)" />
               )}
               {g.bars.map((b, bi) => {
                 const h = Math.max(b.value > 0 ? 3 : 0, (b.value / max) * innerH);
@@ -518,7 +492,7 @@ export const GroupedBars: React.FC<BarsProps> = ({ groups, format, height = 250,
             </g>
           );
         })}
-        <line x1={pad.l} x2={B_W - pad.r} y1={base} y2={base} stroke="rgba(25,18,34,0.3)" />
+        <line x1={pad.l} x2={B_W - pad.r} y1={base} y2={base} stroke="var(--color-control-border)" />
       </svg>
 
       {hover !== null && (

@@ -11,10 +11,13 @@ from collections import defaultdict
 from typing import Optional
 
 from brain.policy import Policy
+from brain import alert_hooks, memory_hooks
 from shared.contracts import (COMMAND_TYPES, ROGUE_KINDS, ActionRow, AlertRow, CommandRow, ToolCallRow,
                               agent_view, load_json)
 
 log = logging.getLogger("brain.service")
+
+_C3_FIELDS = ("provider", "similar_incidents")
 
 
 class ApiError(Exception):
@@ -338,6 +341,8 @@ def request_tool_call(store, policy: Policy, agent_id: str, tool_name: str, args
     call_id = store.insert_tool_call(ToolCallRow(agent_id, tool_name, stored_args or {}, decision,
                                                  stored_args if decision == "allow" else {},
                                                  "policy" if decision != "pending" else "", reason, value))
+    if decision == "pending":
+        alert_hooks.notify("tool.held", agent_id, "warn", f"{tool_name}: {reason}")
     if decision == "deny":
         _record(store, agent_id, "TOOL_DENY", "policy", f"{tool_name}: {reason}",
                 enabled=audit_enabled, usd_saved=value)
@@ -385,10 +390,19 @@ def _latest_by_agent(rows: list[dict]) -> dict[str, dict]:
     return latest
 
 
+def recent_verdicts(store, limit: int = 20, agent_id: Optional[str] = None) -> list[dict]:
+    """
+    The verdicts as the API answers them (contract C3): an empty `provider` or `similar_incidents`
+    is left out. LocalStore already does that; a Supabase row has "" and [] in those columns.
+    """
+    rows = store.recent_verdicts(limit=limit, agent_id=agent_id)
+    return [{k: v for k, v in row.items() if v or k not in _C3_FIELDS} for row in rows]
+
+
 def fleet_view(store) -> list[dict]:
     metrics = _latest_by_agent(store.recent_metrics(minutes=1))
     verdicts: dict[str, dict] = {}
-    for v in store.recent_verdicts(limit=50):  # newest first
+    for v in recent_verdicts(store, limit=50):  # newest first
         verdicts.setdefault(v["agent_id"], v)
     return [agent_view(a, metrics.get(a["agent_id"]), verdicts.get(a["agent_id"])) for a in store.list_agents()]
 
@@ -470,7 +484,14 @@ def decide_heal_proposal(store, proposal_id: int, decision: str, requested_by: s
         raise ApiError(400, "requested_by must be one of human, mcp")
     actor = "mcp" if requested_by == "mcp" else "human"
     try:
-        return decide_heal(store, proposal_id, decision, actor, reason, audit_enabled)
+        result = decide_heal(store, proposal_id, decision, actor, reason, audit_enabled)
+        if result["status"] == "applied" and result["kind"] == "memory_patch":
+            alert_hooks.notify("agent.healed", result["agent_id"], "warn", reason or "heal applied")
+            atomic = (getattr(memory_hooks.settings, "memory_enabled", False) and result.get("verdict_id")
+                      and callable(getattr(store, "apply_heal_proposal_with_memory_event", None)))
+            if not atomic:
+                memory_hooks.healed(result.get("verdict_id"), result.get("patch"))
+        return result
     except LookupError as exc:
         raise ApiError(404, str(exc))
     except ValueError as exc:

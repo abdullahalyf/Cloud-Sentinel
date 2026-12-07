@@ -2,16 +2,21 @@ import type {
   ActionsResponse,
   AgentDetailResponse,
   AlertsResponse,
+  AlertsConfigView,
+  AlertTestResult,
   CommandRequest,
   CommandResponse,
   ExplainReport,
   FleetResponse,
   GraphResponse,
   HealthResponse,
+  IncidentPostmortem,
+  JudgeProvidersView,
   HealDecisionRequest,
   HealProposalRow,
   HealProposalsResponse,
   MemoryHistoryResponse,
+  MemoryImportResult,
   MemoryRow,
   MetricsResponse,
   NodeFeed,
@@ -21,6 +26,8 @@ import type {
   ToolCallDecisionRequest,
   ToolCallRow,
   ToolCallsResponse,
+  SimilarIncidentsView,
+  UpdateAlertsConfig,
   VerdictsResponse,
 } from './types';
 
@@ -75,8 +82,23 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+export type SimilarIncidentTarget = { agentId: string } | { incidentId: number };
+
+export function similarIncidentsPath(target: SimilarIncidentTarget): string {
+  return 'agentId' in target
+    ? `/v1/agents/${encodeURIComponent(target.agentId)}/similar-incidents?k=3`
+    : `/v1/incidents/${target.incidentId}/similar?k=3`;
+}
+
+export const settingsPaths = {
+  judge: '/v1/judge/providers',
+  alerts: '/v1/alerts/config',
+  testAlert: '/v1/alerts/test',
+  memoryImport: '/v1/memory/import',
+} as const;
+
 export const api = {
-  getHealth: () => request<HealthResponse>('/v1/health'),
+  getHealth: (signal?: AbortSignal) => request<HealthResponse>('/v1/health', { signal }),
 
   getFleet: () => request<FleetResponse>('/v1/fleet'),
 
@@ -152,6 +174,36 @@ export const api = {
   getRoi: () => request<RoiReport>('/v1/roi'),
 
   getPolicy: () => request<PolicyView>('/v1/policy'),
+
+  getSimilarIncidents: (target: SimilarIncidentTarget) => request<SimilarIncidentsView>(similarIncidentsPath(target)),
+
+  getIncidentPostmortem: (incidentId: number) =>
+    request<IncidentPostmortem>(`/v1/incidents/${incidentId}/postmortem`),
+
+  getJudgeProviders: () => request<JudgeProvidersView>(settingsPaths.judge),
+
+  getAlertsConfig: () => request<AlertsConfigView>(settingsPaths.alerts),
+
+  updateAlertsConfig: (changes: UpdateAlertsConfig) =>
+    request<AlertsConfigView>(settingsPaths.alerts, { method: 'PUT', body: JSON.stringify(changes) }),
+
+  testAlert: () => request<AlertTestResult>(settingsPaths.testAlert, { method: 'POST' }),
+
+  importMemory: async (file: File): Promise<MemoryImportResult> => {
+    const body = new FormData();
+    body.set('file', file);
+    try {
+      return await request<MemoryImportResult>(settingsPaths.memoryImport, { method: 'POST', body });
+    } catch (error) {
+      if (import.meta.env.VITE_MOCK_MEMORY_IMPORT !== '1' || !(error instanceof ApiError) || error.status !== 404) {
+        throw error;
+      }
+      const health = await request<HealthResponse>('/v1/health');
+      if (health.mode !== 'mock') throw error;
+      const { previewMemoryImport } = await import('./mockMemoryImport');
+      return previewMemoryImport(file);
+    }
+  },
 
   resetMock: () => request<{ ok: boolean }>('/v1/mock/reset', { method: 'POST' }),
 };

@@ -123,7 +123,7 @@ def test_the_wheel_builds_and_has_the_console_script(tmp_path):
 def test_the_annotations_are_audited(cs):
     """Every tool's readOnlyHint/destructiveHint must match what it actually does."""
     tools = {t.name: t for t in asyncio.run(cs.mcp.list_tools())}
-    assert len(tools) == 17, sorted(tools)
+    assert len(tools) == 18, sorted(tools)
     for name, tool in tools.items():
         destructive = name in cs.DESTRUCTIVE_TOOLS
         assert tool.annotations.destructive_hint == destructive, name
@@ -290,6 +290,45 @@ def test_read_only_mode_hides_the_write_tools(cs):
         sorted(cs.READ_ONLY_TOOLS)
 
 
+@pytest.mark.parametrize("readonly", [True, False])
+def test_the_server_lists_write_tools_only_when_it_may_write(cs, monkeypatch, readonly):
+    """The list a client really gets, not only the helper: read-only mode leaves the writes out."""
+    monkeypatch.setattr(cs.settings, "readonly", readonly, raising=False)
+    listed = {t.name for t in asyncio.run(cs.mcp.list_tools())}
+    expected = cs.READ_ONLY_TOOLS if readonly else cs.READ_ONLY_TOOLS | cs.DESTRUCTIVE_TOOLS
+    assert listed == expected and len(listed) == (11 if readonly else 18)
+
+
+@pytest.mark.parametrize("flag, env_value", [(["--readonly"], ""), ([], "true"), ([], "")])
+def test_a_real_stdio_client_sees_the_read_only_list(cs, flag, env_value):
+    """The --readonly flag and CS_MCP_READONLY, through a real MCP client. No API is needed."""
+    import os
+
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    readonly = bool(flag or env_value)
+    repo = Path(__file__).resolve().parents[2]
+    params = StdioServerParameters(
+        command=sys.executable, args=["-m", "brain.mcp_server", "--api-url", "http://127.0.0.1:9", *flag],
+        cwd=str(repo), env={**os.environ, "CS_MCP_READONLY": env_value})
+
+    async def probe():
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                names = {t.name for t in (await session.list_tools()).tools}
+                if not readonly:
+                    return names, None
+                return names, await session.call_tool("pause_agent", {"agent_id": "alpha", "reason": "no"})
+
+    names, refused = asyncio.run(asyncio.wait_for(probe(), timeout=90))
+    assert len(names) == (11 if readonly else 18) and ("pause_agent" in names) is not readonly
+    assert "find_similar_incidents" in names
+    if readonly:   # hidden, and still refused when it is called anyway
+        assert refused.is_error and "read-only" in "".join(getattr(c, "text", "") for c in refused.content)
+
+
 def test_read_only_mode_refuses_a_write(cs, mock_api_client, monkeypatch, sdk_tool_error):
     monkeypatch.setattr(cs.settings, "readonly", True, raising=False)
     with pytest.raises(sdk_tool_error, match="read-only"):
@@ -327,6 +366,68 @@ def test_http_on_a_local_bind_needs_no_token(cs):
     local = McpSettings(api_url="http://localhost:8000", api_token="", readonly=False,
                         rate_limit_per_min=30, http_host="127.0.0.1", http_port=8765)
     cs._check_http_bind(local)  # must not raise
+
+
+# --http: the token is not only needed to start, every request has to carry it
+HTTP_TOKEN = "test-only-token"
+INITIALIZE = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+              "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                         "clientInfo": {"name": "test", "version": "1"}}}
+
+
+def _http_settings(token: str, host: str = "127.0.0.1"):
+    from cloudsentinel_mcp.config import McpSettings
+
+    return McpSettings(api_url="http://localhost:8000", api_token=token, readonly=False,
+                       rate_limit_per_min=30, http_host=host, http_port=8765)
+
+
+def _initialize(app, authorization=None):
+    """One MCP initialize request, in process (no socket)."""
+    from fastapi.testclient import TestClient
+
+    headers = {"Accept": "application/json, text/event-stream"}
+    if authorization is not None:
+        headers["Authorization"] = authorization
+    with TestClient(app, base_url="http://127.0.0.1:8765") as client:
+        return client.post("/mcp", json=INITIALIZE, headers=headers)
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "0.0.0.0"])
+@pytest.mark.parametrize("authorization", [None, "", "Bearer", "Bearer wrong", f"Basic {HTTP_TOKEN}",
+                                           HTTP_TOKEN, f"Bearer {HTTP_TOKEN}x", f"Bearer {HTTP_TOKEN[:-1]}"])
+def test_http_refuses_a_request_without_the_right_token(cs, host, authorization):
+    response = _initialize(cs.http_app(_http_settings(HTTP_TOKEN, host)), authorization)
+    assert response.status_code == 401 and response.headers["www-authenticate"] == "Bearer"
+    assert HTTP_TOKEN not in response.text
+
+
+def test_http_accepts_the_right_token(cs):
+    response = _initialize(cs.http_app(_http_settings(HTTP_TOKEN)), f"Bearer {HTTP_TOKEN}")
+    assert response.status_code == 200 and "cloudsentinel" in response.text
+
+
+def test_http_on_a_local_bind_without_a_token_stays_open(cs):
+    assert _initialize(cs.http_app(_http_settings(""))).status_code == 200
+
+
+def test_main_serves_the_protected_app(cs, monkeypatch):
+    """The wrapper counts only if --http really serves it."""
+    import dataclasses
+
+    import uvicorn
+    from cloudsentinel_mcp.hardening import RequireBearer
+
+    served = {}
+    monkeypatch.setattr(uvicorn, "run", lambda app, **kw: served.update(app=app, **kw))
+    for field in dataclasses.fields(cs.settings):   # main() writes to the settings: put them back
+        monkeypatch.setattr(cs.settings, field.name, getattr(cs.settings, field.name))
+    monkeypatch.setattr(cs.client, "token", "")
+    monkeypatch.setattr(cs.client, "base_url", cs.client.base_url)
+    monkeypatch.setattr(cs.limiter, "limit", cs.limiter.limit)
+    cs.settings.api_token = HTTP_TOKEN
+    cs.main(["--http", "--host", "0.0.0.0", "--port", "8799"])
+    assert isinstance(served["app"], RequireBearer) and (served["host"], served["port"]) == ("0.0.0.0", 8799)
 
 
 def test_the_token_is_sent_as_both_headers(cs):

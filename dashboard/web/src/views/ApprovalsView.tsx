@@ -1,3 +1,5 @@
+import { MetricHint, metric } from '../components/MetricHint';
+import { fmtUsd } from '../utils/costView';
 import { livePoll } from '../utils/live';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -50,7 +52,7 @@ const cardStyle = (selected: boolean): React.CSSProperties => ({
   backgroundColor: 'var(--color-surface)',
   borderLeft: `3px solid ${selected ? 'var(--color-accent)' : 'transparent'}`,
   boxShadow: selected ? 'inset 0 0 0 1px var(--color-border-accent), var(--shadow-card)' : 'var(--ring)',
-  borderRadius: 16,
+  borderRadius: 'var(--radius-md)',
   padding: '16px 18px',
   transition: 'box-shadow 160ms ease, border-color 160ms ease',
   display: 'flex',
@@ -105,7 +107,7 @@ const ToolCard: React.FC<ToolCardProps> = ({
             className="tabular-nums"
             style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--color-text-muted)', fontSize: 'var(--type-micro-size)' }}
           >
-            <Clock size={12} /> waiting {formatWaiting(call.created_at, now)}
+            <Clock size={12} /> <MetricHint detail={metric.queued}>waiting {formatWaiting(call.created_at, now)}</MetricHint>
           </span>
           {call.value_usd > 0 && (
             <span
@@ -119,7 +121,7 @@ const ToolCard: React.FC<ToolCardProps> = ({
                 fontSize: 'var(--type-micro-size)',
               }}
             >
-              ${call.value_usd.toFixed(2)} at stake
+              <MetricHint detail={metric.spendAtStake}>{fmtUsd(call.value_usd)} at stake</MetricHint>
             </span>
           )}
         </div>
@@ -213,7 +215,7 @@ const HealCard: React.FC<{
         <span style={{ fontWeight: 700, fontFamily: 'var(--font-mono)' }}>heal · {heal.agent_id}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
           <span className="tabular-nums" style={{ color: 'var(--color-text-muted)', fontSize: 'var(--type-micro-size)' }}>
-            waiting {formatWaiting(heal.created_at, now)}
+            <MetricHint detail={metric.queued}>waiting {formatWaiting(heal.created_at, now)}</MetricHint>
           </span>
           <span
             style={{
@@ -225,7 +227,7 @@ const HealCard: React.FC<{
               fontSize: 'var(--type-micro-size)',
             }}
           >
-            {Math.round(heal.confidence * 100)}% Confidence
+            <MetricHint detail={metric.confidence}>{Math.round(heal.confidence * 100)}% Confidence</MetricHint>
           </span>
         </div>
       </div>
@@ -364,10 +366,10 @@ export const ApprovalsView: React.FC = () => {
   }, [order, selected, decideSelected]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22, width: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', width: '100%' }}>
       <PageHeader
         title="Human-in-the-Loop Approvals Inbox"
-        summary={`${pendingCalls.length + pendingHeals.length} waiting for a human · review, approve, deny, or rewrite high-risk tool calls and memory patches.`}
+        summary={<><MetricHint detail={metric.held}>{pendingCalls.length + pendingHeals.length} waiting for a human</MetricHint> · review, approve, deny, or rewrite high-risk tool calls and memory patches.</>}
         actions={
           <div aria-label="Keyboard shortcuts" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: 'var(--color-text-muted)' }}>
             <Keyboard size={14} />

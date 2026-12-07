@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ActionRow, AgentView, RoiReport } from '../api/types';
+import { MetricHint, metric } from './MetricHint';
 import { StateBadge } from './StateBadge';
 import { ago, budgetUsed, compareSpend, fmtUsd, runway, type RunwayTone } from '../utils/costView';
 
@@ -12,7 +13,7 @@ const TONE_COLOR: Record<RunwayTone, string> = {
 };
 /** The bar shows how much budget is gone: red only when nearly spent, grey once the breaker stopped the agent. */
 const barColor = (pct: number, tone: RunwayTone): string =>
-  tone === 'stopped' ? 'var(--color-text-muted)' : pct >= 90 ? 'var(--chart-red)' : pct >= 70 ? 'var(--color-state-suspicious)' : 'var(--chart-violet)';
+  tone === 'stopped' ? 'var(--color-text-muted)' : pct >= 90 ? 'var(--color-state-killed)' : pct >= 70 ? 'var(--color-state-suspicious)' : 'var(--chart-line)';
 
 const Bar: React.FC<{ frac: number; color: string; height?: number }> = ({ frac, color, height = 8 }) => (
   <span style={{ display: 'block', width: '100%', height, borderRadius: height, background: 'var(--color-fill)' }}>
@@ -24,26 +25,26 @@ const Bar: React.FC<{ frac: number; color: string; height?: number }> = ({ frac,
 export const AgentBudgetCards: React.FC<{ agents: AgentView[]; roi: RoiReport }> = ({ agents, roi }) => {
   if (agents.length === 0) return <p className="muted">No agents reporting yet.</p>;
   return (
-    <div data-testid="agent-budget-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 440px), 1fr))', gap: 16 }}>
+    <div data-testid="agent-budget-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 440px), 1fr))', gap: 'var(--space-4)' }}>
       {agents.map((a) => {
         const used = budgetUsed(a.spend_usd, a.budget_usd);
         const run = runway(a);
         const acts = roi.saved_by_action.filter((s) => s.agent_id === a.agent_id);
         const saved = acts.reduce((n, s) => n + s.usd, 0);
         return (
-          <article key={a.agent_id} aria-label={`Budget for ${a.agent_id}`} style={{ border: '1px solid var(--color-border)', borderRadius: 16, padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <article key={a.agent_id} aria-label={`Budget for ${a.agent_id}`} style={{ border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <strong style={{ fontSize: 15 }}>{a.agent_id}</strong>
               <StateBadge state={a.state} />
             </header>
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
-                <span style={{ fontSize: 22, fontWeight: 700 }}>{fmtUsd(a.spend_usd)}</span>
-                <span className="muted" style={{ fontSize: 13 }}>of {fmtUsd(a.budget_usd)} · {used.pct}% used</span>
+                <span style={{ fontSize: 22, fontWeight: 700 }}><MetricHint detail={metric.spend}>{fmtUsd(a.spend_usd)}</MetricHint></span>
+                <span className="muted" style={{ fontSize: 13 }}><MetricHint detail={metric.budget}>of {fmtUsd(a.budget_usd)} · {used.pct}% used</MetricHint></span>
               </div>
               <Bar frac={used.frac} color={barColor(used.pct, run.tone)} />
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: TONE_COLOR[run.tone], fontWeight: 600 }}>{run.text}</p>
+            <p style={{ margin: 0, fontSize: 13, color: TONE_COLOR[run.tone], fontWeight: 600 }}><MetricHint detail={metric.runway}>{run.text}</MetricHint></p>
             <p className="muted" style={{ margin: 0, fontSize: 12.5, borderTop: '1px solid var(--color-border)', paddingTop: 10 }}>
               {acts.length === 0
                 ? 'No interventions'
@@ -66,17 +67,17 @@ export const SavingsPanel: React.FC<{ roi: RoiReport; actions: ActionRow[] }> = 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
-            <span>Without Cloud-Sentinel</span>
+            <MetricHint detail={metric.avoidedProjection}>Without Cloud-Sentinel</MetricHint>
             <strong>{fmtUsd(cmp.wouldHave)}</strong>
           </div>
-          <Bar frac={cmp.wouldHave > 0 ? 1 : 0} color="var(--chart-indigo)" height={14} />
+          <Bar frac={cmp.wouldHave > 0 ? 1 : 0} color="var(--chart-strong)" height={14} />
         </div>
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
-            <span>What was actually spent</span>
+            <MetricHint detail={metric.spend}>What was actually spent</MetricHint>
             <strong>{fmtUsd(cmp.actual)}</strong>
           </div>
-          <Bar frac={cmp.wouldHave > 0 ? cmp.actual / cmp.wouldHave : 0} color="var(--chart-cyan)" height={14} />
+          <Bar frac={cmp.wouldHave > 0 ? cmp.actual / cmp.wouldHave : 0} color="var(--chart-soft)" height={14} />
         </div>
         <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>
           {cmp.saved > 0
@@ -101,7 +102,7 @@ export const SavingsPanel: React.FC<{ roi: RoiReport; actions: ActionRow[] }> = 
                       {act ? ` · ${ago(act.created_at)}` : ''}
                     </span>
                   </span>
-                  <strong style={{ color: 'var(--color-state-healthy)', fontSize: 13.5 }}>+{fmtUsd(s.usd)}</strong>
+                  <strong style={{ color: 'var(--color-state-healthy)', fontSize: 13.5 }}><MetricHint detail={metric.savings}>+{fmtUsd(s.usd)}</MetricHint></strong>
                 </li>
               );
             })}

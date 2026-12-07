@@ -9,6 +9,7 @@ export type EventKind = 'alert' | 'verdict' | 'action' | 'memory';
 export interface IncidentEvent {
   ts: number;
   kind: EventKind;
+  alertId?: number;
   agent_id: string;
   title: string;
   detail: string;
@@ -36,7 +37,7 @@ export function toEvents(
 ): IncidentEvent[] {
   const ev: IncidentEvent[] = [];
   alerts.forEach((a) =>
-    ev.push({ ts: ms(a.created_at), kind: 'alert', agent_id: a.agent_id, title: a.rule, detail: a.message })
+    ev.push({ ts: ms(a.created_at), kind: 'alert', alertId: a.id, agent_id: a.agent_id, title: a.rule, detail: a.message })
   );
   verdicts.forEach((v) =>
     ev.push({ ts: ms(v.created_at), kind: 'verdict', agent_id: v.agent_id, title: `${v.action} (${Math.round(v.confidence * 100)}%)`, detail: v.reason })

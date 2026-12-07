@@ -41,43 +41,40 @@ export const Lollipop: React.FC<LollipopProps> = ({ points, limit, format, limit
   const innerW = LW - pad.l - pad.r;
   const innerH = height - pad.t - pad.b;
   const base = pad.t + innerH;
-  const max = Math.max(1e-9, limit ?? 0, ...points.map((p) => p.value)) * 1.15;
+  const peak = Math.max(1, limit ?? 0, ...points.map((p) => p.value));
+  const step = 10 ** Math.floor(Math.log10(peak / 4));
+  const max = Math.ceil((peak * 1.08) / (4 * step)) * 4 * step;
   const yAt = (v: number) => base - (v / max) * innerH;
   const slot = innerW / points.length;
   const xAt = (i: number) => pad.l + slot * i + slot / 2;
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * max);
   const last = points.length - 1;
+  const labelStride = Math.max(Math.ceil(points.length / 5), Math.ceil(90 / slot));
+  const visibleLabels = new Set<number>();
+  const seenLabels = new Set<string>();
+  for (let i = last; i >= 0; i -= labelStride) {
+    const label = points[i].label;
+    if (!label || seenLabels.has(label)) continue;
+    visibleLabels.add(i);
+    seenLabels.add(label);
+  }
 
   return (
     <div ref={boxRef} style={{ position: 'relative' }} data-testid={testId}>
-      <svg viewBox={`0 0 ${LW} ${height}`} role="img" aria-label="Samples against the limit" style={{ width: '100%', height: 'auto', display: 'block' }} onMouseLeave={() => setHover(null)}>
-        <defs>
-          <linearGradient id="lp-stem" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" style={{ stopColor: 'var(--chart-violet)' }} />
-            <stop offset="100%" style={{ stopColor: 'var(--chart-violet)', stopOpacity: 0.08 }} />
-          </linearGradient>
-          <linearGradient id="lp-stem-hot" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" style={{ stopColor: 'var(--chart-red)' }} />
-            <stop offset="100%" style={{ stopColor: 'var(--chart-red)', stopOpacity: 0.08 }} />
-          </linearGradient>
-          <linearGradient id="lp-stem-low" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" style={{ stopColor: 'var(--chart-grey)' }} />
-            <stop offset="100%" style={{ stopColor: 'var(--chart-grey)', stopOpacity: 0.1 }} />
-          </linearGradient>
-        </defs>
+      <svg viewBox={`0 0 ${LW} ${height}`} role="img" aria-label="Samples against the limit" data-y-min={0} data-y-max={max} style={{ width: '100%', height: 'auto', display: 'block' }} onMouseLeave={() => setHover(null)}>
         {ticks.map((t, i) => (
           <g key={i}>
-            <line x1={pad.l} x2={LW - pad.r} y1={yAt(t)} y2={yAt(t)} stroke={i === 0 ? 'rgba(25,18,34,0.2)' : 'rgba(25,18,34,0.06)'} />
+            <line x1={pad.l} x2={LW - pad.r} y1={yAt(t)} y2={yAt(t)} stroke={i === 0 ? 'var(--color-control-border)' : 'var(--color-border)'} />
             <text x={pad.l - 8} y={yAt(t) + 4} textAnchor="end" fontSize="11" fill="var(--color-text-muted)">
-              {format(t)}
+              {t === 0 ? '0' : format(t)}
             </text>
           </g>
         ))}
         {limit !== undefined && limit !== null && limit > 0 && (
           <g>
-            <line x1={pad.l} x2={LW - pad.r} y1={yAt(limit)} y2={yAt(limit)} stroke="var(--chart-red)" strokeDasharray="5 5" strokeOpacity="0.7" />
-            <rect x={pad.l - 44} y={yAt(limit) - 10} width={42} height={20} rx={6} fill="var(--chart-red)" />
-            <text x={pad.l - 23} y={yAt(limit) + 4} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#fff">
+            <line data-testid={testId ? `${testId}-limit` : undefined} x1={pad.l} x2={LW - pad.r} y1={yAt(limit)} y2={yAt(limit)} stroke="var(--chart-alert)" strokeDasharray="5 5" strokeOpacity="0.7" />
+            <rect x={pad.l - 44} y={yAt(limit) - 10} width={42} height={20} rx={6} fill="var(--chart-alert)" />
+            <text x={pad.l - 23} y={yAt(limit) + 4} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--color-on-error)">
               {(limitLabel ?? format)(limit)}
             </text>
           </g>
@@ -99,26 +96,27 @@ export const Lollipop: React.FC<LollipopProps> = ({ points, limit, format, limit
                 width={5}
                 height={Math.max(0, base - y)}
                 rx={2.5}
-                fill={quiet ? 'url(#lp-stem-low)' : over ? 'url(#lp-stem-hot)' : isNow ? 'url(#lp-stem-low)' : 'url(#lp-stem)'}
+                fill={quiet ? 'var(--chart-grey)' : over ? 'var(--chart-alert)' : isNow ? 'var(--chart-grey)' : 'var(--chart-line)'}
               />
               <circle
+                data-testid={testId && isNow ? `${testId}-latest` : undefined}
                 className="dot-pop"
                 style={{ animationDelay: `${300 + i * 35}ms` }}
                 cx={x}
                 cy={y}
                 r={isNow ? 7 : 6}
-                fill={isNow ? '#fff' : over ? 'var(--chart-red)' : 'var(--chart-violet)'}
-                stroke={isNow ? 'var(--chart-violet)' : 'var(--color-surface)'}
+                fill={isNow ? 'var(--color-surface)' : over ? 'var(--chart-alert)' : 'var(--chart-line)'}
+                stroke={isNow ? 'var(--chart-line)' : 'var(--color-surface)'}
                 strokeWidth={isNow ? 3 : 2}
               />
-              <text x={x} y={height - 9} textAnchor="middle" fontSize="11" fontWeight={isNow ? 700 : 500} fill={isNow ? 'var(--color-accent-text)' : 'var(--color-text-muted)'}>
+              {visibleLabels.has(i) && <text data-axis="time" x={x} y={height - 9} textAnchor="middle" fontSize="11" fontWeight={isNow ? 700 : 500} fill={isNow ? 'var(--color-accent-text)' : 'var(--color-text-muted)'}>
                 {p.label}
-              </text>
+              </text>}
             </g>
           );
         })}
       </svg>
-      {hover !== null && (
+      {hover !== null && points[hover] && (
         <TooltipCard left={`${(xAt(hover) / LW) * 100}%`} top={8} flip={hover > points.length * 0.6}>
           <div style={{ color: 'var(--color-text-muted)' }}>{points[hover].label}</div>
           <div style={{ fontWeight: 700, fontSize: 15 }}>{format(points[hover].value)}</div>
@@ -162,7 +160,7 @@ export const TickGauge: React.FC<{ value: number; center: string; caption?: stri
             y1={c + r2 * Math.sin(a)}
             x2={c + r1 * Math.cos(a)}
             y2={c + r1 * Math.sin(a)}
-            stroke={on ? 'var(--chart-violet)' : 'var(--color-fill-strong)'}
+            stroke={on ? 'var(--chart-line)' : 'var(--color-fill-strong)'}
             strokeWidth={3.2}
             strokeLinecap="round"
           />
@@ -216,9 +214,9 @@ export const Heatmap: React.FC<{
                   className="fade-in"
                   style={{
                     height: 34,
-                    borderRadius: 7,
-                    background: v <= 0 ? 'var(--color-fill)' : `color-mix(in srgb, var(--chart-violet) ${Math.round(14 + k * 80)}%, var(--color-surface-elevated))`,
-                    boxShadow: active ? '0 0 0 2px var(--color-navy)' : undefined,
+                    borderRadius: 'var(--radius-sm)',
+                    background: v <= 0 ? 'var(--color-fill)' : `color-mix(in srgb, var(--chart-line) ${Math.round(14 + k * 80)}%, var(--color-surface-elevated))`,
+                    boxShadow: active ? '0 0 0 2px var(--color-inverted)' : undefined,
                     animationDelay: `${(ri * cols.length + ci) * 12}ms`,
                     transition: 'box-shadow 120ms ease',
                   }}
@@ -241,8 +239,8 @@ export const StageBars: React.FC<{ stages: { label: string; value: number; color
       {stages.map((s) => (
         <div key={s.label} style={{ display: 'grid', gridTemplateColumns: '96px 1fr 34px', alignItems: 'center', gap: 14 }}>
           <span style={{ fontSize: 13.5, fontWeight: 600 }}>{s.label}</span>
-          <span style={{ height: 8, borderRadius: 4, background: 'var(--color-fill)', overflow: 'hidden' }}>
-            <span className="meter-fill" style={{ display: 'block', height: '100%', width: `${s.value > 0 ? Math.max(4, (s.value / max) * 100) : 0}%`, background: s.color, borderRadius: 4 }} />
+          <span style={{ height: 8, borderRadius: 'var(--radius-indicator)', background: 'var(--color-fill)', overflow: 'hidden' }}>
+            <span className="meter-fill" style={{ display: 'block', height: '100%', width: `${s.value > 0 ? Math.max(4, (s.value / max) * 100) : 0}%`, background: s.color, borderRadius: 'var(--radius-indicator)' }} />
           </span>
           <span style={{ textAlign: 'right', fontWeight: 700 }}>{s.value}</span>
         </div>

@@ -1,3 +1,4 @@
+import { MetricHint, metric } from './MetricHint';
 import React, { useMemo } from 'react';
 import { ReactFlow, MarkerType, Position, type Node, type Edge } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -101,13 +102,13 @@ export const GraphFlow: React.FC<GraphFlowProps> = ({ feed, paused }) => {
           targetPosition: Position.Left,
           style: {
             fontFamily: 'var(--font-mono)',
-            fontSize: 12,
+            fontSize: 'var(--type-micro-size)',
             fontWeight: 600,
             color: 'var(--color-text-primary)',
-            background: '#fff',
-            border: `2px solid ${isLast ? 'var(--chart-indigo)' : 'var(--color-border)'}`,
-            borderRadius: 12,
-            padding: '6px 12px',
+            background: 'var(--color-surface)',
+            border: `2px solid ${isLast ? 'var(--chart-strong)' : 'var(--color-border)'}`,
+            borderRadius: 'var(--radius-md)',
+            padding: 'var(--space-2) var(--space-3)',
             width: 'auto',
             minWidth: 110,
           },
@@ -119,21 +120,21 @@ export const GraphFlow: React.FC<GraphFlowProps> = ({ feed, paused }) => {
   const edges: Edge[] = useMemo(
     () =>
       model.edges.map((e) => {
-        const color = e.inCycle ? 'var(--chart-red)' : '#9a96a8';
+        const color = e.inCycle ? 'var(--color-state-suspicious)' : 'var(--color-control-border)';
         return {
           id: `${e.source}->${e.target}`,
           source: e.source,
           target: e.target,
           label: e.count > 0 ? String(e.count) : undefined,
           animated: e.inCycle && !paused,
-          markerEnd: { type: MarkerType.ArrowClosed, color: e.inCycle ? '#f0402f' : '#9a96a8' },
+          markerEnd: { type: MarkerType.ArrowClosed, color },
           style: {
             stroke: color,
             strokeWidth: e.inCycle ? 3 : 1 + Math.min(3, e.count / 4),
             strokeDasharray: e.dashed ? '5 4' : undefined,
           },
           labelStyle: { fill: 'var(--color-text-primary)', fontFamily: 'var(--font-mono)', fontSize: 11 },
-          labelBgStyle: { fill: '#fafaff' },
+          labelBgStyle: { fill: 'var(--color-surface-elevated)' },
           type: 'default',
         } as Edge;
       }),
@@ -176,6 +177,7 @@ export const GraphFlow: React.FC<GraphFlowProps> = ({ feed, paused }) => {
         }}
       >
         <span>framework: {framework}</span>
+        <MetricHint detail={metric.calls}>Calls between nodes</MetricHint>
         {model.loopLabel && (
           <span data-testid="graph-loop-caption" style={{ color: 'var(--color-state-suspicious)', fontWeight: 700 }}>
             {model.loopLabel}
@@ -197,7 +199,7 @@ export const GraphFlow: React.FC<GraphFlowProps> = ({ feed, paused }) => {
             <tr style={{ color: 'var(--color-text-muted)', textAlign: 'left' }}>
               {['time', 'step', 'node', 'changed', 'next', 'status'].map((h) => (
                 <th key={h} style={{ padding: 'var(--space-1) var(--space-2)', fontWeight: 600 }}>
-                  {h}
+                  {h === 'step' ? <MetricHint detail={metric.graphStep}>{h}</MetricHint> : h}
                 </th>
               ))}
             </tr>

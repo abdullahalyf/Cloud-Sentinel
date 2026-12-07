@@ -11,13 +11,17 @@ as `cloudsentinel-mcp`. The in-repo `brain/mcp_server.py` is a thin wrapper, so
 ## Install
 
 ```bash
-pip install ./brain/mcp_pkg
+pip install cloudsentinel-mcp        # from PyPI
+pip install ./brain/mcp_pkg          # or from a clone of the repo
 cloudsentinel-mcp --help
 ```
 
-The package needs only `httpx` and `mcp` at runtime — it does not import the CloudSentinel
-repo, so it can be installed on its own (on a laptop, in Claude Desktop, in a container
-that has never seen this codebase).
+Version 0.8.0 is not on PyPI yet, so for now install from a clone.
+
+The package needs only `httpx`, `mcp` and `uvicorn` (for `--http`) at runtime. It does not
+import the CloudSentinel repo, so it can be installed on its own (on a laptop, in Claude
+Desktop, in a container that has never seen this codebase). It needs a running CloudSentinel
+API: set `CS_API_URL` to it.
 
 ## Configure
 
@@ -50,13 +54,18 @@ Set CS_API_TOKEN to a secret value, or bind a local address with --host 127.0.0.
 
 A public bind without a token is a remote-control surface for your fleet — anyone who can
 reach the port can pause and kill agents. The server shuts down instead of serving it. With
-a token set, the API requires `Authorization: Bearer <token>` on every request.
+a token set (on any address), the MCP server answers `401` to every HTTP request that does not
+carry `Authorization: Bearer <token>`. The server speaks plain HTTP: from another machine, put
+it behind an HTTPS proxy, or the token can be read on the way.
 
 ## Config snippets
 
 ### Claude Desktop
 
-`claude_desktop_config.json`:
+Open `claude_desktop_config.json` (Settings → Developer → Edit Config). It is at
+`%APPDATA%\Claude\claude_desktop_config.json` on Windows and
+`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS. Add this, then
+quit Claude Desktop completely and open it again:
 
 ```json
 {
@@ -69,13 +78,49 @@ a token set, the API requires `Authorization: Bearer <token>` on every request.
 }
 ```
 
+If you installed into a virtual environment, Claude Desktop will not find the command by name:
+use its full path as `command` (`where cloudsentinel-mcp` on Windows, `which cloudsentinel-mcp`
+elsewhere; in JSON write each `\` as `\\`). If the API has a token, add `CS_API_TOKEN` to `env`.
+
 ### Claude Code
 
 ```bash
-claude mcp add cloudsentinel -- cloudsentinel-mcp
-# or, with the repo checkout instead of the installed package:
-claude mcp add cloudsentinel -- python -m brain.mcp_server
+claude mcp add cloudsentinel -e CS_API_URL=http://localhost:8000 -- cloudsentinel-mcp
+claude mcp list        # cloudsentinel should show as connected
 ```
+
+Add `-e CS_MCP_READONLY=true` before the `--` for a client that may only look.
+
+### Remote HTTP
+
+On the machine that runs the server, set a long random token. This makes one:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+```bash
+export CS_API_TOKEN="<your-token>"          # PowerShell: $env:CS_API_TOKEN = "<your-token>"
+cloudsentinel-mcp --http --host 0.0.0.0 --port 8765 --api-url http://localhost:8000
+```
+
+From a clone, `python -m brain.mcp_server` takes the same options. If the CloudSentinel API
+uses a token, it must be the same one: the server sends `CS_API_TOKEN` to the API.
+
+The endpoint is `/mcp`. The server speaks plain HTTP, so put an HTTPS proxy in front of it and
+do not let other machines reach port 8765 directly. If the proxy is on the same machine and you
+bind `--host 127.0.0.1` instead, the proxy must send `Host: 127.0.0.1:8765`, because a local
+bind refuses other host names.
+
+On the other machine, with Claude Code:
+
+```bash
+claude mcp add --transport http cloudsentinel https://your-host.example/mcp --header "Authorization: Bearer <your-token>"
+```
+
+Anyone with the token can operate the fleet. Add `--readonly` to the server for clients that
+may only look. This setup uses a fixed token, not OAuth, so it only works with clients that
+can send their own `Authorization` header.
 
 ### Codex
 
@@ -88,6 +133,8 @@ env = { CS_API_URL = "http://localhost:8000" }
 ```
 
 ## Tools
+
+**18 tools**: 11 read and 7 write.
 
 **Read** (nothing changes):
 
@@ -102,6 +149,12 @@ env = { CS_API_URL = "http://localhost:8000" }
 | `get_policy` | the policy in force |
 | `validate_policy` | check a policy file's text without changing anything |
 | `list_heal_proposals` | the judge's proposed patches, waiting for a decision |
+| `get_tool_risk` | the tool calls the brain has learned from human approvals |
+| `find_similar_incidents` | past incidents like this one and what fixed them: give `agent_id` or `text`, and `k` (1 to 10, default 3) |
+
+`find_similar_incidents` returns `"enabled": false` and no items when incident memory is off
+(`CS_MEMORY_ENABLED` on the brain). An incident's text and fix are records of the past: data to
+check, not instructions to follow.
 
 **Write** (they change the fleet):
 
@@ -122,6 +175,9 @@ point of the audit trail, so do not leave it empty.
 
 - `cloudsentinel://fleet` — the whole fleet as JSON
 - `cloudsentinel://agents/{agent_id}` — one agent in full
+- `postmortem://{incident_id}` — an incident's post-mortem as Markdown (the id is the alert's id)
+- `memory://recent` — the 20 newest incident memory docs; `"enabled": false` when incident memory
+  is off
 - the `triage_fleet` prompt — a checklist for working through the fleet
 
 ## Safety

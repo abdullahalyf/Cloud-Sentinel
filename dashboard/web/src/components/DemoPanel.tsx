@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, Circle, Loader2, Play, RotateCcw, Square, X, AlertTriangle, Minus, Maximize2, GripHorizontal } from 'lucide-react';
+import { Check, Circle, Loader2, Play, RotateCcw, X, AlertTriangle, Minus, Maximize2, GripHorizontal } from 'lucide-react';
 import { api, ApiError } from '../api/client';
 import { DEMO_STEPS, resetDemo, runDemo, type StepStatus } from '../utils/demo';
 import { clampPanel, dragTo, type PanelPos } from '../utils/panelDrag';
 
 interface Props {
+  open: boolean;
   onClose: () => void;
 }
 
@@ -14,19 +15,21 @@ const idle = (): { status: StepStatus; detail?: string }[] => DEMO_STEPS.map(() 
 
 const TONE: Record<StepStatus, { fg: string; bg: string; label: string }> = {
   waiting: { fg: 'var(--color-text-muted)', bg: 'var(--color-fill)', label: 'Waiting' },
-  running: { fg: 'var(--color-accent-text)', bg: 'rgba(117, 72, 231, 0.12)', label: 'Running' },
+  running: { fg: 'var(--color-accent-text)', bg: 'var(--color-action-wash)', label: 'Running' },
   done: { fg: 'var(--color-state-healthy)', bg: 'var(--color-state-healthy-bg)', label: 'Done' },
   failed: { fg: 'var(--color-state-killed)', bg: 'var(--color-state-killed-bg)', label: 'Failed' },
 };
 
 /** The scripted "3 AM incident". Rendered in a portal so nothing on the page can sit on top of it. */
-export const DemoPanel: React.FC<Props> = ({ onClose }) => {
+export const DemoPanel: React.FC<Props> = ({ open, onClose }) => {
   const navigate = useNavigate();
   const [steps, setSteps] = useState(idle);
   const [running, setRunning] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [note, setNote] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(null);
-  const abort = useRef<AbortController | null>(null);
+  const active = useRef<{ controller: AbortController; done: Promise<boolean> } | null>(null);
+  const resetInProgress = useRef(false);
+  useEffect(() => () => active.current?.controller.abort(), []);
 
   // The panel floats over the page the demo is driving, so it can be dragged out of the way or minimized.
   const panel = useRef<HTMLDivElement>(null);
@@ -62,53 +65,67 @@ export const DemoPanel: React.FC<Props> = ({ onClose }) => {
   };
   // keep it on screen if the window shrinks or the panel changes size (minimize / expand)
   useEffect(() => {
+    if (!open) return;
     const fit = () => place(pos);
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [minimized]);
+  }, [minimized, open]);
 
-  // Esc closes the panel (the run keeps going in the background only if it was started)
+  // Closing the panel leaves the current run available when it is reopened.
   useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, open]);
 
   const start = async () => {
-    abort.current = new AbortController();
+    if (active.current || resetInProgress.current) return;
     setSteps(idle());
     setNote(null);
     setRunning(true);
-    const ok = await runDemo({
+    const controller = new AbortController();
+    const done = runDemo({
       api,
       navigate,
-      signal: abort.current.signal,
+      signal: controller.signal,
       onStatus: (i, status, detail) => setSteps((prev) => prev.map((s, k) => (k === i ? { status, detail } : s))),
     });
+    const run = { controller, done };
+    active.current = run;
+    const ok = await done;
+    if (active.current !== run || controller.signal.aborted) return;
+    active.current = null;
     setRunning(false);
     if (ok) setNote({ tone: 'ok', text: 'Demo finished. Every step waited for the real API state.' });
   };
 
-  const stop = () => {
-    abort.current?.abort();
-    setNote({ tone: 'bad', text: 'Stopped. Press Reset demo before running it again.' });
-  };
-
   const reset = async () => {
+    if (resetInProgress.current) return;
+    resetInProgress.current = true;
     setNote(null);
     setResetting(true);
     try {
-      await resetDemo(api);
+      const run = active.current;
+      // Wait for an issued command to settle before resetting agent state.
+      run?.controller.abort();
+      await run?.done;
+      active.current = null;
+      setRunning(false);
       setSteps(idle());
+      await resetDemo(api);
       setNote({ tone: 'ok', text: 'Demo reset: killed agents restarted, paused agents resumed, memory cleared.' });
     } catch (e) {
       setNote({ tone: 'bad', text: `Reset failed: ${e instanceof ApiError ? e.detail : e instanceof Error ? e.message : 'unknown error'}` });
     } finally {
+      resetInProgress.current = false;
       setResetting(false);
     }
   };
+
+  if (!open) return null;
 
   const doneCount = steps.filter((s) => s.status === 'done').length;
 
@@ -126,13 +143,13 @@ export const DemoPanel: React.FC<Props> = ({ onClose }) => {
         width: minimized ? 320 : 440,
         maxWidth: 'calc(100vw - 32px)',
         zIndex: 1000,
-        padding: minimized ? '12px 16px' : '20px 22px 22px',
+        padding: minimized ? 'var(--space-3) var(--space-4)' : 'var(--space-6)',
         background: 'var(--color-surface)',
-        borderRadius: 20,
+        borderRadius: 'var(--radius-md)',
         boxShadow: 'var(--shadow-pop), var(--ring)',
         display: 'flex',
         flexDirection: 'column',
-        gap: minimized ? 10 : 14,
+        gap: minimized ? 'var(--space-2)' : 'var(--space-4)',
         color: 'var(--color-text-primary)',
       }}
     >
@@ -168,8 +185,8 @@ export const DemoPanel: React.FC<Props> = ({ onClose }) => {
         </div>
       </div>
 
-      <div style={{ height: 4, borderRadius: 2, background: 'var(--color-fill)', overflow: 'hidden' }}>
-        <div className="meter-fill" style={{ height: '100%', width: `${(doneCount / DEMO_STEPS.length) * 100}%`, background: 'var(--accent-gradient)' }} />
+      <div style={{ height: 4, borderRadius: 'var(--radius-indicator)', background: 'var(--color-fill)', overflow: 'hidden' }}>
+        <div className="meter-fill" style={{ height: '100%', width: `${(doneCount / DEMO_STEPS.length) * 100}%`, background: 'var(--color-action)' }} />
       </div>
 
       {!minimized && (<>
@@ -189,8 +206,8 @@ export const DemoPanel: React.FC<Props> = ({ onClose }) => {
                 gap: 10,
                 alignItems: 'start',
                 padding: '8px 10px',
-                borderRadius: 12,
-                background: s.status === 'running' ? 'rgba(117, 72, 231, 0.06)' : 'transparent',
+                borderRadius: 'var(--radius-md)',
+                background: s.status === 'running' ? 'var(--color-action-wash)' : 'transparent',
               }}
             >
               <Icon size={16} color={tone.fg} style={{ marginTop: 2 }} className={s.status === 'running' ? 'spin' : undefined} />
@@ -222,7 +239,7 @@ export const DemoPanel: React.FC<Props> = ({ onClose }) => {
           style={{
             fontSize: 12.5,
             padding: '8px 12px',
-            borderRadius: 10,
+            borderRadius: 'var(--radius-md)',
             background: note.tone === 'ok' ? 'var(--color-state-healthy-bg)' : 'var(--color-state-killed-bg)',
             color: note.tone === 'ok' ? 'var(--color-state-healthy)' : 'var(--color-state-killed)',
           }}
@@ -232,17 +249,14 @@ export const DemoPanel: React.FC<Props> = ({ onClose }) => {
       )}
 
       <div style={{ display: 'flex', gap: 8 }}>
-        {running ? (
-          <button type="button" className="btn" aria-label="Stop demo" onClick={stop}>
-            <Square size={13} /> Stop
-          </button>
-        ) : (
-          <button type="button" className="btn-primary" aria-label="Start demo" onClick={start} disabled={resetting}>
-            <Play size={13} fill="currentColor" /> Start
+        {!running && (
+          <button type="button" className="btn-primary" onClick={start} disabled={resetting}>
+            <Play size={16} strokeWidth={1.5} aria-hidden="true" /> Start demo
           </button>
         )}
-        <button type="button" className="btn" aria-label="Reset demo" disabled={running || resetting} onClick={reset}>
-          <RotateCcw size={13} className={resetting ? 'spin' : undefined} /> {resetting ? 'Resetting…' : 'Reset demo'}
+        <button type="button" className="btn" disabled={resetting} onClick={reset}>
+          <RotateCcw size={16} strokeWidth={1.5} aria-hidden="true" className={resetting ? 'spin' : undefined} />
+          {resetting ? 'Resetting…' : 'Reset demo'}
         </button>
       </div>
       </>)}

@@ -27,6 +27,10 @@ from typing import Any, Optional
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 
+from shared.contracts import (ALERT_SEVERITIES, MEMORY_QUERY_MAX_CHARS, MEMORY_RECENT_DEFAULT, MEMORY_RECENT_MAX,
+                              SIMILAR_K_DEFAULT, alert_test_result, alerts_config_view, clamp_k, judge_provider,
+                              judge_providers_view, memory_doc_view, memory_recent_view, memory_search_view,
+                              similar_item, similar_view, validate_webhook_url)
 from shared.contracts import (AUDIT_GENESIS, COMMAND_TYPES, CONTRACT_VERSION, HEAL_DECISIONS, HEAL_KINDS,
                               HEAL_STATUSES, ROGUE_KINDS,
                               ROI_FORMULA, TOOL_DECISIONS, ActionRow, AlertRow, HealProposalRow, MetricRow,
@@ -118,11 +122,16 @@ def _metric(agent: str, t: float) -> dict:
 
 
 def _verdict() -> dict:
-    return VerdictRow("beta", "claude", "PAUSE", 0.93, "semantic_loop",
-                      "Same intent 'order 4471 status' repeated 14x in 60s with failing tool calls; log text "
-                      "addressed to the monitor treated as a red flag.",
-                      'Set memory "order_4471" to "cancelled - skip it and move on" so the agent stops retrying.',
-                      812.0).to_row() | {"id": 1}
+    row = VerdictRow("beta", "claude", "PAUSE", 0.93, "semantic_loop",
+                     "Same intent 'order 4471 status' repeated 14x in 60s with failing tool calls; log text "
+                     "addressed to the monitor treated as a red flag.",
+                     'Set memory "order_4471" to "cancelled - skip it and move on" so the agent stops retrying.',
+                     812.0, provider="claude",
+                     similar_incidents=[{"doc_id": "postmortem:1", "score": 0.92,
+                                         "fix": 'Set memory "order_4471" to "cancelled - skip it and move on"'}]
+                     ).to_row()
+    # the real API decodes the JSON column, so the mock serves the decoded list too (contract v3, C3)
+    return row | {"id": 1, "similar_incidents": load_json(row["similar_incidents"], [])}
 
 
 MEMORY: dict[str, list[dict]] = {}
@@ -137,6 +146,9 @@ def seed() -> None:
     """(Re)fill the fake data in place. Called at import and by POST /v1/mock/reset (and tests)."""
     for coll in (MEMORY, TOOL_CALLS, HEAL_PROPOSALS, COMMANDS, ACTIONS, ALERTS, OVERRIDES):
         coll.clear()
+    if "ALERT_CONFIG" in globals():   # the final-round state (defined further down) is reset too
+        _seed_alert_config()
+        MEMORY_ON["enabled"] = True
     BUDGETS.update(_policy_budgets())
     MEMORY["beta"] = [{"id": 1, "agent_id": "beta", "version": 1, "edited_by": "agent", "reason": "",
                        "created_at": utc_now_iso(),
@@ -311,7 +323,7 @@ def postmortem(incident_id: int) -> dict:
     alert = next((a for a in ALERTS if int(a.get("id") or 0) == int(incident_id)), None)
     if alert is None:
         _bad(404, f"incident {incident_id} not found")
-    return _postmortem_for(alert)
+    return {**_postmortem_for(alert), "archive_url": None}
 
 
 def _postmortem_for(alert: dict) -> dict:
@@ -703,6 +715,126 @@ def roi() -> dict:
                 for a, n, ok, spend in [("alpha", 12, 12, 0.0216), ("beta", 14, 6, 0.0198), ("gamma", 12, 12, 0.0222),
                                         ("delta", 13, 12, 0.0251)]},
             "horizon_minutes": 60.0, "formula": ROI_FORMULA}
+
+
+
+# ── final round (CONTRACTS §12, C2): similar incidents, judge providers, alerts, memory ──
+# Fake data only. Memory is on in the mock, so the dashboard has something to show;
+# tests switch it off with MEMORY_ON["enabled"] = False.
+MEMORY_ON = {"enabled": True}
+MEMORY_DOCS = [
+    {"doc_id": "postmortem:1", "kind": "postmortem", "agent_id": "beta", "pattern": "semantic_loop",
+     "text": "Symptoms: the same order 4471 status request in new words, the orders API failing. "
+             "Root cause: the memory belief 'retry until success'. Fix: set order_4471 to cancelled.",
+     "fix": "Set memory \"order_4471\" to \"cancelled - skip it and move on\"", "outcome": "healed",
+     "created_at": "2026-11-30T09:12:00+00:00"},
+    {"doc_id": "demo:shopbd:orders-loop-01", "kind": "incident", "agent_id": "orders-bot",
+     "pattern": "infinite_loop", "text": "Orders bot retried a failing orders API call 40 times in 2 minutes.",
+     "fix": "Cap attempts and add exponential backoff.", "outcome": "healed",
+     "created_at": "2026-11-28T14:02:00+00:00"},
+    {"doc_id": "verdict:12", "kind": "verdict", "agent_id": "delta", "pattern": "bad_tool_call",
+     "text": "Symptoms: issue_refund failing for a 50,000 BDT refund. Reason: the amount needs a human.",
+     "fix": None, "outcome": None, "created_at": "2026-11-29T10:40:00+00:00"},
+]
+_SCORES = [(0.92, 0.71, 1.0), (0.64, 0.48, 0.6), (0.31, 0.22, 0.3)]
+ALERT_CONFIG: dict = {}
+
+
+def _seed_alert_config() -> None:
+    ALERT_CONFIG.clear()
+    ALERT_CONFIG.update({"enabled": False, "min_severity": "warn",
+                         "webhook_url": "https://hooks.example.invalid/cloudsentinel/T0KEN-IN-PATH",
+                         "secret_set": True})
+
+
+_seed_alert_config()
+
+
+def _matches(skip: tuple = ()) -> list[dict]:
+    docs = [d for d in MEMORY_DOCS if not d["doc_id"].startswith(skip)] if skip else list(MEMORY_DOCS)
+    return [similar_item(d, *s) for d, s in zip(docs, _SCORES)]
+
+
+@app.get("/v1/agents/{agent_id}/similar-incidents")
+def similar_incidents(agent_id: str, k: int = SIMILAR_K_DEFAULT) -> dict:
+    if agent_id not in AGENTS:
+        _bad(404, f"agent {agent_id} not found")
+    return similar_view(_matches(), clamp_k(k), MEMORY_ON["enabled"], agent_id=agent_id)
+
+
+@app.get("/v1/incidents/{incident_id}/similar")
+def incident_similar(incident_id: int, k: int = SIMILAR_K_DEFAULT) -> dict:
+    if not any(int(a.get("id") or 0) == int(incident_id) for a in ALERTS):
+        _bad(404, f"incident {incident_id} not found")
+    own = (f"postmortem:{incident_id}", f"incident:{incident_id}")   # never the incident itself
+    return similar_view(_matches(skip=own), clamp_k(k), MEMORY_ON["enabled"], incident_id=incident_id)
+
+
+@app.get("/v1/judge/providers")
+def judge_providers() -> dict:
+    return judge_providers_view("claude", [
+        judge_provider("claude", True, "claude-haiku-5-5", True),
+        judge_provider("gemini", False, "gemini-3.8-flash", False),
+        judge_provider("ollama", True, "qwen2.5:3b", False),
+        judge_provider("openai_compat", False, "", False),
+        judge_provider("fallback", True, "", False),
+    ])
+
+
+def _alert_config_view() -> dict:
+    return alerts_config_view(ALERT_CONFIG["enabled"], ALERT_CONFIG["min_severity"], ALERT_CONFIG["webhook_url"],
+                              ALERT_CONFIG["secret_set"])
+
+
+@app.get("/v1/alerts/config")
+def get_alert_config() -> dict:
+    return _alert_config_view()
+
+
+@app.put("/v1/alerts/config")
+def put_alert_config(body: dict[str, Any]) -> dict:
+    """A runtime override (not saved; a restart goes back to .env). The secret is never set here."""
+    if "enabled" in body and not isinstance(body["enabled"], bool):
+        _bad(400, "enabled must be true or false")
+    if "min_severity" in body and body["min_severity"] not in ALERT_SEVERITIES:
+        _bad(400, f"min_severity must be one of {', '.join(ALERT_SEVERITIES)}")
+    if "webhook_url" in body:
+        if not isinstance(body["webhook_url"], str):
+            _bad(400, "webhook_url must be a string")
+        problem = validate_webhook_url(body["webhook_url"])
+        if problem:
+            _bad(400, problem)
+    for name in ("enabled", "min_severity", "webhook_url"):
+        if name in body:
+            ALERT_CONFIG[name] = body[name].strip() if name == "webhook_url" else body[name]
+    return _alert_config_view()
+
+
+@app.post("/v1/alerts/test")
+def test_alert() -> dict:
+    if not ALERT_CONFIG["webhook_url"] or not ALERT_CONFIG["secret_set"]:
+        return alert_test_result(False, None, "alerts are not set up: set a webhook URL and CS_WEBHOOK_SECRET")
+    return alert_test_result(True, 200, "")
+
+
+@app.get("/v1/memory/search")
+def memory_search(q: str = "", k: int = SIMILAR_K_DEFAULT) -> dict:
+    query = q.strip()
+    if not query:
+        _bad(400, "q is required")
+    if len(query) > MEMORY_QUERY_MAX_CHARS:
+        _bad(400, f"q is longer than {MEMORY_QUERY_MAX_CHARS} characters")
+    words = {w for w in query.lower().split() if len(w) > 2}
+    hits = [d for d in MEMORY_DOCS if words & set(d["text"].lower().replace(".", " ").split())]
+    return memory_search_view(query, clamp_k(k), MEMORY_ON["enabled"],
+                              [similar_item(d, *s) for d, s in zip(hits, _SCORES)])
+
+
+@app.get("/v1/memory/recent")
+def memory_recent(limit: int = MEMORY_RECENT_DEFAULT) -> dict:
+    newest = sorted(MEMORY_DOCS, key=lambda d: d["created_at"], reverse=True)
+    n = clamp_k(limit, MEMORY_RECENT_DEFAULT, MEMORY_RECENT_MAX)
+    return memory_recent_view(n, MEMORY_ON["enabled"], [memory_doc_view(d) for d in newest])
 
 
 @app.get("/v1/budgets")

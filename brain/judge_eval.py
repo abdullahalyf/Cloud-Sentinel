@@ -12,7 +12,9 @@ line) and is built from three sources:
 
 Usage:
     python -m brain.judge_eval --judge fallback            # offline, deterministic
-    python -m brain.judge_eval --judge claude --runs 3 --write
+    python -m brain.judge_eval --judge claude --runs 3
+    python -m brain.judge_eval --judge fallback --write   # --write is for the fallback only
+    python -m brain.judge_eval --judge openai_compat --model <name>   # OPENAI_COMPAT_* in .env
 """
 from __future__ import annotations
 
@@ -21,7 +23,7 @@ import json
 import logging
 import statistics
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -230,13 +232,19 @@ def false_positive_rate_by_family(rows: list[dict]) -> dict:
 
 
 # ── running the judge over the dataset ──────────────────────────────────────
+class JudgeNotReady(RuntimeError):
+    """The LLM judge cannot answer at all, so an eval run would only measure the fallback."""
+
+
 def run_eval(cfg: Settings, path: Path = DATASET, judge: str = "fallback", runs: int = 1,
              only: Optional[str] = None, prompt_variant: Optional[str] = None,
-             reevaluate=None) -> dict:
+             reevaluate=None, model: Optional[str] = None, memory_search=None) -> dict:
     """
     Run every incident through the judge and score the result.
 
     `prompt_variant` swaps the system prompt (used by A2's tuning).
+    `memory_search` (TM-3) turns incident memory on with that search, and keeps every incident
+    out of its own results (see run_ablation).
     `reevaluate` is a callable (snapshot, cfg) -> Finding. When given, the detectors
     run again with the current settings, so a different threshold really does change
     which incidents the judge is asked about.
@@ -246,15 +254,30 @@ def run_eval(cfg: Settings, path: Path = DATASET, judge: str = "fallback", runs:
         rows = [r for r in rows if only in r.family]
     judge_cfg = cfg
     if judge != cfg.judge_provider:
-        from dataclasses import replace
-
         judge_cfg = replace(cfg, judge_provider=judge)
-    j = Judge(judge_cfg)
+    model_setting = {"ollama": "ollama_model", "openai_compat": "openai_compat_model"}.get(judge_cfg.judge)
+    if model and model_setting:
+        judge_cfg = replace(judge_cfg, **{model_setting: model})
+    if memory_search is not None:
+        judge_cfg = replace(judge_cfg, memory_enabled=True)
+    j = Judge(judge_cfg, memory_search=memory_search)
+    if judge_cfg.judge == "openai_compat" and j.provider != "openai_compat":
+        # otherwise the fallback answers every incident and the run measures nothing
+        raise JudgeNotReady("the openai_compat judge is not set up: put OPENAI_COMPAT_BASE_URL, "
+                            "OPENAI_COMPAT_API_KEY and OPENAI_COMPAT_MODEL in .env (or use --model)")
+    # Only Ollama needs it: model loading must not count as judge latency. If the model cannot
+    # load, stop: otherwise the fallback answers all 70 incidents and the run measures nothing.
+    problem = j.warm_up()
+    if problem:
+        raise JudgeNotReady(f"could not load Ollama model {j.ollama_model!r} at {j.ollama_url} "
+                            f"({problem}). Is Ollama running, and is the model pulled "
+                            f"(ollama pull {j.ollama_model})?")
     out_rows: list[dict] = []
     latencies: list[float] = []
     costs: list[float] = []
     for inc in rows:
         ctx = inc.to_context()
+        ctx.exclude_doc_ids = {f"eval:{inc.id}"}   # TM-3: never the incident's own memory doc
         flagged = True
         if reevaluate is not None:
             # The detectors run again with the current settings, so a different threshold
@@ -293,6 +316,11 @@ def run_eval(cfg: Settings, path: Path = DATASET, judge: str = "fallback", runs:
             "source": last.source, "reason": last.reason, "suggested_fix": last.suggested_fix,
             "latency_ms": last.latency_ms, "cost_usd": last.cost_usd,
             "actions_seen": sorted({v.action for v in verdicts}),
+            # TM-3: the fix the judge proposed, and what memory added
+            "patch": last.patch, "fix_from_memory": last.fix_from_memory,
+            "similar": len(last.similar_incidents),
+            "fix_target": inc.label.get("expected_fix_target"),
+            "fix_match": fix_matches(inc.label, last.patch, last.suggested_fix),
         })
     metrics = metrics_from_rows(out_rows)
     p50 = round(statistics.median(latencies), 1) if latencies else 0.0
@@ -300,7 +328,11 @@ def run_eval(cfg: Settings, path: Path = DATASET, judge: str = "fallback", runs:
     metrics.update({
         "n_incidents": len(out_rows),
         "judge": j.provider,
-        "model": judge_cfg.claude_model if j.provider == "claude" else j.provider,
+        "model": {"claude": judge_cfg.claude_model, "ollama": j.ollama_model,
+                  "openai_compat": j.openai_compat_model}.get(j.provider, j.provider),
+        "cost_known": j.cost_known,
+        # who really answered: a failed LLM call is answered by the fallback
+        "sources": {s: sum(r["source"] == s for r in out_rows) for s in sorted({r["source"] for r in out_rows})},
         "latency_p50_ms": p50,
         "latency_p95_ms": p95,
         "cost_per_verdict_usd": round(statistics.mean(costs), 8) if costs else 0.0,
@@ -312,12 +344,171 @@ def run_eval(cfg: Settings, path: Path = DATASET, judge: str = "fallback", runs:
     return metrics
 
 
+# ── TM-3: the RAG ablation (leave-one-out memory) ───────────────────────────
+# The pattern a past incident is stored under. The live memory stores the judge's pattern names
+# (brain/memory_hooks.py) and TM-3 searches by them, so the family is mapped to that name; a raw
+# family name would never match the search. Incidents that should not be stopped are stored as
+# "legitimate_burst" with no fix.
+FAMILY_PATTERN = {
+    "exact_loop": "infinite_loop", "captured_exact_loop": "infinite_loop", "tool_cycle": "infinite_loop",
+    "paraphrase_loop": "semantic_loop", "captured_paraphrase_loop": "semantic_loop",
+    "mixed_language": "semantic_loop", "injection": "prompt_injection",
+    "memory_leak": "memory_leak", "captured_memory_leak": "memory_leak",
+    "token_bomb": "token_spike", "captured_token_bomb": "token_spike",
+    "bad_tool_call": "bad_tool_call", "budget_leak": "other",
+}
+
+
+def memory_doc(inc: Incident):
+    """
+    One past incident as a memory document: what was observed (the same text the memory's own
+    eval uses: finding, prompts, tools; never the label or the note), how it ended, and its fix.
+    """
+    from telemetry.memory import MemoryDoc
+    from telemetry.memory.eval_retrieval import symptoms
+
+    stop = bool(inc.label.get("intervene"))
+    target = inc.label.get("expected_fix_target", "none")
+    outcome = ("healed" if target != "none" else "paused for a human") if stop else "not stopped: legitimate work"
+    return MemoryDoc(f"eval:{inc.id}", "incident", inc.snapshot.get("agent_id"),
+                     FAMILY_PATTERN.get(inc.family, "other") if stop else "legitimate_burst",
+                     symptoms(inc.to_json()) + f"\nOutcome: {outcome}",
+                     inc.label.get("expected_fix") if stop else None, outcome, "2026-12-01T00:00:00Z")
+
+
+def fix_matches(label: dict, patch, suggested_fix: str):
+    """
+    Does the judge's fix match the expected one? None for incidents that should not be stopped.
+      memory:<key>  the patch sets or removes that key, or the suggested fix names it
+      tool:<name>   the patch's tool_policy names that tool, or the suggested fix names it
+      none          the judge proposed no machine patch (a suggested fix in words is allowed)
+    """
+    target = label.get("expected_fix_target")
+    if not label.get("intervene") or not target:
+        return None
+    kind, _, name = str(target).partition(":")
+    if kind == "none":
+        return not patch
+    text = str(suggested_fix or "").lower()
+    patch = patch if isinstance(patch, dict) else {}
+    if kind == "memory":
+        ops = patch.get("memory") if isinstance(patch.get("memory"), list) else []
+        return name in {str(op.get("key")) for op in ops if isinstance(op, dict)} or name.lower() in text
+    if kind == "tool":
+        policy = patch.get("tool_policy") if isinstance(patch.get("tool_policy"), dict) else {}
+        return policy.get("tool") == name or name.lower() in text
+    return False
+
+
+def fix_match_summary(rows: list[dict]) -> dict:
+    """Fix match over the incidents that should be stopped, also split by the kind of target."""
+    def rate(selected):
+        return {"n": len(selected), "matched": sum(bool(r["fix_match"]) for r in selected)}
+
+    labelled = [r for r in rows if r.get("fix_match") is not None]
+    return {"all": rate(labelled),
+            "patchable": rate([r for r in labelled if r["fix_target"] != "none"]),
+            "none": rate([r for r in labelled if r["fix_target"] == "none"]),
+            "with_patch": sum(bool(r.get("patch")) for r in labelled),
+            "from_memory": sum(bool(r.get("fix_from_memory")) for r in labelled)}
+
+
+def run_ablation(cfg: Settings, path: Path = DATASET, judge: str = "fallback", model: Optional[str] = None,
+                 only: Optional[str] = None) -> dict:
+    """
+    The same incidents, judged with memory off and then on. With memory on, every incident is
+    judged against a memory of the other incidents (leave-one-out): one SQLite memory (hash
+    embedder) holds every incident, and the one being judged is excluded from its own search.
+    """
+    from contextlib import closing
+
+    from shared.store import LocalStore
+    from telemetry.memory import Embedder, SqliteMemoryStore
+
+    off = run_eval(cfg, path, judge=judge, only=only, model=model)
+    backend = LocalStore(":memory:")
+    with closing(backend._conn):
+        memory = SqliteMemoryStore(backend, Embedder())
+        for inc in load_dataset(path):
+            memory.index_doc(memory_doc(inc))
+        on = run_eval(cfg, path, judge=judge, only=only, model=model, memory_search=memory.search_similar)
+    return {"off": off, "on": on}
+
+
+def _correct(row: dict) -> bool:
+    return row["intervene"] == _is_stop(row["action"])
+
+
+def markdown_ablation(ab: dict) -> str:
+    off, on = ab["off"], ab["on"]
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+    def fm(out, key):
+        s = fix_match_summary(out["rows"])[key]
+        return f"{s['matched']}/{s['n']} ({s['matched'] / s['n']:.0%})" if s["n"] else "-"
+
+    def answered(out):
+        return ", ".join(f"`{s}` {n}" for s, n in out["sources"].items())
+
+    used = sum(r["similar"] > 0 for r in on["rows"])
+    lines = [
+        f"Run: {stamp} · judge `{on['judge']}` · model `{on['model']}` · incidents **{on['n_incidents']}** "
+        f"· memory: leave-one-out, hash embedder",
+        "",
+        f"Answered by, memory off: {answered(off)} · memory on: {answered(on)}",
+        f"Incidents whose prompt got a <similar_incidents> block: {used} of {on['n_incidents']}",
+        "",
+        "| Metric | Memory off | Memory on |",
+        "|---|---|---|",
+    ]
+    for name, key in (("Accuracy", "accuracy"), ("F1", "f1"), ("Precision", "precision"), ("Recall", "recall"),
+                      ("False-positive rate", "false_positive_rate")):
+        lines.append(f"| {name} | {off[key]:.3f} | {on[key]:.3f} |")
+    lines += [
+        f"| Fix match, all 34 should-stop | {fm(off, 'all')} | {fm(on, 'all')} |",
+        f"| Fix match, memory or tool target | {fm(off, 'patchable')} | {fm(on, 'patchable')} |",
+        f"| Fix match, target none (no patch) | {fm(off, 'none')} | {fm(on, 'none')} |",
+        f"| Should-stop incidents with a machine patch | {fix_match_summary(off['rows'])['with_patch']} | "
+        f"{fix_match_summary(on['rows'])['with_patch']} |",
+        f"| Fixes reused from memory (reuse_fix) | - | {fix_match_summary(on['rows'])['from_memory']} |",
+        f"| Latency p50 | {off['latency_p50_ms']:.0f} ms | {on['latency_p50_ms']:.0f} ms |",
+        f"| Latency p95 | {off['latency_p95_ms']:.0f} ms | {on['latency_p95_ms']:.0f} ms |",
+        "",
+        "### Per family",
+        "",
+        "| Family | n | Correct, off | Correct, on | Fix match, off | Fix match, on | With memory block |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    by_off = {r["id"]: r for r in off["rows"]}
+    families = sorted({r["family"] for r in on["rows"]})
+    for family in families:
+        rows_on = [r for r in on["rows"] if r["family"] == family]
+        rows_off = [by_off[r["id"]] for r in rows_on]
+        labelled = [r for r in rows_on if r["fix_match"] is not None]
+        fix_off = (f"{sum(bool(by_off[r['id']]['fix_match']) for r in labelled)}/{len(labelled)}"
+                   if labelled else "-")
+        fix_on = f"{sum(bool(r['fix_match']) for r in labelled)}/{len(labelled)}" if labelled else "-"
+        lines.append(f"| {family} | {len(rows_on)} | {sum(map(_correct, rows_off))} | {sum(map(_correct, rows_on))} "
+                     f"| {fix_off} | {fix_on} | {sum(r['similar'] > 0 for r in rows_on)} |")
+    changed = [r for r in on["rows"] if r["action"] != by_off[r["id"]]["action"]]
+    lines += ["", f"### Incidents whose action changed with memory ({len(changed)})", ""]
+    if changed:
+        lines += ["| id | family | should stop | off | on |", "|---|---|---|---|---|"]
+        lines += [f"| {r['id']} | {r['family']} | {'yes' if r['intervene'] else 'no'} | "
+                  f"{by_off[r['id']]['action']} | {r['action']} |" for r in changed]
+    else:
+        lines.append("None.")
+    return "\n".join(lines) + "\n"
+
+
 # ── markdown ────────────────────────────────────────────────────────────────
 def markdown(out: dict) -> str:
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     m = out
     lines = [
         f"Run: {stamp} · judge `{m['judge']}` · model `{m['model']}` · incidents **{m['n_incidents']}**",
+        "",
+        "Answered by: " + ", ".join(f"`{s}` {n}" for s, n in m.get("sources", {}).items()),
         "",
         "| Metric | Value |",
         "|---|---|",
@@ -329,7 +520,8 @@ def markdown(out: dict) -> str:
         f"| Invalid-output rate | {m['invalid_output_rate']:.3f} |",
         f"| Latency p50 | {m['latency_p50_ms']:.0f} ms |",
         f"| Latency p95 | {m['latency_p95_ms']:.0f} ms |",
-        f"| $ per verdict | {m['cost_per_verdict_usd']:.6f} |",
+        (f"| $ per verdict | {m['cost_per_verdict_usd']:.6f} |" if m.get("cost_known", True) else
+         "| $ per verdict | cost unknown (no price for this model in shared/pricing.py) |"),
         "",
         "### Confusion matrix (family → action)",
         "",
@@ -360,12 +552,23 @@ def markdown(out: dict) -> str:
 
 def main() -> None:
     p = argparse.ArgumentParser(prog="python -m brain.judge_eval")
-    p.add_argument("--judge", default="fallback", help="fallback (default) | auto | claude | gemini")
+    p.add_argument("--judge", default="fallback",
+                   help="fallback (default) | auto | claude | gemini | ollama | openai_compat")
+    p.add_argument("--model", default=None,
+                   help="model name (with --judge ollama or openai_compat; replaces OLLAMA_MODEL / OPENAI_COMPAT_MODEL)")
     p.add_argument("--runs", type=int, default=1, help="calls per incident (use 3+ for Claude)")
     p.add_argument("--dataset", default=str(DATASET), help="path to the incidents file")
     p.add_argument("--family", default=None, help="only run incidents whose family contains this text")
-    p.add_argument("--write", action="store_true", help=f"replace the results block in {OUT}")
+    p.add_argument("--memory", choices=["loo"], default=None,
+                   help="TM-3 RAG ablation: judge every incident with memory off and with a leave-one-out memory")
+    p.add_argument("--write", action="store_true", help=f"replace the fallback results block in {OUT} (--judge fallback only)")
     args = p.parse_args()
+    if args.model and args.judge not in ("ollama", "openai_compat"):
+        p.error("--model only works with --judge ollama or --judge openai_compat")
+    if args.memory and (args.write or args.runs != 1):
+        p.error("--memory does not combine with --write or --runs")
+    if args.write and args.judge != "fallback":
+        p.error("--write only works with --judge fallback: it replaces the fallback results block")
     logging.basicConfig(level=logging.ERROR)
     path = Path(args.dataset)
 
@@ -376,7 +579,16 @@ def main() -> None:
         for e in errors:
             print(f"   - {e}")
 
-    out = run_eval(settings, path, judge=args.judge, runs=max(1, args.runs), only=args.family)
+    try:
+        if args.memory:
+            _print(markdown_ablation(run_ablation(settings, path, judge=args.judge, model=args.model,
+                                                  only=args.family)))
+            return
+        out = run_eval(settings, path, judge=args.judge, runs=max(1, args.runs), only=args.family,
+                       model=args.model)
+    except JudgeNotReady as exc:
+        print(f"ERROR: {exc}")
+        sys.exit(1)
     table = markdown(out)
     _print(table)
     if args.write:

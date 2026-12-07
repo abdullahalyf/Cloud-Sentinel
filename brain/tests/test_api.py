@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from brain.api import create_app
+from shared.contracts import CONTRACT_VERSION
 
 
 def client(sim, cfg):
@@ -10,7 +11,7 @@ def client(sim, cfg):
 def test_fleet_commands_memory_tool_calls(sim, cfg):
     sim.run(3)
     c = client(sim, cfg)
-    assert c.get("/v1/health").json()["contract"] == 2
+    assert c.get("/v1/health").json()["contract"] == CONTRACT_VERSION
     agents = c.get("/v1/fleet").json()["agents"]
     assert {a["agent_id"] for a in agents} == {"alpha", "beta", "gamma", "delta"}
     assert c.post("/v1/agents/beta/commands", json={"command": "PAUSE"}).json()["status"] == "pending"

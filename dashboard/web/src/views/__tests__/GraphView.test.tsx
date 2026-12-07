@@ -1,10 +1,16 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GraphView } from '../GraphView';
 import { layoutGraph, cyclicEdges, edgeWidth, COL_W } from '../../utils/fleetGraph';
 import { api } from '../../api/client';
-import type { GraphResponse } from '../../api/types';
+import type { AgentView, GraphResponse } from '../../api/types';
+
+const loopVerdict = {
+  action: 'PAUSE',
+  pattern: 'infinite_loop',
+  reason: 'Calls orders_api in a cycle and the last 3 calls all failed.',
+} as const;
 
 const graph: GraphResponse = {
   nodes: [
@@ -45,9 +51,25 @@ describe('GraphView', () => {
       </QueryClientProvider>
     );
 
-  it('reports the cyclic edge', async () => {
-    vi.spyOn(api, 'getGraph').mockResolvedValue(graph);
+  it('includes inactive fleet agents and renders cyclic edges as dashed calls', async () => {
+    vi.spyOn(api, 'getFleet').mockResolvedValue({
+      agents: [
+        { agent_id: 'offline', state: 'paused' } as AgentView,
+        { agent_id: 'alpha', state: 'healthy', last_verdict: loopVerdict } as AgentView,
+        { agent_id: 'beta', state: 'paused', last_verdict: loopVerdict } as AgentView,
+      ],
+    });
+    vi.spyOn(api, 'getGraph').mockResolvedValue({
+      ...graph,
+      edges: [
+        ...graph.edges,
+        { source: 'alpha', target: 'tool:orders_api', count: 40, in_cycle: true },
+        { source: 'beta', target: 'model:sim', count: 40, in_cycle: true },
+      ],
+    });
     wrap();
+    const offline = await screen.findByText('offline');
+    expect(within(offline.parentElement!).getByText('paused')).toBeInTheDocument();
     expect(await screen.findByTestId('fleet-graph-cycles')).toHaveTextContent('1 cyclic edge: beta → tool:orders_api');
   });
 

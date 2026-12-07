@@ -51,6 +51,10 @@ MOCK_AHEAD_OF_REAL: dict[str, set[str]] = {
 }
 
 
+# Optional fields of list items (contract v3, C3): present when set, left out when empty.
+OPTIONAL_ITEM_FIELDS = {"provider", "similar_incidents"}
+
+
 def test_mock_and_real_api_have_the_same_shapes(sim, cfg):
     sim.fleet.go_rogue("beta", "paraphrase_loop", sim.now)
     sim.fleet.go_rogue("delta", "bad_tool_call", sim.now)
@@ -63,7 +67,11 @@ def test_mock_and_real_api_have_the_same_shapes(sim, cfg):
         assert not missing, f"{path}: the mock is missing {sorted(missing)} that the real API has"
         for k in r:
             if isinstance(r[k], list) and r[k] and m.get(k):
-                assert keys(r[k]) == keys(m[k]), f"{path} → {k}"
+                # contract v3 (C3): an empty optional verdict field is left out, so the real API may
+                # omit `provider` / `similar_incidents` where the mock shows them
+                rk, mk = keys(r[k]), keys(m[k])
+                assert rk - OPTIONAL_ITEM_FIELDS == mk - OPTIONAL_ITEM_FIELDS, f"{path} → {k}"
+                assert rk & OPTIONAL_ITEM_FIELDS <= mk, f"{path} → {k}"
 
 
 def test_the_mock_is_not_behind_the_real_api(sim, cfg):

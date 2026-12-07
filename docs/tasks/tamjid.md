@@ -1,5 +1,7 @@
 # Tamjid: Dashboard (`dashboard/`)
 
+> **Final round:** Use [the current Tamjid task brief](../final-round/TASKS-TAMJID.md) on `final-dev`. The backlog below records the earlier round.
+
 **Goal:** the judges see this first, so it decides how they see everything else. Build a **production-grade web control tower** that looks
 like a real product (Grafana, Datadog, LangSmith), not an AI-generated template. Every pixel shows real data
 from the API.

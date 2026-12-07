@@ -296,8 +296,8 @@ def test_the_installed_mcp_server_lists_the_real_fleet(tmp_path):
         assert probe.returncode == 0, (
             f"the installed MCP server did not answer:\n{probe.stderr[-3000:]}")
         payload = json.loads(probe.stdout.strip().splitlines()[-1])
-        assert payload["n"] == 17, (
-            f"the installed server listed {payload['n']} tools, expected 17")
+        assert payload["n"] == 18, (
+            f"the installed server listed {payload['n']} tools, expected 18")
         assert payload["agents"], "the server answered with no agents"
         ids = {a.get("agent_id") for a in payload["agents"]}
         assert ids, "the agents have no ids"
@@ -365,7 +365,7 @@ def test_the_quickstart_says_how_many_tools_the_mcp_server_has():
     """
     The number is a claim, so it is checked.
 
-    "17 tools" is what the installed server actually lists; if that changes,
+    "18 tools" is what the installed server actually lists; if that changes,
     the quickstart must change with it, or the pitch walks into the room with
     a wrong number on the screen.
 

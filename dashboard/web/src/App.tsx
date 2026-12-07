@@ -1,7 +1,8 @@
 import { livePoll, startLiveStream } from './utils/live';
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { api, ApiError } from './api/client';
 import { TopBar } from './components/TopBar';
 import { LeftNav } from './components/LeftNav';
 import { ConnectionBanner } from './components/ConnectionBanner';
@@ -12,13 +13,15 @@ import { ApprovalsView } from './views/ApprovalsView';
 import { IncidentsView } from './views/IncidentsView';
 import { CostView } from './views/CostView';
 import { GraphView } from './views/GraphView';
+import { SettingsView } from './views/SettingsView';
 import './styles/base.css';
+import './styles/finalRound.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       refetchInterval: livePoll,
-      retry: 1,
+      retry: (failures, error) => failures < 1 && !(error instanceof ApiError && error.status === 401),
       refetchOnWindowFocus: false,
     },
   },
@@ -26,16 +29,23 @@ const queryClient = new QueryClient({
 
 const LayoutShell: React.FC = () => {
   const location = useLocation();
+  const health = useQuery({
+    queryKey: ['health'],
+    queryFn: ({ signal }) => api.getHealth(AbortSignal.any([signal, AbortSignal.timeout(12_000)])),
+    refetchInterval: (query) => query.state.dataUpdatedAt ? livePoll() : 1000,
+    retry: false,
+  });
   return (
     <div className="shell">
-      <LeftNav />
+      <LeftNav health={health.data} />
       <div className="content">
-        <TopBar />
-        <ConnectionBanner />
+        <TopBar health={health.data} />
         <main role="main" className="main">
-          <div key={location.pathname} className="page-enter">
-            <Outlet />
-          </div>
+          <ConnectionBanner health={health}>
+            <div key={location.pathname} className="page-enter">
+              <Outlet />
+            </div>
+          </ConnectionBanner>
         </main>
       </div>
     </div>
@@ -62,6 +72,7 @@ export const App: React.FC = () => {
               <Route path="incidents/:incidentId" element={<IncidentsView />} />
               <Route path="cost" element={<CostView />} />
               <Route path="graph" element={<GraphView />} />
+              <Route path="settings" element={<SettingsView />} />
               <Route path="*" element={<Navigate to="/fleet" replace />} />
             </Route>
           </Routes>

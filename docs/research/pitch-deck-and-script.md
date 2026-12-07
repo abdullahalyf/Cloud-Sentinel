@@ -78,7 +78,7 @@
 ### Slide 8: Technical Architecture & Standards
 * **Key Pillars:**
   * **OTel GenAI Standard:** Framework-agnostic spans; one-line adapters for LangGraph & CrewAI.
-  * **Dual Interface:** Production React 18 web control tower + **Standalone MCP Server** (17 tools) for Claude Desktop operators.
+  * **Dual Interface:** Production React 18 web control tower + **Standalone MCP Server** (18 tools) for Claude Desktop operators.
   * **Cryptographic Tamper-Evidence:** Hash-chained audit logs ensuring no operator or AI can alter historical decisions.
   * **1,000-Agent Scale:** Tick p95 of **129 ms** at 1,000 agents (just 12.9% of the 1,000 ms budget).
 * **Visual:** Architecture diagram highlighting OTel Collector, Engine, MCP Server, and Docker Socket Proxy.

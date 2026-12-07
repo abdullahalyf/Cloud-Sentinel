@@ -1,3 +1,4 @@
+import { fmtUsd } from './costView';
 import type { ActionRow } from '../api/types';
 
 /**
@@ -108,7 +109,7 @@ export function dotCard(d: EventDot, maxLines = 4): DotCard {
   const meaning = d.count > 1 ? `Several things happened close together. The most serious was a ${st.name.toLowerCase()}.` : st.meaning;
   const lines = d.events.slice(0, maxLines).map((e) => {
     const time = new Date(e.created_at).toLocaleTimeString();
-    const saved = e.usd_saved_estimate > 0 ? ` · saved $${e.usd_saved_estimate.toFixed(2)}` : '';
+    const saved = e.usd_saved_estimate > 0 ? ` · saved ${fmtUsd(e.usd_saved_estimate)}` : '';
     const why = e.reason ? ` — ${clip(e.reason, 80)}` : '';
     return `${time} ${styleOf(e.action)?.name ?? e.action}${saved}${why}`;
   });

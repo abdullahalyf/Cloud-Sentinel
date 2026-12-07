@@ -1,5 +1,7 @@
 # Alif: Brain (`brain/`) + contracts co-owner (`shared/`): autonomous agent backlog
 
+> **Final round:** Use [the current Alif task brief](../final-round/TASKS-ALIF.md) on `final-dev`. The backlog below records the earlier round.
+
 **This file is run by an AI coding agent (Codex in VS Code), not by a person.** Alif doesn't check, test, review or decide
 anything here. The agent picks the next task itself, builds it, writes and runs its own acceptance tests, merges to `main`
 when CI is green, marks the task done in this file, and logs 3 lines in Bangla to `docs/SUMMARY_BN.md`.

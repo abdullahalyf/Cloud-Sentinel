@@ -73,3 +73,57 @@ def _str_value(name: str) -> str:
     from shared.config import _str
 
     return _str(name)
+
+
+# ── the OpenAI-compatible judge settings (TM-2) ────────────────────────────
+OPENAI_COMPAT_VARS = ("OPENAI_COMPAT_BASE_URL", "OPENAI_COMPAT_API_KEY", "OPENAI_COMPAT_MODEL")
+
+
+def test_openai_compat_settings_are_empty_by_default(monkeypatch):
+    from shared.config import load_settings
+
+    for name in OPENAI_COMPAT_VARS:
+        monkeypatch.delenv(name, raising=False)
+    s = load_settings()
+    assert (s.openai_compat_base_url, s.openai_compat_api_key, s.openai_compat_model) == ("", "", "")
+
+
+def test_openai_compat_settings_come_from_the_environment(monkeypatch):
+    from shared.config import load_settings
+
+    monkeypatch.setenv("OPENAI_COMPAT_BASE_URL", "https://example.invalid/v1/")
+    monkeypatch.setenv("OPENAI_COMPAT_API_KEY", "test-placeholder")
+    monkeypatch.setenv("OPENAI_COMPAT_MODEL", "some-model")
+    s = load_settings()
+    assert s.openai_compat_base_url == "https://example.invalid/v1"     # no trailing slash
+    assert (s.openai_compat_api_key, s.openai_compat_model) == ("test-placeholder", "some-model")
+
+
+def test_the_openai_compat_key_is_not_in_the_printed_settings(monkeypatch):
+    from shared.config import load_settings
+
+    monkeypatch.setenv("OPENAI_COMPAT_API_KEY", "test-placeholder-must-not-show")
+    s = load_settings()
+    assert "test-placeholder-must-not-show" not in repr(s) and "test-placeholder-must-not-show" not in str(s)
+
+
+@pytest.mark.parametrize("provider", ["ollama", "openai_compat"])
+def test_the_new_judges_are_used_only_when_asked_for(monkeypatch, provider):
+    from shared.config import load_settings
+
+    monkeypatch.setenv("JUDGE_PROVIDER", provider)
+    assert load_settings().judge == provider
+    monkeypatch.setenv("JUDGE_PROVIDER", "auto")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    monkeypatch.setenv("OPENAI_COMPAT_API_KEY", "test-placeholder")
+    assert load_settings().judge == "fallback"
+
+
+def test_env_example_leaves_the_openai_compat_values_empty():
+    from pathlib import Path
+
+    lines = Path(".env.example").read_text(encoding="utf-8").splitlines()
+    for name in OPENAI_COMPAT_VARS:
+        values = [line.split("=", 1)[1] for line in lines if line.startswith(name + "=")]
+        assert len(values) == 1 and _strip_comment(values[0]) == "", name

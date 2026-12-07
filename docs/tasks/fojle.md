@@ -1,5 +1,7 @@
 # Fojle: Telemetry (`telemetry/`)
 
+> **Final round:** Use the [current Fojle task brief](../final-round/TASKS-FOJLE.md) on the fork’s `final-dev`. The backlog below records the preliminary round.
+
 **Your goal in one line:** every AI agent's activity (tokens, prompts, tool calls, graph steps) reaches our database
 reliably, in the OpenTelemetry standard. Build the "bad" demo agents and the framework adapters that let anyone plug in.
 

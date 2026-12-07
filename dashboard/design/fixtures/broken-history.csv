@@ -1,0 +1,4 @@
+agent_id,pattern,symptoms,root_cause,fix,outcome,created_at
+beta,infinite_loop,Repeated orders lookup,Stale retry belief,Skip the cancelled order,healed,invalid-date
+,token_bomb,High token burn,Retry storm,Cap the retries,healed,2026-12-01T00:00:00Z
+gamma,,Repeated calls,,Stop the retries,paused,2026-12-01T00:00:00Z

@@ -3,12 +3,13 @@
 # Fojle = @mdfojlerabby4 · Orin = @anika-322-orin
 
 *                       @irfanulhoquetaseen
-/brain/                 @abdullahalyf
+/brain/                 @tamjidul04
 /infra/                 @irfanulhoquetaseen
 /.github/               @irfanulhoquetaseen
 /docker-compose.yml     @irfanulhoquetaseen
-/dashboard/             @tamjidul04
+/dashboard/             @abdullahalyf
 /telemetry/             @mdfojlerabby4
+/integrations/          @mdfojlerabby4
 /eval/                  @anika-322-orin
 /shared/                @abdullahalyf @irfanulhoquetaseen
 /shared/store.py        @abdullahalyf @irfanulhoquetaseen @mdfojlerabby4
@@ -18,3 +19,6 @@
 /docs/tasks/orin.md     @anika-322-orin @irfanulhoquetaseen
 /docs/tasks/tamjid.md   @tamjidul04 @irfanulhoquetaseen
 /docs/tasks/alif.md     @abdullahalyf @irfanulhoquetaseen
+
+/docs/final-round/TASKS-ALIF.md   @abdullahalyf @irfanulhoquetaseen
+/docs/final-round/TASKS-TAMJID.md @tamjidul04 @irfanulhoquetaseen

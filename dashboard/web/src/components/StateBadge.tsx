@@ -78,7 +78,7 @@ export const StateBadge: React.FC<StateBadgeProps> = ({ state, className = '' })
         gap: 6,
         height: 24,
         padding: '0 10px',
-        borderRadius: 999,
+        borderRadius: 'var(--radius-md)',
         backgroundColor: config.bg,
         color: config.color,
         fontSize: 12,

@@ -42,6 +42,7 @@ from cloudsentinel_mcp.server import (  # noqa: E402  (the tool functions themse
     decide_tool_call,
     edit_memory,
     explain_agent,
+    find_similar_incidents,
     get_agent,
     get_memory,
     get_policy,
@@ -67,7 +68,7 @@ __all__ = ["mcp", "main", "SAFE", "DESTRUCTIVE", "DESTRUCTIVE_TOOLS", "READ_ONLY
            "list_agents", "get_agent", "explain_agent", "get_memory", "list_pending_tool_calls",
            "get_roi_report", "get_policy", "validate_policy", "list_heal_proposals", "get_tool_risk",
            "pause_agent", "resume_agent", "kill_agent", "set_budget", "edit_memory",
-           "decide_tool_call", "decide_heal"]
+           "decide_tool_call", "decide_heal", "find_similar_incidents"]
 
 
 def main(argv=None) -> None:

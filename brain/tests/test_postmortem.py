@@ -94,6 +94,30 @@ def test_the_postmortem_endpoint_404s_for_an_unknown_incident(sim, cfg):
     assert client(sim, cfg).get("/v1/incidents/9999/postmortem").status_code == 404
 
 
+def test_archive_link_requires_authenticated_report(sim, cfg, monkeypatch):
+    from dataclasses import replace
+
+    _incident(sim)
+    calls = []
+
+    def link(store, incident_id):
+        calls.append((store, incident_id))
+        return "https://storage.example/signed-report"
+
+    monkeypatch.setattr("brain.api.latest_archive_url", link)
+    path = "/v1/incidents/1/postmortem"
+    assert client(sim, replace(cfg, api_token="")).get(path).json()["archive_url"] is None
+    secured = client(sim, replace(cfg, api_token="test-token"))
+    assert secured.get(path).status_code == 401
+    headers = {"X-CS-Token": "test-token"}
+    assert secured.get("/v1/incidents/9999/postmortem", headers=headers).status_code == 404
+    assert calls == []
+    response = secured.get(path, headers=headers)
+    assert response.json()["archive_url"] == "https://storage.example/signed-report"
+    assert response.headers["cache-control"] == "private, no-store"
+    assert calls == [(sim.store, 1)]
+
+
 def test_the_postmortem_endpoint_serves_markdown(sim, cfg):
     _incident(sim)
     r = client(sim, cfg).get("/v1/incidents/1/postmortem.md")

@@ -77,7 +77,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               ? 'var(--color-state-healthy)'
               : t.type === 'error'
               ? 'var(--color-state-killed)'
-              : 'var(--color-telemetry-cyan)';
+              : 'var(--color-telemetry-secondary)';
           const border =
             t.type === 'success'
               ? 'var(--color-state-healthy-border)'

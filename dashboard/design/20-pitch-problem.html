@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The problem · CloudSentinel</title>
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="base.css" />
+  </head>
+  <body>
+    <div class="pitch-container">
+      <main class="pitch pitch-problem">
+        <header class="between">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true"><span class="breaker-mark"></span></span><span>CloudSentinel</span>
+          </div>
+          <p class="label">The problem</p>
+        </header>
+
+        <div class="pitch-story">
+          <div class="pitch-problem-copy">
+            <h1>The order failed.<br />Beta kept asking.</h1>
+            <p>
+              Beta rephrased the same status request after the orders API
+              failed. Each retry spent more of the fleet’s budget.
+            </p>
+          </div>
+          <figure class="problem-loop">
+            <figcaption class="problem-metric">
+              <div>
+                <h2>Repeated lookups</h2>
+                <p>Same order, same intent</p>
+              </div>
+            </figcaption>
+            <ol class="loop-cycle" aria-label="Repeated order lookup cycle">
+              <li><span>Look up order</span><code>4471</code></li>
+              <li><span>Orders API fails</span><code>HTTP 500</code></li>
+              <li>
+                <span>Rephrase the request</span
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-undo2"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M9 14 4 9l5-5"></path>
+                  <path
+                    d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"
+                  ></path>
+                </svg>
+              </li>
+            </ol>
+            <p class="loop-belief">
+              Stored belief <strong>“Retry until success”</strong>
+            </p>
+          </figure>
+        </div>
+        <p class="pitch-source">
+          Source · Synthetic ShopBD order incident in the CloudSentinel mock C2
+          API
+        </p>
+      </main>
+    </div>
+    <footer class="pitch-theme-tools between">
+      <a class="text-link" href="index.html">Back to prototype</a
+      ><button
+        type="button"
+        class="btn small-btn"
+        data-theme-toggle
+        aria-label="Dark theme"
+        aria-pressed="false"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-sun-moon"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"></path>
+          <path d="M12 2v2"></path>
+          <path d="M12 20v2"></path>
+          <path d="m4.9 4.9 1.4 1.4"></path>
+          <path d="m17.7 17.7 1.4 1.4"></path>
+          <path d="M2 12h2"></path>
+          <path d="M20 12h2"></path>
+          <path d="m6.3 17.7-1.4 1.4"></path>
+          <path d="m19.1 4.9-1.4 1.4"></path></svg
+        ><span>Dark theme</span>
+      </button>
+    </footer>
+    <div class="toast between" data-toast hidden>
+      <div class="tight" role="status" aria-live="polite">
+        <strong data-toast-title></strong>
+        <p class="small" data-toast-text></p>
+      </div>
+      <button
+        type="button"
+        class="btn small-btn"
+        data-close-toast
+        aria-label="Dismiss notification"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-x"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+  </body>
+</html>

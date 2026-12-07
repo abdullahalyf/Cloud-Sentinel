@@ -1,6 +1,14 @@
 -- CloudSentinel database schema v2 (Supabase / PostgreSQL).   Owner: Fojle.
 -- Must stay in sync with shared/contracts.py rows and LocalStore._SCHEMA in shared/store.py.
--- How to use: Supabase → SQL Editor → paste this whole file → Run. Safe to run twice.
+-- This is the base schema (0001_init). On a fresh Supabase database, run this file,
+-- enable pgvector (extension "vector" in schema "extensions"), include public and
+-- extensions on the migration session's search_path, then apply every
+-- subsequent telemetry/db/migrations/*.sql in filename order, starting at 0002.
+-- These migrations install incident memory, the transactional outbox, postmortem
+-- storage and their service-role RPCs. For an existing database apply only pending
+-- migrations. After each successful step (including the 0001_init base), run
+-- python telemetry/db/migrate.py --mark-applied <version> with the filename stem.
+-- Running that tool without arguments lists pending versions.
 -- JSON columns are TEXT holding JSON (same as SQLite) so both stores behave identically.
 
 create table if not exists agents (
@@ -78,14 +86,17 @@ create table if not exists alerts (
 create table if not exists verdicts (
     id            bigint generated always as identity primary key,
     agent_id      text not null,
-    source        text not null,       -- claude | gemini | fallback
+    source        text not null,       -- claude | gemini | ollama | openai_compat | fallback
     action        text not null,       -- KILL | PAUSE | WARN | IGNORE
     confidence    real not null,
     pattern       text not null,
     reason        text not null,
     suggested_fix text not null default '',
     latency_ms    real not null default 0,
-    created_at    timestamptz not null default now()
+    created_at    timestamptz not null default now(),
+    -- Contract v3 (C3), applied to existing databases by 20261201145003_verdict_context.sql.
+    provider          text not null default '',      -- the judge provider that was asked
+    similar_incidents text not null default '[]'     -- JSON: [{doc_id, score, fix}]
 );
 
 create table if not exists actions (

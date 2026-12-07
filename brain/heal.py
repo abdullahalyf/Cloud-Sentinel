@@ -36,7 +36,7 @@ from typing import Optional
 
 from brain.detectors import Finding
 from shared.config import Settings, settings
-from shared.contracts import HealProposalRow, utc_now_iso
+from shared.contracts import HealProposalRow, MemoryConflict, utc_now_iso
 
 log = logging.getLogger("brain.heal")
 
@@ -291,16 +291,31 @@ def decide(store, proposal_id: int, decision: str, decided_by: str, reason: str 
         return store.get_heal_proposal(proposal_id)
 
     patch_data = proposal.get("patch") or {}
+    transaction_applied = False
     if proposal["kind"] == "memory_patch":
         patch = Patch("memory_patch", ops=list(patch_data.get("memory") or []))
         content = apply_to_memory(memory.get("content") or {}, patch)
-        store.write_memory(agent_id, content, decided_by, reason or f"heal applied: {proposal['reason']}",
-                           base_version=None)
+        from brain import memory_hooks
+        atomic = (getattr(memory_hooks.settings, "memory_enabled", False) and proposal.get("verdict_id")
+                  and callable(getattr(store, "apply_heal_proposal_with_memory_event", None)))
+        if atomic:
+            try:
+                store.apply_heal_proposal_with_memory_event(
+                    proposal_id, agent_id, content, decided_by, proposal["verdict_id"], patch.to_json(),
+                    reason=reason or f"heal applied: {proposal['reason']}", base_version=current_version)
+                transaction_applied = True
+            except MemoryConflict:
+                store.decide_heal_proposal(proposal_id, "expired", decided_by, "memory changed while applying heal")
+                return store.get_heal_proposal(proposal_id)
+        else:
+            store.write_memory(agent_id, content, decided_by, reason or f"heal applied: {proposal['reason']}",
+                               base_version=None)
     else:
         # a tool_policy patch changes the policy file, not the memory — the engine applies it
         patch = Patch("tool_policy", tool=str((patch_data.get("tool_policy") or {}).get("tool") or ""),
                       action=str((patch_data.get("tool_policy") or {}).get("action") or ""))
-    store.decide_heal_proposal(proposal_id, "applied", decided_by, reason or "applied")
+    if not transaction_applied:
+        store.decide_heal_proposal(proposal_id, "applied", decided_by, reason or "applied")
     _record(store, agent_id, "AUTO_HEAL", decided_by,
             reason or f"heal applied: {proposal['reason']}", enabled=audit_enabled)
     log.warning("heal proposal %s applied to %s by %s", proposal_id, agent_id, decided_by)

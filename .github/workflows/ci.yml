@@ -56,4 +56,4 @@ jobs:
       - name: Verify folder ownership
         env:
           GITHUB_HEAD_REF: ${{ github.head_ref }}
-        run: python .github/folder_guard.py
+        run: python .github/folder_guard.py --base "origin/$GITHUB_BASE_REF"

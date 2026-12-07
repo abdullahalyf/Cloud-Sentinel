@@ -40,6 +40,8 @@ describe('IncidentsView replay', () => {
     expect(await screen.findByRole('option', { name: /Incident beta/ })).toBeInTheDocument();
     expect(screen.getByText(/\+\$2\.52 saved/)).toBeInTheDocument();
     expect(screen.getByText('paused')).toBeInTheDocument();
+    expect(screen.getByText('1 incident', { exact: true })).toBeVisible();
+    expect(screen.getByText('1 intervention logged', { exact: true })).toBeVisible();
   });
 
   it('scrubbing changes the state, loop score and verdict shown', async () => {
@@ -72,6 +74,8 @@ describe('IncidentsView replay', () => {
     vi.spyOn(api, 'getMemoryHistory').mockResolvedValue({ items: [{ agent_id: 'gamma', version: 2, content: {}, edited_by: 'human', reason: 'fix', created_at: iso(290) }] });
     wrap();
     const gamma = await screen.findByRole('option', { name: /Incident gamma/ });
+    expect(screen.getByText('2 incidents', { exact: true })).toBeVisible();
+    expect(screen.getByText('2 interventions logged', { exact: true })).toBeVisible();
     fireEvent.click(gamma);
     await waitFor(() => expect(screen.getByRole('option', { name: /Incident gamma/ })).toHaveAttribute('aria-selected', 'true'));
     await new Promise((r) => setTimeout(r, 50));
@@ -84,5 +88,7 @@ describe('IncidentsView replay', () => {
     vi.spyOn(api, 'getActions').mockResolvedValue({ items: [] });
     wrap();
     expect(await screen.findByText('Zero Active Incidents')).toBeInTheDocument();
+    expect(screen.getByText('0 incidents', { exact: true })).toBeVisible();
+    expect(screen.getByText('0 interventions logged', { exact: true })).toBeVisible();
   });
 });

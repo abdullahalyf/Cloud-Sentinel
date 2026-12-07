@@ -29,7 +29,7 @@ class ApiClient:
             headers["Authorization"] = f"Bearer {self.token}"
         return headers
 
-    def request(self, method: str, path: str, body: Optional[dict] = None) -> Any:
+    def _send(self, method: str, path: str, body: Optional[dict] = None) -> httpx.Response:
         try:
             with httpx.Client(base_url=self.base_url, timeout=self.timeout,
                               headers=self._headers()) as client:
@@ -38,6 +38,10 @@ class ApiClient:
             raise ToolError(f"cannot reach the CloudSentinel API at {self.base_url}: {exc}") from exc
         if response.status_code >= 400:
             raise ToolError(self._detail(response))
+        return response
+
+    def request(self, method: str, path: str, body: Optional[dict] = None) -> Any:
+        response = self._send(method, path, body)
         try:
             return response.json()
         except ValueError:
@@ -60,6 +64,10 @@ class ApiClient:
 
     def get(self, path: str) -> Any:
         return self.request("GET", path)
+
+    def get_text(self, path: str) -> str:
+        """For an answer that is not JSON (the Markdown post-mortem)."""
+        return self._send("GET", path).text
 
     def post(self, path: str, body: Optional[dict] = None) -> Any:
         return self.request("POST", path, body if body is not None else {})

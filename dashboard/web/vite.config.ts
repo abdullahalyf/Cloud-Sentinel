@@ -9,6 +9,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
+    allowedHosts: process.env.CS_PREVIEW_HOST ? [process.env.CS_PREVIEW_HOST] : [],
     proxy: {
       '/v1': {
         target,

@@ -48,7 +48,9 @@ export interface AgentBaseline {
 export interface VerdictRow {
   id?: number;
   agent_id: string;
-  source: 'claude' | 'gemini' | 'fallback' | 'rules';
+  source: JudgeProviderName | 'rules';
+  provider?: string;
+  similar_incidents?: VerdictMemoryMatch[];
   action: 'KILL' | 'PAUSE' | 'WARN' | 'IGNORE';
   confidence: number;
   pattern: string;
@@ -369,4 +371,78 @@ export interface PolicyView {
   agents: Record<string, unknown>;
   tools: Array<Record<string, unknown>>;
   last_error: string;
+}
+
+export interface VerdictMemoryMatch {
+  doc_id: string;
+  score: number;
+  fix: string | null;
+}
+
+export interface SimilarIncidentItem {
+  score: number;
+  doc: {
+    doc_id: string;
+    kind: string;
+    agent_id: string | null;
+    pattern: string | null;
+    text: string;
+    fix: string | null;
+    outcome: string | null;
+    created_at: string;
+  };
+  vector_score: number;
+  keyword_score: number;
+  postmortem_url: string | null;
+}
+
+export interface SimilarIncidentsView {
+  agent_id?: string;
+  incident_id?: number;
+  enabled: boolean;
+  k: number;
+  items: SimilarIncidentItem[];
+}
+
+export interface IncidentPostmortem {
+  incident_id: number;
+  agent_id: string;
+  root_cause: { rule: string; pattern: string; reason: string; detector: string };
+  timeline: { kind: string; ts: number; title: string; detail: string; ref?: string | null }[];
+  resolution: string;
+}
+
+export type JudgeProviderName = 'claude' | 'gemini' | 'ollama' | 'openai_compat' | 'fallback';
+
+export interface JudgeProvidersView {
+  active: string;
+  providers: { name: JudgeProviderName; configured: boolean; model: string; active: boolean }[];
+}
+
+export type AlertSeverity = 'warn' | 'critical';
+
+export interface AlertsConfigView {
+  enabled: boolean;
+  min_severity: AlertSeverity;
+  webhook_host: string | null;
+  secret_set: boolean;
+}
+
+export interface UpdateAlertsConfig {
+  enabled?: boolean;
+  min_severity?: AlertSeverity;
+  webhook_url?: string;
+}
+
+export interface AlertTestResult {
+  ok: boolean;
+  status: number | null;
+  error: string;
+}
+
+export interface MemoryImportResult {
+  simulated?: true;
+  imported: number;
+  skipped: number;
+  errors: { line: number; message: string }[];
 }

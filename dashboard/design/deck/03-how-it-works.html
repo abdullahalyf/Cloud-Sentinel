@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works · CloudSentinel</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../base.css">
+  <link rel="stylesheet" href="slides.css">
+</head>
+<body>
+  <main class="deck">
+    <article class="slide">
+      <header class="slide-header"><div class="brand">
+            <span class="brand-mark" aria-hidden="true"><span class="breaker-mark"></span></span><span>CloudSentinel</span>
+          </div><span class="slide-label">How it works</span></header>
+      <div class="stack"><h1>The breaker runs outside the agent.</h1><p class="round-trip">Detect → Judge → Breaker → Heal</p><svg
+            class="system-flow"
+            viewBox="0 0 1440 536"
+            role="img"
+            aria-labelledby="system-title system-desc"
+          >
+            <title id="system-title">
+              CloudSentinel telemetry and control flow
+            </title>
+            <desc id="system-desc">
+              Agents send OpenTelemetry spans to the collector, which writes to
+              the event store. The brain reads spans and writes decisions,
+              consults the judge and incident memory, and tells the executor to
+              pause, resume, or kill an agent. Dashboard and MCP connect to the
+              control API, which reads and writes the event store.
+            </desc>
+            <defs>
+              <marker
+                id="flow-arrow"
+                viewBox="0 0 10 10"
+                markerWidth="7"
+                markerHeight="7"
+                refX="9"
+                refY="5"
+                orient="auto-start-reverse"
+              >
+                <path
+                  d="M1 1 9 5 1 9"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                />
+              </marker>
+            </defs>
+            <g class="system-edges" marker-end="url(#flow-arrow)">
+              <path d="M224 276H288" />
+              <path d="M484 276H548" />
+              <path d="M744 276H810" marker-start="url(#flow-arrow)" />
+              <path d="M1060 276H1186" />
+              <path d="M1310 220V34H126V220" />
+            </g>
+            <g
+              class="system-edges system-edges-support"
+              marker-end="url(#flow-arrow)"
+            >
+              <path d="M869 220V177H829V153" marker-start="url(#flow-arrow)" />
+              <path
+                d="M1002 220V177H1064V153"
+                marker-start="url(#flow-arrow)"
+              />
+              <path d="M646 410V332" marker-start="url(#flow-arrow)" />
+              <path d="M394 458H548" />
+              <path d="M898 458H744" />
+            </g>
+            <g class="system-route-label">
+              <rect x="540" y="18" width="360" height="32" rx="4" />
+              <text x="720" y="40" text-anchor="middle">
+                Runtime control · pause / resume / kill
+              </text>
+              <text x="256" y="259" text-anchor="middle">OTLP</text>
+              <text x="1123" y="259" text-anchor="middle">Decision</text>
+            </g>
+            <g class="system-node">
+              <rect x="28" y="220" width="196" height="112" rx="8" />
+              <text x="50" y="268">Agents</text>
+              <text class="system-note" x="50" y="297">SDK telemetry</text>
+              <rect x="288" y="220" width="196" height="112" rx="8" />
+              <text x="310" y="268">Collector</text>
+              <text class="system-note" x="310" y="297">Normalizes spans</text>
+              <rect x="548" y="220" width="196" height="112" rx="8" />
+              <text x="570" y="268">Event store</text>
+              <text class="system-note" x="570" y="297">
+                Spans and verdicts
+              </text>
+              <rect x="1186" y="220" width="226" height="112" rx="8" />
+              <text x="1208" y="268">Executor</text>
+              <text class="system-note" x="1208" y="297">
+                Docker / Kubernetes
+              </text>
+            </g>
+            <g class="system-node system-brain">
+              <rect x="810" y="220" width="250" height="112" rx="8" />
+              <text x="834" y="268">Brain engine</text>
+              <text class="system-note" x="834" y="297">
+                Limits, loops, verdicts
+              </text>
+            </g>
+            <g class="system-node system-support">
+              <rect x="724" y="78" width="210" height="75" rx="8" />
+              <text x="745" y="110">Judge</text>
+              <text class="system-note" x="745" y="135">Uncertain cases</text>
+              <rect x="948" y="78" width="231" height="75" rx="8" />
+              <text x="969" y="110">Incident memory</text>
+              <text class="system-note" x="969" y="135">
+                Prior cases and fixes
+              </text>
+              <rect x="198" y="410" width="196" height="96" rx="8" />
+              <text x="219" y="451">Dashboard</text>
+              <text class="system-note" x="219" y="477">Human operators</text>
+              <rect x="548" y="410" width="196" height="96" rx="8" />
+              <text x="569" y="451">Control API</text>
+              <text class="system-note" x="569" y="477">
+                Read and intervene
+              </text>
+              <rect x="898" y="410" width="196" height="96" rx="8" />
+              <text x="919" y="451">MCP</text>
+              <text class="system-note" x="919" y="477">Supervisor tools</text>
+            </g>
+          </svg></div>
+      <footer class="slide-footer"><p class="source">Sources · docs/ARCHITECTURE.md (2026-11-05) · dashboard/design/21-pitch-architecture.html</p></footer>
+    </article>
+  </main>
+</body>
+</html>

@@ -126,7 +126,7 @@ export const DiffView: React.FC<DiffViewProps> = ({ saved, current, savedVersion
         }}
       >
         <span>CHANGES AGAINST SAVED (v{savedVersion ?? 1})</span>
-        <span style={{ color: 'var(--color-telemetry-cyan)' }}>
+        <span style={{ color: 'var(--color-telemetry-secondary)' }}>
           {diffs.length} key{diffs.length === 1 ? '' : 's'} changed
         </span>
       </div>

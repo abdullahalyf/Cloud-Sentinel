@@ -43,17 +43,38 @@ def _rows():
     ]
 
 
+def _expected(row) -> dict:
+    """asdict(row), without the optional columns that are empty (contract v3: VerdictRow's C3 fields)."""
+    expected = asdict(row)
+    for name in getattr(row, "_OPTIONAL_COLUMNS", ()):
+        if not expected[name]:
+            del expected[name]
+    return expected
+
+
 def test_every_row_to_row_is_the_same_as_asdict():
     """The fast path must not change a single value."""
     for row in _rows():
-        assert row.to_row() == asdict(row), f"{type(row).__name__} changed"
+        assert row.to_row() == _expected(row), f"{type(row).__name__} changed"
 
 
 def test_every_row_to_row_has_exactly_the_table_columns():
     """A row dict is the table's columns — no more, no less."""
     for row in _rows():
-        expected = {f.name for f in fields(row)}
+        expected = set(_expected(row))
+        assert expected <= {f.name for f in fields(row)}
         assert set(row.to_row()) == expected, type(row).__name__
+
+
+def test_only_the_c3_verdict_columns_are_optional():
+    """An empty optional column is left out (a store without it keeps working); a set one is written."""
+    optional = {type(row).__name__: getattr(row, "_OPTIONAL_COLUMNS", ()) for row in _rows()}
+    assert {name: cols for name, cols in optional.items() if cols} == {
+        "VerdictRow": ("provider", "similar_incidents")}
+    full = VerdictRow("beta", "ollama", "PAUSE", 0.9, "semantic_loop", "it loops", provider="ollama",
+                      similar_incidents=[{"doc_id": "postmortem:1", "score": 0.9, "fix": "f"}]).to_row()
+    assert full["provider"] == "ollama"
+    assert full["similar_incidents"] == '[{"doc_id": "postmortem:1", "fix": "f", "score": 0.9}]'
 
 
 def test_the_json_columns_are_text_and_not_objects():

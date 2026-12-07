@@ -5,7 +5,7 @@ Copy .env.example → .env and fill in your own values. Never commit .env.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from shared.console import use_utf8
@@ -72,7 +72,7 @@ def _bool(name: str, default: bool) -> bool:
 class Settings:
     # ── Judge ──
     anthropic_api_key: str
-    judge_provider: str            # auto | claude | gemini | fallback
+    judge_provider: str            # auto | claude | gemini | ollama | openai_compat | fallback
     claude_model: str
     gemini_api_key: str
     gemini_model: str
@@ -217,6 +217,26 @@ class Settings:
     # With CS_DEMO_BUDGET_USD=100 every policy budget below $100 is raised to $100.
     # An explicit SET_BUDGET command still wins.
     demo_budget_usd: float = 0.0
+    # ── OpenAI-compatible judge (TM-2): OpenAI, DeepSeek, Groq, OpenRouter ──
+    # Used only when JUDGE_PROVIDER=openai_compat; `auto` never picks it. All empty = not set up.
+    openai_compat_base_url: str = ""   # the URL before /chat/completions
+    openai_compat_api_key: str = field(default="", repr=False)   # never shown when Settings is printed
+    openai_compat_model: str = ""
+    # Incident memory stays opt-in. Defaults also support existing Settings callers.
+    memory_enabled: bool = False
+    embed_provider: str = "hash"
+    embed_model: str = ""
+    memory_k: int = 3
+    memory_min_score: float = 0.15
+    memory_min_vector_score: float = 0.15
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "qwen2.5:3b"
+    embed_timeout_seconds: float = 5.0
+    alerts_enabled: bool = False
+    webhook_url: str = ""
+    webhook_secret: str = ""
+    alert_min_severity: str = "warn"
+    dashboard_url: str = ""
 
     @property
     def use_supabase(self) -> bool:
@@ -313,6 +333,23 @@ def load_settings() -> Settings:
         cors_origins=_csv("CS_CORS_ORIGINS"),
         judge_timeout_seconds=max(1.0, _float("CS_JUDGE_TIMEOUT_SECONDS", 8.0)),
         demo_budget_usd=max(0.0, _float("CS_DEMO_BUDGET_USD", 0.0)),
+        openai_compat_base_url=_str("OPENAI_COMPAT_BASE_URL").rstrip("/"),
+        openai_compat_api_key=_str("OPENAI_COMPAT_API_KEY"),
+        openai_compat_model=_str("OPENAI_COMPAT_MODEL"),
+        memory_enabled=_bool("CS_MEMORY_ENABLED", False),
+        embed_provider=_str("CS_EMBED_PROVIDER", "hash").lower(),
+        embed_model=_str("CS_EMBED_MODEL"),
+        memory_k=max(0, _int("CS_MEMORY_K", 3)),
+        memory_min_score=min(1.0, max(0.0, _float("CS_MEMORY_MIN_SCORE", 0.15))),
+        memory_min_vector_score=min(1.0, max(0.0, _float("CS_MEMORY_MIN_VECTOR_SCORE", 0.15))),
+        ollama_url=_str("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/"),
+        ollama_model=_str("OLLAMA_MODEL", "qwen2.5:3b"),
+        embed_timeout_seconds=max(0.1, _float("CS_EMBED_TIMEOUT_SECONDS", 5.0)),
+        alerts_enabled=_bool("CS_ALERTS_ENABLED", False),
+        webhook_url=_str("CS_WEBHOOK_URL"),
+        webhook_secret=_str("CS_WEBHOOK_SECRET"),
+        alert_min_severity=_str("CS_ALERT_MIN_SEVERITY", "warn").lower(),
+        dashboard_url=_str("CS_DASHBOARD_URL"),
     )
 
 

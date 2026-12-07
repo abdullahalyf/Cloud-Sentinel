@@ -4,25 +4,17 @@ import { useQuery } from '@tanstack/react-query';
 import { DollarSign, Download, ChevronRight, Coins, Target, AlertTriangle } from 'lucide-react';
 import { api } from '../api/client';
 import { Panel } from '../components/Panel';
-import { CardHeader, HeroCard, KpiCard, PageHeader, Tabs } from '../components/ui';
+import { MetricHint, metric } from '../components/MetricHint';
+import { CardHeader, KpiCard, PageHeader, Tabs } from '../components/ui';
 import { Heatmap } from '../components/vizExtra';
 import { burnHeatmap } from '../utils/burn';
 import { fmtCompact } from '../components/charts';
 import { AgentBudgetCards, SavingsPanel } from '../components/CostPanels';
-import { fmtRoi } from '../utils/costView';
+import { fmtRoi, fmtUsd } from '../utils/costView';
 import { useCountUp } from '../utils/useCountUp';
 import { taskRowsByWasted } from '../utils/burndown';
 
 /* ───────── helpers ───────── */
-const money = (v: number, d = 4) => `$${v.toFixed(d)}`;
-const moneyShort = (v: number) =>
-  v >= 1000
-    ? `$${(v / 1000).toFixed(1)}k`
-    : v >= 10
-    ? `$${v.toFixed(0)}`
-    : v >= 0.1
-    ? `$${v.toFixed(2)}`
-    : `$${v.toFixed(4)}`;
 const INK = 'var(--color-text-primary)';
 const MUTED = 'var(--color-text-muted)';
 const ROSE = 'var(--color-state-killed)';
@@ -39,7 +31,7 @@ const Formula: React.FC<{ text: string }> = ({ text }) => {
         fontFamily: 'var(--font-mono)',
         fontSize: 12,
         padding: '4px 9px',
-        borderRadius: 4,
+        borderRadius: 'var(--radius-indicator)',
         background: 'var(--color-fill)',
         border: '1px solid var(--color-border)',
         whiteSpace: 'nowrap',
@@ -97,14 +89,14 @@ const MethodRow: React.FC<MethodRowProps> = ({ title, formula, detail, usd, shar
         <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 13, color }}>{title}</span>
         <Formula text={formula} />
         <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ flex: 1, height: 4, background: 'var(--color-border)', borderRadius: 2 }}>
+          <span style={{ flex: 1, height: 4, background: 'var(--color-border)', borderRadius: 'var(--radius-indicator)' }}>
             <span
               style={{
                 display: 'block',
                 height: '100%',
                 width: `${Math.max(share > 0 ? 1.5 : 0, share * 100)}%`,
                 background: color,
-                borderRadius: 2,
+                borderRadius: 'var(--radius-indicator)',
               }}
             />
           </span>
@@ -112,14 +104,14 @@ const MethodRow: React.FC<MethodRowProps> = ({ title, formula, detail, usd, shar
             className="tabular-nums"
             style={{ fontFamily: 'var(--font-mono)', fontSize: 12, width: 46, textAlign: 'right' }}
           >
-            {(share * 100).toFixed(1)}%
+            <span title={metric.share}>{(share * 100).toFixed(1)}%</span>
           </span>
         </span>
         <span
           className="tabular-nums"
           style={{ fontFamily: 'var(--font-mono)', fontSize: 12, textAlign: 'right', color: usd > 0 ? INK : MUTED }}
         >
-          {usd > 0 ? `+${money(usd, 2)}` : '$0.00'}
+          <span title={metric.savings}>{usd > 0 ? `+${fmtUsd(usd)}` : fmtUsd(0)}</span>
         </span>
         <ChevronRight
           size={15}
@@ -203,7 +195,7 @@ export const CostView: React.FC = () => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22, width: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', width: '100%' }}>
       <PageHeader
         title="Cost Burn-Down & ROI Attribution"
         summary="What the fleet spent, what the circuit breaker saved, and how each saved dollar is priced."
@@ -237,28 +229,27 @@ export const CostView: React.FC = () => {
           <section aria-label="Economic Return Summary" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h2 className="kpi-label">Economic Return Summary</h2>
             <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr 1fr 1fr', gap: 18 }}>
-              <HeroCard
+              <KpiCard
                 testId="roi-badge"
-                label="Total value saved"
+                label="Total value saved" detail={metric.savings}
                 icon={<DollarSign size={15} />}
-                value={money(savedShown, 2)}
-                foot={`${fmtRoi(roiX)} ROI on ${money(totalSpend, 2)} of spend · ${data.interventions} interventions`}
-                progress={totalSaved + totalSpend > 0 ? totalSaved / (totalSaved + totalSpend) : 0}
+                value={fmtUsd(savedShown)}
+                foot={`${fmtRoi(roiX)} ROI on ${fmtUsd(totalSpend)} of spend · ${data.interventions} ${data.interventions === 1 ? 'intervention' : 'interventions'}`}
               />
-              <KpiCard label="Total fleet spend" icon={<Coins size={15} />} value={money(totalSpend)} foot={<span className="muted" style={{ fontSize: 12 }}>{agentRows.length} agents billed</span>} />
-              <KpiCard label="Cost per success" icon={<Target size={15} />} value={money(data.cost_per_successful_task_usd)} foot={<span className="muted" style={{ fontSize: 12 }}>{tasksSucceeded} / {tasksTotal} tasks resolved</span>} />
-              <KpiCard label="Wasted spend" icon={<AlertTriangle size={15} />} value={money(data.wasted_usd)} foot={<span className="muted" style={{ fontSize: 12 }}>burned in loops</span>} />
+              <KpiCard label="Total fleet spend" detail={metric.spend} icon={<Coins size={15} />} value={fmtUsd(totalSpend)} foot={<span className="muted" style={{ fontSize: 'var(--type-micro-size)' }}>{agentRows.length} agents billed</span>} />
+              {fmtUsd(data.cost_per_successful_task_usd) !== '$0.00' && <KpiCard label="Cost per success" detail={metric.costPerSuccess} icon={<Target size={15} />} value={fmtUsd(data.cost_per_successful_task_usd)} foot={<span className="muted" style={{ fontSize: 12 }}>{tasksSucceeded} / {tasksTotal} tasks resolved</span>} />}
+              <KpiCard label="Wasted spend" detail={metric.wasted} icon={<AlertTriangle size={15} />} value={fmtUsd(data.wasted_usd)} foot={<span className="muted" style={{ fontSize: 12 }}>burned in loops</span>} />
             </div>
           </section>
 
           <section className="card card-pad" aria-label="What the circuit breaker saved">
-            <CardHeader title="What the circuit breaker saved" sub="Actual spend next to what the fleet would have spent if nothing had been stopped" />
+            <CardHeader title={<MetricHint detail={metric.savings}>What the circuit breaker saved</MetricHint>} sub="Actual spend next to what the fleet would have spent if nothing had been stopped" />
             <SavingsPanel roi={data} actions={actionsData?.items ?? []} />
           </section>
 
           <div className="bento" style={{ alignItems: 'start' }}>
             <section className="card card-pad col-span-5" aria-label="When agents burn">
-              <CardHeader title="When agents burn" sub="Average tokens per minute, last 30 minutes" />
+              <CardHeader title={<MetricHint detail={metric.tokenRate}>When agents burn</MetricHint>} sub="Average tokens per minute, last 30 minutes" />
               {heat.rows.length && heat.cols.length ? (
                 <Heatmap testId="burn-heatmap" rows={heat.rows.map((r) => r.toUpperCase())} cols={heat.cols} values={heat.values} format={(v) => `${fmtCompact(v)}/min`} />
               ) : (
@@ -266,8 +257,8 @@ export const CostView: React.FC = () => {
               )}
             </section>
 
-            <section className="card col-span-7" aria-label="Spend vs Value Saved by Agent" style={{ padding: '20px 0 8px' }}>
-              <div style={{ padding: '0 22px' }}>
+            <section className="card col-span-7" aria-label="Spend vs Value Saved by Agent" style={{ padding: 'var(--space-6) 0 var(--space-2)' }}>
+              <div style={{ padding: '0 var(--space-6)' }}>
                 <CardHeader title="Spend vs. value saved by agent" sub="Ranked by dollars saved, against each agent's budget" />
               </div>
               <div data-testid="agent-spend-chart" style={{ overflowX: 'auto' }}>
@@ -275,10 +266,10 @@ export const CostView: React.FC = () => {
                   <thead>
                     <tr>
                       <th>Agent</th>
-                      <th className="num">Tasks</th>
-                      <th className="num">Cost / success</th>
-                      <th>Against budget</th>
-                      <th className="num">Saved</th>
+                      <th className="num"><MetricHint detail={metric.tasks}>Tasks</MetricHint></th>
+                      <th className="num"><MetricHint detail={metric.costPerSuccess}>Cost / success</MetricHint></th>
+                      <th><MetricHint detail={metric.budget}>Against budget</MetricHint></th>
+                      <th className="num"><MetricHint detail={metric.savings}>Saved</MetricHint></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -288,16 +279,16 @@ export const CostView: React.FC = () => {
                         <tr key={r.id}>
                           <td>{r.id}</td>
                           <td className="num">{r.ok}/{r.tasks}</td>
-                          <td className="num muted">{money(r.cps)}</td>
+                          <td className="num muted">{fmtUsd(r.cps)}</td>
                           <td style={{ minWidth: 170 }}>
                             <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                              <span style={{ flex: 1, height: 5, borderRadius: 3, background: 'var(--color-fill)' }}>
-                                <span className="meter-fill" style={{ display: 'block', height: '100%', borderRadius: 3, width: `${Math.min(100, pct * 100)}%`, background: pct >= 0.8 ? 'var(--chart-red)' : 'var(--chart-violet)' }} />
+                              <span style={{ flex: 1, height: 5, borderRadius: 'var(--radius-indicator)', background: 'var(--color-fill)' }}>
+                                <span className="meter-fill" style={{ display: 'block', height: '100%', borderRadius: 'var(--radius-indicator)', width: `${Math.min(100, pct * 100)}%`, background: pct >= 0.8 ? 'var(--chart-alert)' : 'var(--chart-line)' }} />
                               </span>
                               <span style={{ fontSize: 12, width: 38, textAlign: 'right', color: pct >= 0.8 ? 'var(--color-state-killed)' : 'var(--color-state-healthy)' }}>{Math.round(pct * 100)}%</span>
                             </span>
                           </td>
-                          <td className="num" style={{ color: r.saved > 0 ? 'var(--color-state-healthy)' : 'var(--color-text-muted)' }}>{r.saved > 0 ? `+${moneyShort(r.saved)}` : '—'}</td>
+                          <td className="num" style={{ color: r.saved > 0 ? 'var(--color-state-healthy)' : 'var(--color-text-muted)' }}>{r.saved > 0 ? `+${fmtUsd(r.saved)}` : '—'}</td>
                         </tr>
                       );
                     })}
@@ -313,16 +304,21 @@ export const CostView: React.FC = () => {
             <CardHeader title="Budget by agent" sub="How much of each agent's budget is used, and how long the rest lasts at its current rate" />
             <AgentBudgetCards agents={fleetData?.agents ?? []} roi={data} />
           </section>
-          <section className="card" aria-label="Task Economics by Agent" style={{ padding: '20px 0 8px' }}>
-            <div style={{ padding: '0 22px' }}>
+          <section className="card" aria-label="Task Economics by Agent" style={{ padding: 'var(--space-6) 0 var(--space-2)' }}>
+            <div style={{ padding: '0 var(--space-6)' }}>
               <CardHeader title="Task economics by agent" sub="Sorted by wasted spend" />
             </div>
             <div style={{ overflowX: 'auto' }}>
               <table className="ui-table" aria-label="Task economics">
                 <thead>
                   <tr>
-                    {['Agent', 'Tasks', 'Succeeded', 'Failed', 'Success rate', 'Spend', 'Cost / success', 'Wasted'].map((h, i) => (
-                      <th key={h} className={i ? 'num' : undefined}>{h}</th>
+                    <th>Agent</th>
+                    {([
+                      ['Tasks', metric.tasks], ['Succeeded', metric.resolved], ['Failed', metric.failed],
+                      ['Success rate', metric.taskSuccess], ['Spend', metric.spend],
+                      ['Cost / success', metric.costPerSuccess], ['Wasted', metric.wasted],
+                    ] as const).map(([label, detail]) => (
+                      <th key={label} className="num"><MetricHint detail={detail}>{label}</MetricHint></th>
                     ))}
                   </tr>
                 </thead>
@@ -337,9 +333,9 @@ export const CostView: React.FC = () => {
                       <td className="num">{r.succeeded}</td>
                       <td className="num" style={{ color: r.failed > 0 ? 'var(--color-state-killed)' : undefined }}>{r.failed}</td>
                       <td className="num">{(r.success_rate * 100).toFixed(1)}%</td>
-                      <td className="num">{money(r.spend_usd)}</td>
-                      <td className="num">{money(r.cost_per_success_usd)}</td>
-                      <td className="num" style={{ color: r.wasted_usd > 0 ? 'var(--color-state-suspicious)' : 'var(--color-text-muted)' }}>{money(r.wasted_usd)}</td>
+                      <td className="num">{fmtUsd(r.spend_usd)}</td>
+                      <td className="num">{fmtUsd(r.cost_per_success_usd)}</td>
+                      <td className="num" style={{ color: r.wasted_usd > 0 ? 'var(--color-state-suspicious)' : 'var(--color-text-muted)' }}>{fmtUsd(r.wasted_usd)}</td>
                     </tr>
                   ))}
                 </tbody>

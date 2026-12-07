@@ -33,7 +33,7 @@ cloudsentinel-mcp --api-url http://localhost:8000
 ```
 
 It speaks MCP over stdio, so point an MCP client at the command. It exposes
-**17 tools**: `list_agents`, `get_agent`, `explain_agent`, `get_roi_report`,
+**18 tools**: `list_agents`, `get_agent`, `explain_agent`, `get_roi_report`,
 `get_policy`, `pause_agent`, `kill_agent`, `set_budget`, `decide_tool_call`,
 and the rest.
 
@@ -69,7 +69,7 @@ Five checks, all of which pass:
 | `pip install ./telemetry/sdk` works | real venv, real install, then `import cloudsentinel` |
 | the SDK has the surface an agent calls | `init`, `llm_call`, `tool`, `gate`, `task`, `node`, `memory`, `wait_if_paused` — all present in the *installed* package |
 | `pip install ./brain/mcp_pkg` works | real venv, real install, then `cloudsentinel-mcp --help` |
-| the installed server answers | driven over **real MCP stdio**, and it lists its **17 tools** |
+| the installed server answers | driven over **real MCP stdio**, and it lists its **18 tools** |
 | the whole story end to end | the installed server talks to a running `python -m brain --fake` and returns a **real fleet** |
 
 The last one is the one that matters. Everything before it could pass with a
@@ -80,4 +80,4 @@ server that answers nothing at all.
 | Package | Version | Installs from |
 | --- | --- | --- |
 | `cloudsentinel` | 0.3.0 | `./telemetry/sdk` |
-| `cloudsentinel-mcp` | 0.7.0 | `./brain/mcp_pkg` |
+| `cloudsentinel-mcp` | 0.8.0 | `./brain/mcp_pkg` |

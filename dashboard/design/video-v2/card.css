@@ -1,0 +1,43 @@
+html, body { margin: 0; height: 100%; }
+body { background: var(--canvas); }
+.video {
+  width: min(100vw, 177.7778vh);
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  margin: auto;
+  color: var(--ink);
+  background: var(--canvas);
+}
+.card-frame {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.25cqw;
+  padding: 3.5cqw 4cqw 2.8cqw;
+}
+.card-frame > header, .card-frame > footer { display: flex; align-items: center; justify-content: space-between; gap: 1cqw; }
+.card-frame > header { border-bottom: 1px solid var(--line); padding-bottom: 1.2cqw; }
+.card-frame > footer { border-top: 1px solid var(--line); padding-top: 1.2cqw; }
+.card-frame .brand { font-size: 1.45cqw; }
+.card-frame .brand-mark { height: 2.25cqw; width: 2.25cqw; }
+.card-frame .brand-mark svg { width: 65%; height: 65%; }
+.card-frame .caption { color: var(--action); font: 1cqw var(--mono); }
+.card-frame .credit { color: var(--muted); font: .83cqw var(--mono); }
+.card-frame h1 { margin: 0; color: var(--ink); font-size: 4.4cqw; line-height: .99; letter-spacing: -.045em; }
+.card-frame p { margin: 0; }
+.card-frame .description { color: var(--text); font-size: 1.6cqw; line-height: 1.4; }
+.title-card { align-self: center; display: grid; gap: 1.3cqw; }
+.title-card h1 { font-size: 9cqw; }
+.title-card .description { font-size: 2.6cqw; }
+.title-card hr { width: 15cqw; height: .25cqw; border: 0; background: var(--action); margin: .9cqw 0; }
+.split { display: grid; grid-template-columns: 1fr 1.9fr; gap: 2cqw; align-items: center; min-height: 0; }
+.split > div { display: grid; gap: 1.1cqw; }
+.frame-shot { position: relative; margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: .45cqw; background: var(--surface); }
+.frame-shot img { display: block; width: 100%; }
+.focus-box { position: absolute; pointer-events: none; border: .2cqw solid var(--action); border-radius: .2cqw; box-shadow: 0 0 1cqw var(--action); animation: emphasize 1.8s ease-in-out infinite; }
+.agent-focus { inset: 9.7% 54% 78.3% 15%; }
+.alert-shot { width: 38cqw; justify-self: center; padding: 1.25cqw; }
+.alert-shot img { border-radius: .2cqw; }
+.alert-focus { inset: 57% 5% 7% 5%; border-color: var(--killed); box-shadow: 0 0 .75cqw var(--killed); }
+@keyframes emphasize { 0%,100% { opacity: .52; } 45%,65% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .focus-box { animation: none; } }

@@ -85,6 +85,13 @@ def main() -> None:
     kind = "fake" if args.fake else settings.executor
     store = get_store()
     tighten_the_write_timeout(store)
+    if args.fake and settings.memory_enabled:
+        from telemetry.memory.seed import ensure_demo_seed
+
+        try:
+            ensure_demo_seed()
+        except Exception:
+            log.warning("Could not seed synthetic demo incident memory")
     try:
         executor = build_executor(kind, store, args)
     except Exception as exc:
@@ -94,6 +101,7 @@ def main() -> None:
 
     policy = Policy.load(settings.policy_file, settings.default_budget_usd)
     judge = Judge(settings)
+    judge.warm_up_in_background()   # TM-1: Ollama only; start-up does not wait for the model
 
     # A8: a worker is a shard of the fleet. The shard is what gives the engine its
     # "these agents are mine" rule, so it is built here and handed to the engine.

@@ -46,7 +46,7 @@ describe('AgentCard Component (src/components/AgentCard.tsx)', () => {
   it('renders budget progress and loop score anomaly warning', () => {
     render(<AgentCard agent={mockAgent} onClick={() => {}} />);
 
-    expect(screen.getByText(/\$0.25 \/ \$0.50 \(50%\)/)).toBeInTheDocument();
+    expect(screen.getByText(/\$0\.25 \/ \$0\.50 \(50%\)/)).toBeInTheDocument();
     expect(screen.getByText(/0.85/)).toBeInTheDocument();
     expect(screen.getByText(/ANOMALY/)).toBeInTheDocument();
   });

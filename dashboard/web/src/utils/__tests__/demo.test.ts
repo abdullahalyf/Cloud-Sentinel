@@ -160,6 +160,22 @@ describe('demo runner', () => {
     expect(log[0].d).toMatch(/Timed out waiting for beta to be healthy/);
   });
 
+  it('cancels a long polling wait without starting another demo step', async () => {
+    const { api } = fakeBrain([
+      { agent_id: 'beta', state: 'healthy', spend_usd: 0, budget_usd: 1 },
+    ], { rogueBetaResult: 'healthy' });
+    const controller = new AbortController();
+    const navigate = vi.fn();
+    const onStatus = vi.fn();
+    const finished = runDemo({ api: api as never, navigate, onStatus, signal: controller.signal, pollMs: 60_000 });
+    await vi.waitFor(() => expect(onStatus).toHaveBeenLastCalledWith(2, 'running'));
+    controller.abort();
+    await expect(finished).resolves.toBe(false);
+    expect(onStatus).toHaveBeenLastCalledWith(2, 'running');
+    expect(api.postCommand.mock.calls.map(([, body]) => body.command)).toEqual(['GO_ROGUE']);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it('reset restores budget headroom, restarts killed, resumes paused, and clears memory', async () => {
     const { api } = fakeBrain([
       { agent_id: 'beta', state: 'paused', spend_usd: 0.1, budget_usd: 0.5 },

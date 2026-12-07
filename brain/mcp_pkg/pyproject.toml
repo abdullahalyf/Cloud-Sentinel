@@ -1,20 +1,19 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "cloudsentinel-mcp"
-version = "0.7.0"
+version = "0.8.0"
 description = "CloudSentinel MCP server — operate the AI-agent circuit breaker from Claude."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
 authors = [{ name = "CloudSentinel" }]
 keywords = ["mcp", "ai-agents", "observability", "circuit-breaker", "claude"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -26,6 +25,7 @@ classifiers = [
 dependencies = [
     "httpx>=0.27",
     "mcp>=2.0",
+    "uvicorn>=0.30",
 ]
 
 [project.optional-dependencies]

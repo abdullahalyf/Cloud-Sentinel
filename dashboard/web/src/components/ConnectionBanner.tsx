@@ -1,43 +1,45 @@
-import { livePoll } from '../utils/live';
-import React from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState, type ReactNode } from 'react';
+import type { UseQueryResult } from '@tanstack/react-query';
 import { WifiOff } from 'lucide-react';
-import { api, ApiError } from '../api/client';
+import { ApiError } from '../api/client';
+import type { HealthResponse } from '../api/types';
 
-/** Shown while the API is unreachable. The 1 s poll keeps retrying, so it clears itself. */
-export const ConnectionBanner: React.FC = () => {
-  const { isError, error } = useQuery({
-    queryKey: ['health'],
-    queryFn: api.getHealth,
-    refetchInterval: livePoll,
-  });
-  if (!isError) return null;
-  // A hosted demo on a free tier sleeps when idle; the proxy then answers 502/503/504 for ~1 min.
-  const waking = error instanceof ApiError && [502, 503, 504].includes(error.status);
+const wakeWindowMs = 60_000;
+
+/** Check readiness before loading dashboard panels so a cold start cannot flash their API errors. */
+export function ConnectionBanner({ health, children }: { health: UseQueryResult<HealthResponse>; children: ReactNode }) {
+  const [wakeWindow, setWakeWindow] = useState(true);
+  const [slowStart, setSlowStart] = useState(false);
+  useEffect(() => {
+    const starting = window.setTimeout(() => setSlowStart(true), 2000);
+    const expired = window.setTimeout(() => setWakeWindow(false), wakeWindowMs);
+    return () => {
+      window.clearTimeout(starting);
+      window.clearTimeout(expired);
+    };
+  }, []);
+
+  const unavailable = health.error instanceof ApiError && [0, 502, 503, 504].includes(health.error.status);
+  const waking = wakeWindow && !health.dataUpdatedAt && (unavailable || (health.isPending && slowStart));
+  if (health.isPending || waking) {
+    return (
+      <div className="connection-status connection-wait" role="status">
+        <span className="brand-symbol" aria-hidden="true" />
+        {waking ? 'Waking up the demo server (up to ~1 min)…' : 'Connecting to the API…'}
+      </div>
+    );
+  }
+
   return (
-    <div
-      role="alert"
-      data-testid="connection-lost"
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 'var(--space-2)',
-        padding: 'var(--space-2) var(--space-4)',
-        backgroundColor: 'var(--color-state-killed-bg)',
-        borderBottom: '1px solid var(--color-state-killed-border)',
-        color: 'var(--color-state-killed)',
-        fontFamily: 'var(--font-mono)',
-        fontSize: 'var(--type-micro-size)',
-        fontWeight: 700,
-        position: 'relative',
-        zIndex: 150,
-      }}
-    >
-      <WifiOff size={14} />
-      {waking
-        ? 'The demo API is waking up (a free server sleeps when idle; this can take about a minute). Retrying…'
-        : `Connection to the API lost${error instanceof Error ? ` (${error.message})` : ''}. Retrying every second…`}
-    </div>
+    <>
+      {health.isError && (
+        <div className="connection-status connection-lost" role="alert" data-testid="connection-lost">
+          <WifiOff size={16} strokeWidth={1.5} aria-hidden="true" />
+          Connection to the API lost. Retrying…
+          {health.error instanceof Error && <span className="connection-detail">{health.error.message}</span>}
+        </div>
+      )}
+      {children}
+    </>
   );
-};
+}

@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Foundations · CloudSentinel</title>
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="base.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="index.html"
+          ><span class="brand-mark" aria-hidden="true"><span class="breaker-mark"></span></span><span>CloudSentinel<small>Control tower</small></span></a
+        >
+        <nav class="sections" aria-label="Prototype navigation">
+          <div class="side-group">
+            <p class="label">Design system</p>
+            <a class="nav-link" href="index.html"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-layout-grid"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect width="7" height="7" x="3" y="3" rx="1"></rect>
+                <rect width="7" height="7" x="14" y="3" rx="1"></rect>
+                <rect width="7" height="7" x="14" y="14" rx="1"></rect>
+                <rect width="7" height="7" x="3" y="14" rx="1"></rect></svg
+              ><span>Design prototype</span></a
+            ><a class="nav-link" href="01-foundations.html" aria-current="page"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-palette"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+                <path
+                  d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"
+                ></path></svg
+              ><span>Foundations</span></a
+            ><a class="nav-link" href="02-components.html"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-layers"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+                ></path>
+                <path
+                  d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"
+                ></path>
+                <path
+                  d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"
+                ></path></svg
+              ><span>Components</span></a
+            >
+          </div>
+          <div class="side-group">
+            <p class="label">Operate</p>
+            <a class="nav-link" href="10-agent-detail.html"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-cpu"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect width="16" height="16" x="4" y="4" rx="2"></rect>
+                <rect width="6" height="6" x="9" y="9" rx="1"></rect>
+                <path d="M15 2v2"></path>
+                <path d="M15 20v2"></path>
+                <path d="M2 15h2"></path>
+                <path d="M2 9h2"></path>
+                <path d="M20 15h2"></path>
+                <path d="M20 9h2"></path>
+                <path d="M9 2v2"></path>
+                <path d="M9 20v2"></path></svg
+              ><span>Agent detail</span></a
+            ><a class="nav-link" href="11-incident-replay.html"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-activity"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
+                ></path></svg
+              ><span>Incident replay</span></a
+            ><a class="nav-link" href="12-similar-incidents.html"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-history"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
+                ></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M12 7v5l4 2"></path></svg
+              ><span>Similar incidents</span></a
+            ><a class="nav-link" href="13-settings.html"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-settings"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+                ></path>
+                <circle cx="12" cy="12" r="3"></circle></svg
+              ><span>Settings</span></a
+            >
+          </div>
+          <div class="side-group">
+            <p class="label">Pitch</p>
+            <a class="nav-link" href="20-pitch-problem.html"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-presentation"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M2 3h20"></path>
+                <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"></path>
+                <path d="m7 21 5-5 5 5"></path></svg
+              ><span>The problem</span></a
+            ><a class="nav-link" href="21-pitch-architecture.html"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-workflow"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect width="8" height="8" x="3" y="3" rx="2"></rect>
+                <path d="M7 11v4a2 2 0 0 0 2 2h4"></path>
+                <rect width="8" height="8" x="13" y="13" rx="2"></rect></svg
+              ><span>Architecture</span></a
+            ><a class="nav-link" href="22-pitch-result.html"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-presentation"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M2 3h20"></path>
+                <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"></path>
+                <path d="m7 21 5-5 5 5"></path></svg
+              ><span>The result</span></a
+            >
+          </div>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="mono label">AL-1</span>
+          <p class="small">Final round design review</p>
+        </div>
+      </aside>
+      <div>
+        <header class="topbar between">
+          <div class="crumb inline">
+            <a href="index.html">AL-1 prototype</a
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-chevron-right"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m9 18 6-6-6-6"></path></svg
+            ><strong>Foundations</strong>
+          </div>
+          <div class="toolbar inline">
+            <button
+              type="button"
+              class="btn small-btn"
+              data-dialog="palette"
+              aria-keyshortcuts="Control+K Meta+K"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-search"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path></svg
+              ><span>Find a page</span
+              ><kbd aria-hidden="true">Ctrl K</kbd></button
+            ><button
+              type="button"
+              class="btn small-btn"
+              data-theme-toggle
+              aria-label="Dark theme"
+              aria-pressed="false"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-sun-moon"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"></path>
+                <path d="M12 2v2"></path>
+                <path d="M12 20v2"></path>
+                <path d="m4.9 4.9 1.4 1.4"></path>
+                <path d="m17.7 17.7 1.4 1.4"></path>
+                <path d="M2 12h2"></path>
+                <path d="M20 12h2"></path>
+                <path d="m6.3 17.7-1.4 1.4"></path>
+                <path d="m19.1 4.9-1.4 1.4"></path></svg
+              ><span>Dark theme</span>
+            </button>
+          </div>
+        </header>
+        <main id="main" class="content sections">
+          <header class="between wrap align-start">
+            <div class="page-title">
+              <h1>Foundations</h1>
+              <p>One color for actions. Five colors for breaker states.</p>
+            </div>
+          </header>
+          <div class="found-grid">
+            <div class="stack">
+              <section class="panel">
+                <header class="panel-head between">
+                  <div><h2>Color and breaker states</h2></div>
+                </header>
+                <div class="panel-body stack">
+                  <section class="theme-sample stack" data-theme="light">
+                    <h3>Light</h3>
+                    <div class="palette">
+                      <div class="swatch swatch-canvas">
+                        <i aria-hidden="true"></i><strong>Canvas</strong
+                        ><code>#FAFAFA</code>
+                      </div>
+                      <div class="swatch swatch-surface">
+                        <i aria-hidden="true"></i><strong>Surface</strong
+                        ><code>#FFFFFF</code>
+                      </div>
+                      <div class="swatch swatch-raised">
+                        <i aria-hidden="true"></i><strong>Raised</strong
+                        ><code>#F1F1F1</code>
+                      </div>
+                      <div class="swatch swatch-ink">
+                        <i aria-hidden="true"></i><strong>Primary text</strong
+                        ><code>#171717</code>
+                      </div>
+                      <div class="swatch swatch-muted">
+                        <i aria-hidden="true"></i><strong>Muted text</strong
+                        ><code>#5E5E5E</code>
+                      </div>
+                      <div class="swatch swatch-action">
+                        <i aria-hidden="true"></i><strong>Action</strong
+                        ><code>#262626</code>
+                      </div>
+                    </div>
+                    <div class="wrap" aria-label="Breaker states">
+                      <span class="state healthy">Healthy</span
+                      ><span class="state suspicious">Suspicious</span
+                      ><span class="state paused">Paused</span
+                      ><span class="state probation">Probation</span
+                      ><span class="state killed">Killed</span>
+                    </div>
+                  </section>
+                  <section class="theme-sample stack" data-theme="dark">
+                    <h3>Dark</h3>
+                    <div class="palette">
+                      <div class="swatch swatch-canvas">
+                        <i aria-hidden="true"></i><strong>Canvas</strong
+                        ><code>#121212</code>
+                      </div>
+                      <div class="swatch swatch-surface">
+                        <i aria-hidden="true"></i><strong>Surface</strong
+                        ><code>#1C1C1C</code>
+                      </div>
+                      <div class="swatch swatch-raised">
+                        <i aria-hidden="true"></i><strong>Raised</strong
+                        ><code>#272727</code>
+                      </div>
+                      <div class="swatch swatch-ink">
+                        <i aria-hidden="true"></i><strong>Primary text</strong
+                        ><code>#F5F5F5</code>
+                      </div>
+                      <div class="swatch swatch-muted">
+                        <i aria-hidden="true"></i><strong>Muted text</strong
+                        ><code>#B5B5B5</code>
+                      </div>
+                      <div class="swatch swatch-action">
+                        <i aria-hidden="true"></i><strong>Action</strong
+                        ><code>#E9E9E9</code>
+                      </div>
+                    </div>
+                    <div class="wrap" aria-label="Breaker states">
+                      <span class="state healthy">Healthy</span
+                      ><span class="state suspicious">Suspicious</span
+                      ><span class="state paused">Paused</span
+                      ><span class="state probation">Probation</span
+                      ><span class="state killed">Killed</span>
+                    </div>
+                  </section>
+                </div>
+              </section>
+            </div>
+            <div class="stack">
+              <section class="panel">
+                <header class="panel-head between">
+                  <div><h2>Type</h2></div>
+                </header>
+                <div class="panel-body stack">
+                  <div class="type-row">
+                    <span class="label">Page</span
+                    ><span class="type-page">Incident replay</span>
+                  </div>
+                  <div class="type-row">
+                    <span class="label">Metric · format example</span
+                    ><span class="type-metric mono">$0.00</span>
+                  </div>
+                  <div class="type-row">
+                    <span class="label">Section</span
+                    ><span class="type-title">Incident memory</span>
+                  </div>
+                  <div class="type-row">
+                    <span class="label">Body</span
+                    ><span class="type-body"
+                      >Memory learns from every incident.</span
+                    >
+                  </div>
+                  <div class="type-row">
+                    <span class="label">Data row</span
+                    ><code>16.1k tokens · 4s ago · —</code>
+                  </div>
+                </div>
+              </section>
+              <section class="panel">
+                <header class="panel-head between">
+                  <div><h2>Spacing, radius, and elevation</h2></div>
+                </header>
+                <div class="panel-body stack">
+                  <ul class="scale-list" aria-label="Spacing in pixels">
+                    <li>
+                      <i class="step-1" aria-hidden="true"></i
+                      ><span class="mono small">4</span>
+                    </li>
+                    <li>
+                      <i class="step-2" aria-hidden="true"></i
+                      ><span class="mono small">8</span>
+                    </li>
+                    <li>
+                      <i class="step-3" aria-hidden="true"></i
+                      ><span class="mono small">12</span>
+                    </li>
+                    <li>
+                      <i class="step-4" aria-hidden="true"></i
+                      ><span class="mono small">16</span>
+                    </li>
+                    <li>
+                      <i class="step-6" aria-hidden="true"></i
+                      ><span class="mono small">24</span>
+                    </li>
+                    <li>
+                      <i class="step-8" aria-hidden="true"></i
+                      ><span class="mono small">32</span>
+                    </li>
+                    <li>
+                      <i class="step-12" aria-hidden="true"></i
+                      ><span class="mono small">48</span>
+                    </li>
+                  </ul>
+                  <div class="sample-surfaces">
+                    <span>Control · <code>4px</code></span
+                    ><span>Panel · <code>8px</code></span>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <dialog class="dialog" id="palette" aria-labelledby="palette-title">
+      <header class="panel-head between">
+        <h2 id="palette-title">Command palette</h2>
+        <button
+          type="button"
+          class="btn small-btn"
+          data-close-dialog
+          aria-label="Close command palette"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-x"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </header>
+      <div class="panel-body stack">
+        <div class="field">
+          <label for="palette-query">Find a page</label>
+          <input
+            type="search"
+            id="palette-query"
+            placeholder="Search pages or routes"
+            autofocus
+          />
+        </div>
+        <ul class="palette-results" id="palette-results">
+          <li>
+            <a href="index.html"
+              ><strong>Design prototype</strong><small class="muted"></small
+            ></a>
+          </li>
+          <li>
+            <a href="10-agent-detail.html"
+              ><strong>Agent detail · beta</strong
+              ><small class="muted">/agents/beta</small></a
+            >
+          </li>
+          <li>
+            <a href="11-incident-replay.html"
+              ><strong>Incident replay</strong
+              ><small class="muted">/incidents</small></a
+            >
+          </li>
+          <li>
+            <a href="12-similar-incidents.html"
+              ><strong>Similar incidents</strong><small class="muted"></small
+            ></a>
+          </li>
+          <li>
+            <a href="13-settings.html"
+              ><strong>Settings</strong
+              ><small class="muted">/settings</small></a
+            >
+          </li>
+        </ul>
+        <p class="small" id="palette-empty" hidden>
+          No pages match your search.
+        </p>
+      </div>
+    </dialog>
+    <div class="toast between" data-toast hidden>
+      <div class="tight" role="status" aria-live="polite">
+        <strong data-toast-title></strong>
+        <p class="small" data-toast-text></p>
+      </div>
+      <button
+        type="button"
+        class="btn small-btn"
+        data-close-toast
+        aria-label="Dismiss notification"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-x"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+  </body>
+</html>

@@ -1,3 +1,4 @@
+import { fmtUsd } from './costView';
 import type { api as Api } from '../api/client';
 
 /**
@@ -40,14 +41,28 @@ export interface RunDeps {
   startWaitMs?: number;
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+function sleep(ms: number, signal: AbortSignal) {
+  return new Promise<void>((resolve) => {
+    if (signal.aborted) {
+      resolve();
+      return;
+    }
+    const timer = setTimeout(finish, ms);
+    function finish() {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', finish);
+      resolve();
+    }
+    signal.addEventListener('abort', finish, { once: true });
+  });
+}
 
 async function waitUntil(check: () => Promise<boolean>, deps: RunDeps, timeoutMs: number, what: string) {
   const end = Date.now() + timeoutMs;
   while (Date.now() < end) {
     if (deps.signal.aborted) throw new Error('Stopped');
     if (await check()) return;
-    await sleep(deps.pollMs ?? 1000);
+    await sleep(deps.pollMs ?? 1000, deps.signal);
   }
   throw new Error(`Timed out waiting for ${what}`);
 }
@@ -60,15 +75,18 @@ export function budgetWithHeadroom(spend: number, budget: number): number | null
   return budget - spend >= HEADROOM_USD ? null : Math.round((spend + 1) * 100) / 100;
 }
 
-const command = (deps: { api: DemoApi }, agent: string, cmd: 'RESTART' | 'RESUME' | 'SET_BUDGET', reason: string, params?: Record<string, unknown>) =>
-  deps.api.postCommand(agent, { command: cmd, params, requested_by: 'dashboard', reason });
+const command = (deps: RunDeps, agent: string, cmd: 'RESTART' | 'RESUME' | 'SET_BUDGET', reason: string, params?: Record<string, unknown>) => {
+  deps.signal.throwIfAborted();
+  return deps.api.postCommand(agent, { command: cmd, params, requested_by: 'dashboard', reason });
+};
 
 /**
  * Makes an agent able to misbehave in a way the circuit breaker can PAUSE:
  * give it budget headroom (an exhausted budget means an instant hard-limit KILL),
  * restart it if killed, resume it if paused. Returns what it changed.
  */
-async function makeRunnable(deps: { api: DemoApi }, agentId: string): Promise<string[]> {
+async function makeRunnable(deps: RunDeps, agentId: string): Promise<string[]> {
+  deps.signal.throwIfAborted();
   const did: string[] = [];
   const a = (await deps.api.getFleet()).agents.find((x) => x.agent_id === agentId);
   if (!a) throw new Error(`${agentId} is not in the fleet`);
@@ -79,6 +97,7 @@ async function makeRunnable(deps: { api: DemoApi }, agentId: string): Promise<st
   const content = (mem?.content ?? {}) as Record<string, unknown>;
   const stale = Object.keys(content).filter((k) => /retry/i.test(String(content[k])));
   if (stale.length) {
+    deps.signal.throwIfAborted();
     const clean = Object.fromEntries(Object.entries(content).filter(([k]) => !stale.includes(k)));
     await deps.api.putMemory(agentId, { content: clean, edited_by: 'human', reason: 'demo: clear the leftover loop belief' });
     did.push('cleared the loop belief left by the last run');
@@ -86,7 +105,7 @@ async function makeRunnable(deps: { api: DemoApi }, agentId: string): Promise<st
   const nb = budgetWithHeadroom(a.spend_usd, a.budget_usd);
   if (nb !== null) {
     await command(deps, agentId, 'SET_BUDGET', 'demo: budget headroom', { budget_usd: nb });
-    did.push(`budget raised to $${nb.toFixed(2)}`);
+    did.push(`budget raised to ${fmtUsd(nb)}`);
   }
   if (a.state === 'killed') {
     await command(deps, agentId, 'RESTART', 'demo: get ready');
@@ -98,13 +117,15 @@ async function makeRunnable(deps: { api: DemoApi }, agentId: string): Promise<st
   return did;
 }
 
-const rogue = (deps: RunDeps, agent: string, kind: string) =>
-  deps.api.postCommand(agent, {
+const rogue = (deps: RunDeps, agent: string, kind: string) => {
+  deps.signal.throwIfAborted();
+  return deps.api.postCommand(agent, {
     command: 'GO_ROGUE',
     params: { kind },
     requested_by: 'dashboard',
     reason: `demo: ${kind}`,
   });
+};
 
 /** Runs the steps in order; stops at the first failure and marks it. */
 export async function runDemo(deps: RunDeps): Promise<boolean> {
@@ -128,7 +149,7 @@ export async function runDemo(deps: RunDeps): Promise<boolean> {
             if (deps.signal.aborted) throw new Error('Stopped');
             const st = (await deps.api.getFleet()).agents.find((a) => a.agent_id === 'beta')?.state;
             if (st && st !== 'killed' && st !== 'paused') break;
-            await sleep(deps.pollMs ?? 1000);
+            await sleep(deps.pollMs ?? 1000, deps.signal);
           }
         }
         const end = Date.now() + (deps.probationWaitMs ?? 90_000);
@@ -137,7 +158,7 @@ export async function runDemo(deps: RunDeps): Promise<boolean> {
           if (deps.signal.aborted) throw new Error('Stopped');
           state = (await deps.api.getFleet()).agents.find((a) => a.agent_id === 'beta')?.state ?? '';
           if (state === 'healthy' || state === 'killed') break;
-          await sleep(deps.pollMs ?? 1000);
+          await sleep(deps.pollMs ?? 1000, deps.signal);
         }
         if (state === 'healthy') {
           const what = notes.length ? `${notes.join(', ')}; ` : '';
@@ -196,7 +217,7 @@ export async function runDemo(deps: RunDeps): Promise<boolean> {
     },
     async () => {
       const roi = await deps.api.getRoi();
-      return `$${roi.saved_usd.toFixed(4)} saved`;
+      return `${fmtUsd(roi.saved_usd)} saved`;
     },
   ];
 
@@ -205,8 +226,10 @@ export async function runDemo(deps: RunDeps): Promise<boolean> {
     deps.onStatus(i, 'running');
     try {
       const detail = await steps[i]();
+      if (deps.signal.aborted) return false;
       deps.onStatus(i, 'done', detail || undefined);
     } catch (e) {
+      if (deps.signal.aborted) return false;
       deps.onStatus(i, 'failed', e instanceof Error ? e.message : String(e));
       return false;
     }

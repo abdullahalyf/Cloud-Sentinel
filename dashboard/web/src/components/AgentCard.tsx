@@ -1,3 +1,5 @@
+import { metric } from './MetricHint';
+import { fmtUsd } from '../utils/costView';
 import React, { useEffect, useRef, useState } from 'react';
 import type { AgentView } from '../api/types';
 import { StateBadge } from './StateBadge';
@@ -79,14 +81,14 @@ export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, className 
     ? 'var(--color-state-killed)'
     : isWarning
     ? 'var(--color-state-suspicious)'
-    : 'var(--chart-violet)';
+    : 'var(--chart-line)';
   const sparklineColor = isCritical
     ? 'var(--color-state-killed)'
     : isWarning
     ? 'var(--color-state-suspicious)'
     : agent.loop_score >= 0.4
     ? 'var(--color-state-suspicious)'
-    : 'var(--chart-indigo)';
+    : 'var(--chart-strong)';
 
   // Loop score
   const loopScore = Math.max(0, Math.min(1, agent.loop_score));
@@ -170,7 +172,6 @@ export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, className 
         display: 'flex',
         flexDirection: 'column',
         gap: 'var(--space-3)',
-        outline: 'none',
         minWidth: 0,
       }}
     >
@@ -215,7 +216,7 @@ export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, className 
       >
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-2)' }}>
           <div>
-            <div style={microLabel}>Burn Rate</div>
+            <div style={microLabel} title={metric.burn}>Burn Rate</div>
             <div
               className="tabular-nums"
               style={{
@@ -229,14 +230,14 @@ export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, className 
                 marginTop: '2px',
               }}
             >
-              ${agent.usd_per_min.toFixed(4)}
+              {fmtUsd(agent.usd_per_min, 'rate')}
               <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontWeight: 400 }}>
                 /min
               </span>
             </div>
           </div>
           <div>
-            <div style={microLabel}>Tokens/min</div>
+            <div style={microLabel} title={metric.tokenRate}>Tokens/min</div>
             <div
               className="tabular-nums"
               style={{
@@ -271,13 +272,8 @@ export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, className 
             style={{ width: '100%', height: '100%', overflow: 'visible' }}
             aria-hidden="true"
           >
-            <defs>
-              <linearGradient id={`grad-${agent.agent_id}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={sparklineColor} stopOpacity="0.34" />
-                <stop offset="100%" stopColor={sparklineColor} stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path d={sparkline.areaPath} fill={`url(#grad-${agent.agent_id})`} />
+
+            <path d={sparkline.areaPath} fill={sparklineColor} fillOpacity={0.12} />
             <path
               d={sparkline.linePath}
               fill="none"
@@ -315,14 +311,14 @@ export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, className 
             fontFamily: 'var(--font-mono)',
           }}
         >
-          <span style={{ color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
+          <span style={{ color: 'var(--color-text-muted)', textTransform: 'uppercase' }} title={metric.budget}>
             Spend / Budget
           </span>
           <span
             className="tabular-nums"
             style={{ color: 'var(--color-text-primary)', fontWeight: 600 }}
           >
-            ${spend.toFixed(2)} / ${budget.toFixed(2)} ({budgetPct}%)
+            {fmtUsd(spend)} / {fmtUsd(budget)} ({budgetPct}%)
           </span>
         </div>
         <div style={track}>
@@ -348,7 +344,7 @@ export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, className 
             fontFamily: 'var(--font-mono)',
           }}
         >
-          <span style={{ color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
+          <span style={{ color: 'var(--color-text-muted)', textTransform: 'uppercase' }} title={metric.loop}>
             Loop Score
           </span>
           <span

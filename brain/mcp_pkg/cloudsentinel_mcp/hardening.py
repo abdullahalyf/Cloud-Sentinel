@@ -17,6 +17,7 @@ fleet from one chat client, not from a fleet of clients.
 """
 from __future__ import annotations
 
+import hmac
 import time
 from collections import deque
 from typing import Any, Callable, Iterable, Optional
@@ -27,6 +28,8 @@ from mcp.server.mcpserver.exceptions import ToolError as _SdkToolError
 MAX_AGENT_ID = 64
 MAX_REASON = 500
 MAX_YAML = 200_000
+MAX_QUERY = 500                  # the API's limit for ?q= on /v1/memory/search
+MAX_SIMILAR_K = 10
 MAX_CONTENT_BYTES = 64_000        # the same limit the API enforces on a memory write
 MAX_MEMORY_KEYS = 100
 MAX_CALL_ID = 2 ** 31
@@ -144,6 +147,33 @@ def check_yaml(yaml: Any) -> str:
     return yaml
 
 
+def check_query(text: Any) -> str:
+    """Free text for a memory search: not empty, and no longer than the API accepts."""
+    if not isinstance(text, str):
+        raise ToolError("text must be a string", "text")
+    value = text.strip()
+    if not value:
+        raise ToolError("text must not be empty", "text")
+    if len(value) > MAX_QUERY:
+        raise ToolError(f"text must be at most {MAX_QUERY} characters", "text")
+    return value
+
+
+def check_k(k: Any) -> int:
+    """How many incidents to return: a whole number from 1 to 10."""
+    if isinstance(k, bool) or not isinstance(k, int) or not 1 <= k <= MAX_SIMILAR_K:
+        raise ToolError(f"k must be a whole number from 1 to {MAX_SIMILAR_K}", "k")
+    return k
+
+
+def check_incident_id(value: Any) -> int:
+    """The incident id from a resource URI: plain digits only, because it goes into a URL."""
+    text = str(value)
+    if not (text.isascii() and text.isdigit()) or len(text) > 10:
+        raise ToolError("incident_id must be a positive whole number", "incident_id")
+    return check_positive_id(int(text), "incident_id")
+
+
 # ── rate limit ───────────────────────────────────────────────────────────────
 class RateLimiter:
     """
@@ -189,6 +219,40 @@ class RateLimiter:
         self.calls.clear()
 
 
+# ── the HTTP token ───────────────────────────────────────────────────────────
+class RequireBearer:
+    """
+    ASGI wrapper for --http: every request needs "Authorization: Bearer <token>".
+
+    The server calls the API with its own token, so whoever can talk to it can act on the fleet.
+    Anything but the start/stop messages is refused before it reaches the MCP app.
+    """
+
+    def __init__(self, app, token: str):
+        if not token:
+            raise ValueError("RequireBearer needs a token")
+        self.app = app
+        self._token = token.encode("utf-8")
+
+    def _allowed(self, scope) -> bool:
+        values = [value for name, value in scope.get("headers", []) if name.lower() == b"authorization"]
+        if len(values) != 1:
+            return False
+        scheme, _, given = values[0].partition(b" ")
+        return scheme.lower() == b"bearer" and hmac.compare_digest(given.strip(), self._token)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "lifespan" or (scope["type"] == "http" and self._allowed(scope)):
+            return await self.app(scope, receive, send)
+        if scope["type"] != "http":          # a websocket, or something new: closed
+            return await send({"type": "websocket.close", "code": 1008})
+        body = b'{"detail": "missing or wrong bearer token"}'
+        await send({"type": "http.response.start", "status": 401,
+                    "headers": [(b"content-type", b"application/json"), (b"www-authenticate", b"Bearer"),
+                                (b"content-length", str(len(body)).encode())]})
+        await send({"type": "http.response.body", "body": body})
+
+
 # ── read-only gate ───────────────────────────────────────────────────────────
 def tool_is_allowed(tool_name: str, readonly: bool, destructive_tools: Iterable[str]) -> bool:
     """With read-only mode on, only the tools that change nothing are exposed."""
@@ -203,5 +267,5 @@ def read_only_tools(all_tools: Iterable[str], destructive_tools: Iterable[str]) 
 
 
 __all__ = ["ToolError", "RateLimiter", "check_agent_id", "check_reason", "check_choice",
-           "check_positive_id", "check_number", "check_content", "check_yaml",
-           "tool_is_allowed", "read_only_tools"]
+           "check_positive_id", "check_number", "check_content", "check_yaml", "check_query", "check_k", "check_incident_id",
+           "tool_is_allowed", "read_only_tools", "RequireBearer"]

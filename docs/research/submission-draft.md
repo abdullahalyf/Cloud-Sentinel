@@ -42,7 +42,7 @@
   * **Act (Outside the Agent):** Container pause/kill via Docker Socket Proxy or Kubernetes executor. Pre-execution Tool Approval Gate holds high-stakes actions (e.g. refunds $> 5,000$ BDT) for human review (Approve, Deny, or Rewrite arguments).
   * **Prove (ROI Engine):** Computes exact dollars saved per intervention using calibrated horizon formulas, attributing cost per successful task and dollars wasted.
 * **Winning Signal Alignment:**
-  * *Observability & MCP:* Production React 18 dashboard + full 17-tool Model Context Protocol server.
+  * *Observability & MCP:* Production React 18 dashboard + full 18-tool Model Context Protocol server.
   * *Evaluation Rigor:* Verified against 70 labeled evaluation incidents and a 20-scenario virtual-clock harness with $100\%$ determinism.
   * *Production Scale:* 1,000-agent load benchmark: decision tick p95 of 129 ms (12.9% of the 1,000 ms tick; the rule is p95 < 50%).
 
@@ -83,7 +83,7 @@
 ---
 
 ## Section 7: MCP (Model Context Protocol) Usage Disclosure
-* **Architecture Impact:** CloudSentinel implements a first-class, standalone Model Context Protocol server (`cloudsentinel-mcp`, 17 tools, `brain/mcp_pkg/cloudsentinel_mcp/server.py`).
+* **Architecture Impact:** CloudSentinel implements a first-class, standalone Model Context Protocol server (`cloudsentinel-mcp`, 18 tools, `brain/mcp_pkg/cloudsentinel_mcp/server.py`).
 * **Operator Capabilities:**  
   Allows human operators or higher-tier supervisory AI models to interact with CloudSentinel via Claude Desktop or Claude Code:
   * `list_agents` / `get_agent`: View fleet health, state, and burn rates.
@@ -94,6 +94,7 @@
   * `get_policy` / `validate_policy`: Read the policy in force and check a candidate policy.
   * `get_roi_report`: Dollars saved and wasted per agent and per task.
   * `explain_agent`: Plain-language explanation of an agent's current state.
+  * `find_similar_incidents`: Past incidents like the current one, and what fixed them (needs incident memory on).
 
 ---
 

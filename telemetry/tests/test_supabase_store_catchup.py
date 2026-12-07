@@ -63,6 +63,14 @@ def test_heal_proposals_give_the_same_answers_on_both_stores(monkeypatch):
         assert remote[key] == local[key], key
 
 
+def test_decided_heal_cannot_be_overwritten_by_late_decision(store):
+    proposal_id = store.insert_heal_proposal(proposal("alpha", 1))
+    store.decide_heal_proposal(proposal_id, "applied", "human", "approved")
+    with pytest.raises(ValueError, match="no longer pending"):
+        store.decide_heal_proposal(proposal_id, "rejected", "human", "late rejection")
+    assert store.get_heal_proposal(proposal_id)["status"] == "applied"
+
+
 def test_the_heal_story_really_checks_something():
     answers = heal_story(LocalStore(":memory:"))
     assert answers["ids"] == [1, 2, 3] and answers["none"] is None

@@ -268,12 +268,12 @@ store and the policy and nothing else.
 
 ## 8. The tool surface — what an operator can actually do
 
-The MCP server exposes **17 tools**, and the installed package is what was
+The MCP server exposes **18 tools**, and the installed package is what was
 tested:
 
 | | |
 | --- | --- |
-| Tools | **17** |
+| Tools | **18** |
 | Installs from | `pip install ./brain/mcp_pkg` |
 | Command | `cloudsentinel-mcp` |
 | Transport | MCP over stdio (or `--http`) |
@@ -290,7 +290,7 @@ the **installed** command over **real MCP stdio**, and points it at a running
 
 The read-only ones: `list_agents`, `get_agent`, `explain_agent`,
 `get_memory`, `list_pending_tool_calls`, `get_tool_risk`, `get_roi_report`,
-`get_policy`, `validate_policy`, `list_heal_proposals`.
+`get_policy`, `validate_policy`, `list_heal_proposals`, `find_similar_incidents`.
 The ones that change something: `pause_agent`, `resume_agent`, `kill_agent`,
 `set_budget`, `edit_memory`, `decide_tool_call`, `decide_heal`.
 
@@ -308,7 +308,7 @@ The ones that change something: `pause_agent`, `resume_agent`, `kill_agent`,
 | Brain at 100 agents | tick p95 **13.2 ms** | `python -m pytest brain/tests/test_perf.py -m perf` |
 | Audit log | hash-chained, verifiable | `python -m brain.audit verify` |
 | Policy backtest | replays real traces | `python -m brain.backtest` |
-| MCP server | **17 tools**, installable | `python -m pytest brain/tests/test_packaging.py -m live` |
+| MCP server | **18 tools**, installable | `python -m pytest brain/tests/test_packaging.py -m live` |
 
 ---
 

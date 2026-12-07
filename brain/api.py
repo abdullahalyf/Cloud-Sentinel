@@ -10,10 +10,11 @@ import logging
 import time
 from typing import Any, Optional
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import Body, Depends, FastAPI, File, Header, HTTPException, Request, Response, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from brain import service
@@ -23,11 +24,16 @@ from brain import cascade as brain_cascade
 from brain import budget as brain_budget
 from brain import explain as brain_explain
 from brain import postmortem as brain_postmortem
+from brain import similar as brain_similar
+from brain.alert_settings import AlertSettings, AlertsUnavailable, BadAlertConfig
 from brain.policy import Policy
 from brain.policy_reload import PolicyManager
 from brain.policy_schema import validate_yaml as policy_schema_validate
+from integrations.storage.archive import latest_archive_url
 from shared.config import Settings
-from shared.contracts import (CONTRACT_VERSION, HEAL_DECISIONS, HEAL_STATUSES,
+from shared.contracts import (MEMORY_QUERY_MAX_CHARS, MEMORY_RECENT_DEFAULT, MEMORY_RECENT_MAX,
+                              SIMILAR_K_DEFAULT, clamp_k,
+                              CONTRACT_VERSION, HEAL_DECISIONS, HEAL_STATUSES,
                               TOOL_DECISIONS, ToolRegistryRow, postmortem_markdown as postmortem_md,
                               security_report_view, security_tool, security_tools_view)
 
@@ -134,7 +140,8 @@ def _burn_rates(store) -> dict[str, float]:
 
 def create_app(store, policy: Policy, cfg: Settings, mode: str, judge: str,
                policy_manager: Optional[PolicyManager] = None,
-               injection_gate: Optional[service.InjectionGate] = None) -> FastAPI:
+               injection_gate: Optional[service.InjectionGate] = None,
+               alert_emitter: Optional[Any] = None) -> FastAPI:
     app = FastAPI(title="CloudSentinel C2 API", version=f"contract-{CONTRACT_VERSION}",
                   description="Command & Control for AI agent fleets: observe, pause, heal, kill.")
 
@@ -166,6 +173,10 @@ def create_app(store, policy: Policy, cfg: Settings, mode: str, judge: str,
         deny_threshold=cfg.security_deny_threshold,
         enabled=cfg.security_enabled,
         redact_enabled=cfg.security_redact_enabled)
+
+    # TM-4: the alert settings. Delivery is Fojle's emitter; the API changes and tests it through
+    # the emitter only (a test passes a fake emitter).
+    alert_settings = AlertSettings(cfg, alert_emitter)
 
     def live_policy() -> Policy:
         """The policy that is in force right now (it can change under us — A5)."""
@@ -214,7 +225,7 @@ def create_app(store, policy: Policy, cfg: Settings, mode: str, judge: str,
         if view is None:
             raise HTTPException(404, f"agent {agent_id} not found")
         return {"agent": view, "spans": store.recent_spans(minutes=10, agent_id=agent_id)[-50:],
-                "verdicts": store.recent_verdicts(limit=10, agent_id=agent_id), "memory": store.get_memory(agent_id)}
+                "verdicts": service.recent_verdicts(store, 10, agent_id), "memory": store.get_memory(agent_id)}
 
     @app.get("/v1/agents/{agent_id}/nodes", dependencies=[Depends(auth)])
     def nodes(agent_id: str, minutes: float = 10, limit: int = 100) -> dict:
@@ -245,7 +256,7 @@ def create_app(store, policy: Policy, cfg: Settings, mode: str, judge: str,
 
     # ── the incident postmortem (CONTRACTS §6, B2) ──
     @app.get("/v1/incidents/{incident_id}/postmortem", dependencies=[Depends(auth)])
-    def postmortem(incident_id: int) -> dict:
+    def postmortem(incident_id: int, response: Response) -> dict:
         """
         The postmortem of one incident (B2).
 
@@ -257,7 +268,11 @@ def create_app(store, policy: Policy, cfg: Settings, mode: str, judge: str,
         report = brain_postmortem.build_postmortem(store, incident_id)
         if report is None:
             raise HTTPException(404, f"incident {incident_id} not found")
-        return report
+        # Demo installations may allow anonymous reads. Private archive links
+        # are only issued when this route actually authenticated the caller.
+        url = latest_archive_url(store, incident_id) if cfg.api_token else None
+        response.headers["Cache-Control"] = "private, no-store"
+        return {**report, "archive_url": url}
 
     @app.get("/v1/incidents/{incident_id}/postmortem.md", dependencies=[Depends(auth)])
     def postmortem_markdown(incident_id: int) -> PlainTextResponse:
@@ -274,6 +289,59 @@ def create_app(store, policy: Policy, cfg: Settings, mode: str, judge: str,
                                  media_type="text/markdown; charset=utf-8")
 
     # ── the budget tree (CONTRACTS §6, B4) ──
+    # ── final round (CONTRACTS §12 C2, TM-4): similar incidents and judge providers ──
+    @app.get("/v1/agents/{agent_id}/similar-incidents", dependencies=[Depends(auth)])
+    def similar_incidents(agent_id: str, k: int = SIMILAR_K_DEFAULT) -> dict:
+        view = next((a for a in service.fleet_view(store) if a["agent_id"] == agent_id), None)
+        if view is None:
+            raise HTTPException(404, f"agent {agent_id} not found")
+        return brain_similar.for_agent(store, live_policy(), cfg, view, clamp_k(k))
+
+    @app.get("/v1/incidents/{incident_id}/similar", dependencies=[Depends(auth)])
+    def incident_similar(incident_id: int, k: int = SIMILAR_K_DEFAULT) -> dict:
+        answer = brain_similar.for_incident(store, cfg, incident_id, clamp_k(k))
+        if answer is None:
+            raise HTTPException(404, f"incident {incident_id} not found")
+        return answer
+
+    @app.get("/v1/judge/providers", dependencies=[Depends(auth)])
+    def judge_providers() -> dict:
+        return brain_similar.providers(cfg, judge)
+
+    @app.get("/v1/memory/search", dependencies=[Depends(auth)])
+    def memory_search(q: str = "", k: int = SIMILAR_K_DEFAULT) -> dict:
+        query = q.strip()
+        if not query:
+            raise HTTPException(400, "q is required")
+        if len(query) > MEMORY_QUERY_MAX_CHARS:
+            raise HTTPException(400, f"q is longer than {MEMORY_QUERY_MAX_CHARS} characters")
+        return brain_similar.search_text(cfg, query, clamp_k(k))
+
+    @app.get("/v1/memory/recent", dependencies=[Depends(auth)])
+    def memory_recent(limit: int = MEMORY_RECENT_DEFAULT) -> dict:
+        return brain_similar.recent(cfg, clamp_k(limit, MEMORY_RECENT_DEFAULT, MEMORY_RECENT_MAX))
+
+    @app.get("/v1/alerts/config", dependencies=[Depends(auth)])
+    def get_alert_config() -> dict:
+        return alert_settings.view()
+
+    @app.put("/v1/alerts/config", dependencies=[Depends(auth)])
+    def put_alert_config(body: Any = Body(default=None)) -> dict:
+        """A runtime change in this process only (a restart goes back to .env). Never the secret."""
+        try:
+            return alert_settings.update(body)
+        except BadAlertConfig as exc:
+            raise HTTPException(400, str(exc))
+        except AlertsUnavailable as exc:
+            raise HTTPException(501, str(exc))
+
+    @app.post("/v1/alerts/test", dependencies=[Depends(auth)])
+    def test_alert() -> dict:
+        try:
+            return alert_settings.send_test()
+        except AlertsUnavailable as exc:
+            raise HTTPException(501, str(exc))
+
     @app.get("/v1/budgets", dependencies=[Depends(auth)])
     def budgets() -> dict:
         """
@@ -369,7 +437,7 @@ def create_app(store, policy: Policy, cfg: Settings, mode: str, judge: str,
 
     @app.get("/v1/verdicts", dependencies=[Depends(auth)])
     def verdicts(limit: int = 20) -> dict:
-        return {"items": store.recent_verdicts(limit=clamp_limit(limit))}
+        return {"items": service.recent_verdicts(store, clamp_limit(limit))}
 
     @app.get("/v1/actions", dependencies=[Depends(auth)])
     def actions(limit: int = 50) -> dict:
@@ -390,6 +458,24 @@ def create_app(store, policy: Policy, cfg: Settings, mode: str, judge: str,
         if mem is None:
             raise HTTPException(404, f"no memory for {agent_id}")
         return mem
+
+    @app.post("/v1/memory/import", dependencies=[Depends(auth)])
+    async def import_memory(file: UploadFile = File(...)) -> dict:
+        from telemetry.memory.importer import MAX_BYTES, import_file
+
+        if not cfg.memory_enabled:
+            raise HTTPException(503, "Incident memory is disabled")
+        name = file.filename or ""
+        kind = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+        if kind not in ("csv", "jsonl"):
+            raise HTTPException(400, "Upload a CSV or JSONL file")
+        try:
+            data = await file.read(MAX_BYTES + 1)
+        finally:
+            await file.close()
+        if len(data) > MAX_BYTES:
+            raise HTTPException(413, "File exceeds the 5 MB limit")
+        return await run_in_threadpool(import_file, data, format=kind)
 
     @app.put("/v1/agents/{agent_id}/memory", dependencies=[Depends(auth)])
     def put_memory(agent_id: str, body: MemoryIn) -> dict:
@@ -591,7 +677,7 @@ def create_app(store, policy: Policy, cfg: Settings, mode: str, judge: str,
             await ws.close(code=4401)
             return
         seen: dict[str, int] = {"action": 0, "verdict": 0, "alert": 0, "tool_call": 0}
-        sources = {"action": lambda: store.recent_actions(20), "verdict": lambda: store.recent_verdicts(20),
+        sources = {"action": lambda: store.recent_actions(20), "verdict": lambda: service.recent_verdicts(store, 20),
                    "alert": lambda: store.recent_alerts(20), "tool_call": lambda: store.list_tool_calls(limit=20)}
         try:
             while True:

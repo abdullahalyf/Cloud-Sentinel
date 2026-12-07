@@ -1,5 +1,7 @@
 # Orin: Evaluation, ROI and pitch (`eval/`)
 
+> **Final round:** Use [OR-1 in the current task brief](../final-round/TASKS-ORIN.md) for the read-only PR report. The backlog below records the earlier round.
+
 **Your goal in one line:** prove with numbers that CloudSentinel works and saves money, then tell that story in the deck
 and the video. You **own the results**: nobody else gets to write the benchmark table.
 

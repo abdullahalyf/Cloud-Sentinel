@@ -46,7 +46,7 @@ export const Panel: React.FC<PanelProps> = ({
           alignItems: 'flex-start',
           justifyContent: 'space-between',
           gap: 'var(--space-3)',
-          padding: '20px 22px 0',
+          padding: 'var(--space-6) var(--space-6) 0',
           flexWrap: 'wrap',
         }}
       >
@@ -57,7 +57,7 @@ export const Panel: React.FC<PanelProps> = ({
         {actions && <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>{actions}</div>}
       </header>
 
-      <div style={{ padding: '16px 22px 22px', flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <div style={{ padding: 'var(--space-4) var(--space-6) var(--space-6)', flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         {loading ? (
           <LoadingState />
         ) : error ? (

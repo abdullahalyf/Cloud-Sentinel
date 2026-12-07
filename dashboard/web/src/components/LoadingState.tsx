@@ -19,7 +19,8 @@ export const LoadingState: React.FC<LoadingStateProps> = ({ lines = 3, className
         width: '100%',
       }}
     >
-      {/* Header skeleton */}
+<span className="brand-symbol" aria-hidden="true" />
+              {/* Header skeleton */}
       <div
         className="skeleton-bar"
         style={{

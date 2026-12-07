@@ -3,6 +3,10 @@
 Read this whole file before you change anything. Then read the task file of the person you work
 for (`docs/tasks/<name>.md`) and `docs/CONTRACTS.md`.
 
+For final-round work, read the named brief in `docs/final-round/TASKS-<NAME>.md` and the final-round README. These assignments supersede the earlier individual backlogs and agent loop below. Branch from the fork's `final-dev` and open feature PRs against it. Shared contract changes still use the contract owners and branch.
+
+Orin's final-round PR report is read-only. Follow [OR-1](docs/final-round/TASKS-ORIN.md) and return the report in chat.
+
 ## What this project is
 CloudSentinel is a circuit breaker and control tower for AI agents. Agents send OpenTelemetry
 spans. The **brain** detects loops, overspend and bad tool calls, a Claude judge decides gray-zone
@@ -19,10 +23,10 @@ eval/roi <-- brain/api /v1/roi
 ## Folder ownership: NEVER edit outside the folder of the person you work for
 | Folder | Owner | Branch prefix |
 |---|---|---|
-| `brain/` | Alif | `alif/` |
+| `brain/` | Tamjid | `tamjid/` |
 | `infra/`, `.github/`, `docker-compose.yml`, `README.md`, `AGENTS.md`, `.agents/`, `docs/` (except the two below) | Taseen | `taseen/` |
-| `dashboard/` | Tamjid | `tamjid/` |
-| `telemetry/` + the `SupabaseStore` class in `shared/store.py` | Fojle | `fojle/` |
+| `dashboard/` | Alif | `alif/` |
+| `telemetry/`, `integrations/` + the `SupabaseStore` class in `shared/store.py` | Fojle | `fojle/` |
 | `eval/` | Orin | `orin/` |
 | `shared/`, `docs/CONTRACTS.md`, `docs/ARCHITECTURE.md` | Alif + Taseen (THE CONTRACT) | `contract/` |
 

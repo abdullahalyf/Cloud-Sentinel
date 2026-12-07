@@ -19,8 +19,8 @@ def cfg():
 class Sim:
     """Brain + fake fleet on a virtual clock."""
 
-    def __init__(self, cfg):
-        self.store = LocalStore(":memory:")
+    def __init__(self, cfg, db_path=":memory:"):
+        self.store = LocalStore(db_path)
         self.policy = Policy.load("brain/policies.yaml")
         self.fleet = FakeFleet(self.store, auto_rogue=None, start=1000.0)
         self.fleet.gate = lambda a, t, args, v: service.request_tool_call(self.store, self.policy, a, t, args, v)

@@ -1,6 +1,8 @@
+import { MetricHint, metric } from '../components/MetricHint';
+import { fmtUsd } from '../utils/costView';
 import { livePoll } from '../utils/live';
-import React, { useState, useEffect, useMemo } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Cpu,
@@ -27,6 +29,8 @@ import {
 import { api, ApiError } from '../api/client';
 import type { ToolCallRow } from '../api/types';
 import { Panel } from '../components/Panel';
+import { SeenBefore, SimilarIncidents } from '../components/SimilarIncidents';
+import { historicalFix, type HistoricalFix } from '../utils/historicalFix';
 import { PageHeader, ago } from '../components/ui';
 import { StateBadge } from '../components/StateBadge';
 import { JsonEditor } from '../components/JsonEditor';
@@ -40,6 +44,8 @@ import { useToast } from '../components/Toast';
 export const AgentDetailView: React.FC = () => {
   const { id = 'beta' } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
+  const location = useLocation();
+  const navigate = useNavigate();
   const toast = useToast();
 
   // Command Bar state
@@ -48,6 +54,10 @@ export const AgentDetailView: React.FC = () => {
   const [killConfirmOpen, setKillConfirmOpen] = useState(false);
 
   // Memory Editor state
+  const editor = useRef<HTMLDivElement>(null);
+  const memoryBaseline = useRef({ version: null as number | null, text: '{}' });
+  const memoryDirty = useRef(false);
+  const appliedTransfer = useRef<string>();
   const [memoryText, setMemoryText] = useState<string>('{}');
   const [parsedMemory, setParsedMemory] = useState<Record<string, unknown> | null>({});
   const [isMemoryValid, setIsMemoryValid] = useState(true);
@@ -97,15 +107,33 @@ export const AgentDetailView: React.FC = () => {
     refetchInterval: livePoll,
   });
 
-  // Initialize Memory Editor once agent memory is loaded
+  // Keep the version tied to the loaded editor contents, including during a refetch.
+  const memory = agentData?.memory;
   useEffect(() => {
-    if (agentData?.memory?.content) {
-      const formatted = JSON.stringify(agentData.memory.content, null, 2);
-      setMemoryText(formatted);
-      setParsedMemory(agentData.memory.content);
-      setIsMemoryValid(true);
-    }
-  }, [agentData?.memory?.version]);
+    if (!memory || memoryDirty.current || memoryBaseline.current.version === memory.version) return;
+    const formatted = JSON.stringify(memory.content, null, 2);
+    memoryBaseline.current = { text: formatted, version: memory.version };
+    setMemoryText(formatted);
+    setParsedMemory(memory.content);
+    setIsMemoryValid(true);
+  }, [memory]);
+
+  useEffect(() => {
+    const pending = (location.state as { historicalFix?: HistoricalFix } | null)?.historicalFix;
+    if (!pending || !agentData || appliedTransfer.current === location.key) return;
+    appliedTransfer.current = location.key;
+    const content = agentData.memory?.content ?? {};
+    const version = agentData.memory?.version ?? null;
+    memoryBaseline.current = { version, text: JSON.stringify(content, null, 2) };
+    const draft = { ...content, [pending.key]: pending.value };
+    memoryDirty.current = true;
+    setMemoryText(JSON.stringify(draft, null, 2));
+    setParsedMemory(draft);
+    setIsMemoryValid(true);
+    setMemoryReason(`Review prior incident ${pending.docId}`);
+    navigate(location.pathname + location.search, { replace: true, state: null });
+    requestAnimationFrame(() => editor.current?.querySelector('textarea')?.focus());
+  }, [location, agentData, navigate]);
 
   // Initialize Budget Input once agent data is loaded
   useEffect(() => {
@@ -193,9 +221,26 @@ export const AgentDetailView: React.FC = () => {
     valid: boolean,
     parsed: Record<string, unknown> | null
   ) => {
+    memoryDirty.current = val !== memoryBaseline.current.text;
     setMemoryText(val);
     setIsMemoryValid(valid);
     setParsedMemory(parsed);
+  };
+
+  const handleUseHistoricalFix = (fix: HistoricalFix) => {
+    if (isSavingMemory) return;
+    const field = editor.current?.querySelector('textarea');
+    if (!parsedMemory || !isMemoryValid) {
+      field?.focus();
+      toast.error('Fix the editor JSON first', 'Your current draft is still in the editor.');
+      return;
+    }
+    const draft = { ...parsedMemory, [fix.key]: fix.value };
+    memoryDirty.current = true;
+    setMemoryText(JSON.stringify(draft, null, 2));
+    setParsedMemory(draft);
+    setMemoryReason(`Review prior incident ${fix.docId}`);
+    field?.focus();
   };
 
   const handleApplySuggestion = () => {
@@ -224,6 +269,7 @@ export const AgentDetailView: React.FC = () => {
     }
 
     const formatted = JSON.stringify(updatedContent, null, 2);
+    memoryDirty.current = formatted !== memoryBaseline.current.text;
     setMemoryText(formatted);
     setParsedMemory(updatedContent);
     setIsMemoryValid(true);
@@ -244,7 +290,7 @@ export const AgentDetailView: React.FC = () => {
     setIsSavingMemory(true);
     setConflictError(null);
 
-    const baseVersion = forceOverwrite ? null : agentData?.memory?.version ?? null;
+    const baseVersion = forceOverwrite ? null : memoryBaseline.current.version;
 
     try {
       const res = await api.putMemory(id, {
@@ -254,6 +300,12 @@ export const AgentDetailView: React.FC = () => {
         base_version: baseVersion,
       });
 
+      const saved = JSON.stringify(res.content, null, 2);
+      memoryBaseline.current = { text: saved, version: res.version };
+      memoryDirty.current = false;
+      setMemoryText(saved);
+      setParsedMemory(res.content);
+      queryClient.setQueryData(['agent', id], (current: typeof agentData) => current ? { ...current, memory: res } : current);
       toast.success('Memory Persisted', `Saved v${res.version} successfully for ${id}`);
       setMemoryReason('');
       setConflictError(null);
@@ -278,6 +330,9 @@ export const AgentDetailView: React.FC = () => {
     try {
       const fresh = await api.getMemory(id);
       const formatted = JSON.stringify(fresh.content, null, 2);
+      memoryBaseline.current = { text: formatted, version: fresh.version };
+      memoryDirty.current = false;
+      queryClient.setQueryData(['agent', id], (current: typeof agentData) => current ? { ...current, memory: fresh } : current);
       setMemoryText(formatted);
       setParsedMemory(fresh.content);
       setIsMemoryValid(true);
@@ -350,6 +405,7 @@ export const AgentDetailView: React.FC = () => {
   };
 
   const agent = agentData?.agent;
+  const archivedFix = historicalFix(latestVerdict?.similar_incidents ?? []);
 
   return (
     <div
@@ -515,28 +571,21 @@ export const AgentDetailView: React.FC = () => {
           onSubmit={handleBudgetSubmit}
           style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}
         >
-          <span
-            style={{
-              fontSize: 'var(--type-micro-size)',
-              fontFamily: 'var(--font-mono)',
-              color: 'var(--color-text-muted)',
-            }}
-          >
-            BUDGET ($):
-          </span>
+          <label htmlFor="agent-budget" className="stat-label">Budget ($)</label>
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
             <DollarSign
               size={14}
               style={{ position: 'absolute', left: '8px', color: 'var(--color-text-muted)' }}
             />
             <input
+              id="agent-budget"
               type="number"
-              step="0.1"
+              step="any"
               min="0"
               data-testid="budget-input"
               value={budgetInput}
               onChange={(e) => setBudgetInput(e.target.value)}
-              placeholder="0.50"
+              placeholder="0.5000"
               style={{
                 width: '100px',
                 padding: 'var(--space-2) var(--space-3) var(--space-2) 26px',
@@ -546,7 +595,6 @@ export const AgentDetailView: React.FC = () => {
                 color: 'var(--color-text-primary)',
                 fontFamily: 'var(--font-mono)',
                 fontSize: 'var(--type-body-sm-size)',
-                outline: 'none',
               }}
             />
           </div>
@@ -558,7 +606,7 @@ export const AgentDetailView: React.FC = () => {
               padding: 'var(--space-2) var(--space-3)',
               borderRadius: 'var(--radius-sm)',
               backgroundColor: 'var(--color-surface-elevated)',
-              color: 'var(--color-telemetry-cyan)',
+              color: 'var(--color-telemetry-secondary)',
               border: '1px solid var(--color-border-accent)',
               fontSize: 'var(--type-micro-size)',
               fontFamily: 'var(--font-mono)',
@@ -571,21 +619,7 @@ export const AgentDetailView: React.FC = () => {
         </form>
       </div>
 
-      {/* ───────────────────────────────────────────────────────────────────────────── */}
-      {/* Main 12-Column Asymmetric Bento Grid */}
-      {/* ───────────────────────────────────────────────────────────────────────────── */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
-          gap: 'var(--space-6)',
-          width: '100%',
-        }}
-      >
-        {/* ───────────────────────────────────────────────────────────────────────── */}
-        {/* LEFT COLUMN: Verdicts, Tools, Spans, Nodes (col-span-7) */}
-        {/* ───────────────────────────────────────────────────────────────────────── */}
-        <div style={{ gridColumn: 'span 7', display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+      <div className="fr-agent-review">
           {/* Latest Verdict & Recommendation Panel */}
           <Panel
             title="Safety Engine Verdict"
@@ -599,6 +633,7 @@ export const AgentDetailView: React.FC = () => {
           >
             {latestVerdict && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+                <SeenBefore verdict={latestVerdict} onUseFix={handleUseHistoricalFix} />
                 {/* Top strip with Action badge, confidence, pattern, and source */}
                 <div
                   style={{
@@ -623,19 +658,19 @@ export const AgentDetailView: React.FC = () => {
                           latestVerdict.action === 'KILL'
                             ? 'var(--color-state-killed-bg)'
                             : latestVerdict.action === 'PAUSE'
-                            ? 'var(--color-state-suspicious-bg)'
+                            ? 'var(--color-state-paused-bg)'
                             : 'var(--color-state-healthy-bg)',
                         color:
                           latestVerdict.action === 'KILL'
                             ? 'var(--color-state-killed)'
                             : latestVerdict.action === 'PAUSE'
-                            ? 'var(--color-state-suspicious)'
+                            ? 'var(--color-state-paused)'
                             : 'var(--color-state-healthy)',
                         border: `1px solid ${
                           latestVerdict.action === 'KILL'
                             ? 'var(--color-state-killed-border)'
                             : latestVerdict.action === 'PAUSE'
-                            ? 'var(--color-state-suspicious-border)'
+                            ? 'var(--color-state-paused-border)'
                             : 'var(--color-state-healthy-border)'
                         }`,
                       }}
@@ -656,7 +691,7 @@ export const AgentDetailView: React.FC = () => {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
                     <div style={{ textAlign: 'right' }}>
                       <span style={{ fontSize: 'var(--type-micro-size)', color: 'var(--color-text-muted)', display: 'block' }}>
-                        CONFIDENCE
+                        <MetricHint detail={metric.confidence}>CONFIDENCE</MetricHint>
                       </span>
                       <span
                         className="tabular-nums"
@@ -664,7 +699,7 @@ export const AgentDetailView: React.FC = () => {
                           fontFamily: 'var(--font-mono)',
                           fontSize: 'var(--type-body-size)',
                           fontWeight: 700,
-                          color: 'var(--color-telemetry-cyan)',
+                          color: 'var(--color-telemetry-secondary)',
                         }}
                       >
                         {(latestVerdict.confidence * 100).toFixed(1)}%
@@ -734,7 +769,7 @@ export const AgentDetailView: React.FC = () => {
                           display: 'flex',
                           alignItems: 'center',
                           gap: '6px',
-                          color: 'var(--color-telemetry-cyan)',
+                          color: 'var(--color-telemetry-secondary)',
                           fontFamily: 'var(--font-mono)',
                           fontSize: 'var(--type-micro-size)',
                           fontWeight: 700,
@@ -746,6 +781,7 @@ export const AgentDetailView: React.FC = () => {
                         type="button"
                         data-testid="apply-suggestion-btn"
                         onClick={handleApplySuggestion}
+                        disabled={isSavingMemory}
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -779,6 +815,24 @@ export const AgentDetailView: React.FC = () => {
             )}
           </Panel>
 
+        <SimilarIncidents target={{ agentId: id }} />
+      </div>
+
+      {/* ───────────────────────────────────────────────────────────────────────────── */}
+      {/* Main 12-Column Asymmetric Bento Grid */}
+      {/* ───────────────────────────────────────────────────────────────────────────── */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
+          gap: 'var(--space-6)',
+          width: '100%',
+        }}
+      >
+        {/* ───────────────────────────────────────────────────────────────────────── */}
+        {/* LEFT COLUMN: Verdicts, Tools, Spans, Nodes (col-span-7) */}
+        {/* ───────────────────────────────────────────────────────────────────────── */}
+        <div style={{ gridColumn: 'span 7', display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
           {/* Tool Calls & Operator Overrides */}
           <Panel
             title={`Tool Overrides & Interventions (${agentToolCalls.length})`}
@@ -849,7 +903,7 @@ export const AgentDetailView: React.FC = () => {
                                   ? 'var(--color-state-killed)'
                                   : call.decision === 'rewrite'
                                   ? 'var(--color-state-suspicious)'
-                                  : 'var(--color-telemetry-cyan)',
+                                  : 'var(--color-telemetry-secondary)',
                             }}
                           >
                             {call.decision.toUpperCase()}
@@ -865,7 +919,7 @@ export const AgentDetailView: React.FC = () => {
                               color: 'var(--color-text-muted)',
                             }}
                           >
-                            {call.value_usd ? `$${call.value_usd.toFixed(2)}` : 'FREE'}
+                            <MetricHint detail={metric.spendAtStake}>{fmtUsd(call.value_usd)}</MetricHint>
                           </span>
                           <span
                             style={{
@@ -978,7 +1032,7 @@ export const AgentDetailView: React.FC = () => {
                               padding: '4px 10px',
                               borderRadius: 'var(--radius-sm)',
                               backgroundColor: 'var(--color-surface-elevated)',
-                              color: 'var(--color-telemetry-cyan)',
+                              color: 'var(--color-telemetry-secondary)',
                               border: '1px solid var(--color-border-accent)',
                               fontSize: 'var(--type-micro-size)',
                               fontWeight: 600,
@@ -1033,8 +1087,8 @@ export const AgentDetailView: React.FC = () => {
                     >
                       <th style={{ padding: 'var(--space-2) var(--space-3)' }}>OPERATION</th>
                       <th style={{ padding: 'var(--space-2) var(--space-3)' }}>STATUS</th>
-                      <th style={{ padding: 'var(--space-2) var(--space-3)' }}>DURATION</th>
-                      <th style={{ padding: 'var(--space-2) var(--space-3)' }}>TOKENS / COST</th>
+                      <th style={{ padding: 'var(--space-2) var(--space-3)' }}><MetricHint detail={metric.elapsed}>DURATION</MetricHint></th>
+                      <th style={{ padding: 'var(--space-2) var(--space-3)' }}><MetricHint detail={metric.spans}>TOKENS / COST</MetricHint></th>
                       <th style={{ padding: 'var(--space-2) var(--space-3)' }}>ATTRIBUTES</th>
                     </tr>
                   </thead>
@@ -1066,8 +1120,8 @@ export const AgentDetailView: React.FC = () => {
                         <td className="tabular-nums" style={{ padding: 'var(--space-2) var(--space-3)', color: 'var(--color-text-secondary)' }}>
                           {span.duration_ms ? `${span.duration_ms.toFixed(1)} ms` : '—'}
                         </td>
-                        <td className="tabular-nums" style={{ padding: 'var(--space-2) var(--space-3)', color: 'var(--color-telemetry-cyan)' }}>
-                          {span.cost_usd ? `$${span.cost_usd.toFixed(4)}` : '—'}
+                        <td className="tabular-nums" style={{ padding: 'var(--space-2) var(--space-3)', color: 'var(--color-telemetry-secondary)' }}>
+                          {fmtUsd(span.cost_usd)}
                         </td>
                         <td
                           style={{
@@ -1115,7 +1169,7 @@ export const AgentDetailView: React.FC = () => {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
                 <div>
                   <div style={{ fontSize: 'var(--type-micro-size)', color: 'var(--color-text-muted)' }}>
-                    CURRENT STATE
+                    <MetricHint detail={metric.state}>CURRENT STATE</MetricHint>
                   </div>
                   <div style={{ fontSize: 'var(--type-body-size)', fontWeight: 700, marginTop: '2px' }}>
                     <StateBadge state={agent.state} />
@@ -1124,7 +1178,7 @@ export const AgentDetailView: React.FC = () => {
 
                 <div>
                   <div style={{ fontSize: 'var(--type-micro-size)', color: 'var(--color-text-muted)' }}>
-                    BURN RATE
+                    <MetricHint detail={metric.burn}>BURN RATE</MetricHint>
                   </div>
                   <div
                     className="tabular-nums"
@@ -1136,13 +1190,13 @@ export const AgentDetailView: React.FC = () => {
                       color: agent.usd_per_min > 0.1 ? 'var(--color-state-suspicious)' : 'var(--color-text-primary)',
                     }}
                   >
-                    ${agent.usd_per_min.toFixed(4)}/min
+                    {fmtUsd(agent.usd_per_min, 'rate')}/min
                   </div>
                 </div>
 
                 <div>
                   <div style={{ fontSize: 'var(--type-micro-size)', color: 'var(--color-text-muted)' }}>
-                    SPEND / BUDGET
+                    <MetricHint detail={metric.budget}>SPEND / BUDGET</MetricHint>
                   </div>
                   <div
                     className="tabular-nums"
@@ -1153,13 +1207,13 @@ export const AgentDetailView: React.FC = () => {
                       marginTop: '2px',
                     }}
                   >
-                    ${agent.spend_usd.toFixed(2)} / ${agent.budget_usd.toFixed(2)}
+                    {fmtUsd(agent.spend_usd)} / {fmtUsd(agent.budget_usd)}
                   </div>
                 </div>
 
                 <div>
                   <div style={{ fontSize: 'var(--type-micro-size)', color: 'var(--color-text-muted)' }}>
-                    LOOP SCORE
+                    <MetricHint detail={metric.loop}>LOOP SCORE</MetricHint>
                   </div>
                   <div
                     className="tabular-nums"
@@ -1181,7 +1235,7 @@ export const AgentDetailView: React.FC = () => {
           {/* Working Memory Editor with Validation, Diff, and Conflict Handling */}
           <Panel
             title={`Working Memory Editor (v${agentData?.memory?.version ?? 1})`}
-            icon={<Database size={18} color="var(--color-telemetry-cyan)" />}
+            icon={<Database size={18} color="var(--color-telemetry-secondary)" />}
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
               {/* 409 Conflict Banner */}
@@ -1240,7 +1294,7 @@ export const AgentDetailView: React.FC = () => {
                         padding: '4px 10px',
                         borderRadius: 'var(--radius-sm)',
                         backgroundColor: 'var(--color-state-killed)',
-                        color: '#fff',
+                        color: 'var(--color-on-error)',
                         border: 'none',
                         fontSize: 'var(--type-micro-size)',
                         fontFamily: 'var(--font-mono)',
@@ -1254,12 +1308,22 @@ export const AgentDetailView: React.FC = () => {
               )}
 
               {/* Json Editor Textarea with validation */}
-              <JsonEditor
-                value={memoryText}
-                onChange={handleMemoryChange}
-                minHeight="220px"
-                dataTestId="memory-json-editor"
-              />
+              <div id="working-memory" ref={editor}>
+                <JsonEditor
+                  value={memoryText}
+                  readOnly={isSavingMemory}
+                  onChange={handleMemoryChange}
+                  minHeight="220px"
+                  dataTestId="memory-json-editor"
+                />
+              </div>
+
+              {archivedFix && (
+                <div className="fr-projector-only fr-memory-comparison fr-inset">
+                  <div><p className="fr-label">Stored value</p><code>{JSON.stringify(agentData?.memory?.content[archivedFix.key]) ?? '—'}</code></div>
+                  <div><p className="fr-label">Archived fix · <code>{archivedFix.docId}</code></p><code>{JSON.stringify(archivedFix.value)}</code></div>
+                </div>
+              )}
 
               {/* Diff View against Saved Baseline */}
               <div>
@@ -1290,6 +1354,7 @@ export const AgentDetailView: React.FC = () => {
                   type="text"
                   data-testid="memory-reason-input"
                   value={memoryReason}
+                  disabled={isSavingMemory}
                   onChange={(e) => setMemoryReason(e.target.value)}
                   placeholder="e.g. Cleared stuck order retry loop from memory"
                   style={{
@@ -1320,7 +1385,7 @@ export const AgentDetailView: React.FC = () => {
                   padding: 'var(--space-3) var(--space-4)',
                   borderRadius: 'var(--radius-sm)',
                   backgroundColor: 'var(--color-accent)',
-                  color: '#fff',
+                  color: 'var(--color-action-ink)',
                   border: 'none',
                   fontSize: 'var(--type-body-sm-size)',
                   fontWeight: 600,
@@ -1370,7 +1435,7 @@ export const AgentDetailView: React.FC = () => {
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontWeight: 700, color: 'var(--color-telemetry-cyan)' }}>
+                      <span style={{ fontWeight: 700, color: 'var(--color-telemetry-secondary)' }}>
                         v{item.version}
                       </span>
                       <span style={{ color: 'var(--color-text-muted)' }}>
@@ -1418,7 +1483,7 @@ export const AgentDetailView: React.FC = () => {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(25, 18, 34, 0.38)',
+            backgroundColor: 'var(--color-veil)',
             zIndex: 99999,
             display: 'flex',
             alignItems: 'center',
@@ -1451,7 +1516,7 @@ export const AgentDetailView: React.FC = () => {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                <Edit3 size={18} color="var(--color-telemetry-cyan)" />
+                <Edit3 size={18} color="var(--color-telemetry-secondary)" />
                 <h2
                   style={{
                     fontSize: 'var(--type-body-size)',
@@ -1579,7 +1644,7 @@ export const AgentDetailView: React.FC = () => {
                     fontSize: 'var(--type-body-sm-size)',
                     fontWeight: 600,
                     backgroundColor: 'var(--color-accent)',
-                    color: '#fff',
+                    color: 'var(--color-action-ink)',
                     border: 'none',
                     cursor: isRewriteArgsValid && !isSubmittingRewrite ? 'pointer' : 'not-allowed',
                     opacity: isRewriteArgsValid && !isSubmittingRewrite ? 1 : 0.5,

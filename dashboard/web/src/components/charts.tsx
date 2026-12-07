@@ -121,7 +121,6 @@ interface MiniSparkProps {
 export const MiniSpark: React.FC<MiniSparkProps> = ({
   data,
   color,
-  id,
   width = 120,
   height = 32,
 }) => {
@@ -141,13 +140,6 @@ export const MiniSpark: React.FC<MiniSparkProps> = ({
       style={{ width: '100%', height, display: 'block' }}
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id={`ms-${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.35" />
-          <stop offset="100%" stopColor={color} stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={areaFromLine(line, pts[pts.length - 1], pts[0], height)} fill={`url(#ms-${id})`} />
       <path d={line} fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );

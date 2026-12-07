@@ -11,7 +11,7 @@ from .config import McpSettings, load_settings
 from .hardening import RateLimiter, ToolError
 
 __all__ = ["main", "McpSettings", "load_settings", "RateLimiter", "ToolError"]
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 
 def main(argv=None) -> None:
