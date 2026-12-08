@@ -728,8 +728,15 @@ on. Raw output: `docs/evidence/tm3-rag-ablation.md`. Hardware: the TM-1 setup ta
 | Accuracy / F1 / false-positive rate | 0.914 / 0.903 / 0.000 | 0.914 / 0.903 / 0.000 |
 | Fix match, all 34 | 26/34 (76%) | 26/34 (76%) |
 
-The fallback judge never searches memory, so both columns are the same. It also scores far higher than
-`qwen2.5:7b` here, with or without memory.
+The fallback judge never uses memory to decide, so both columns are the same. It also scores far higher
+than `qwen2.5:7b` here, with or without memory.
+
+Since TJ-F1 (2026-12-08) a fallback verdict with memory on also **carries** the matches, so the free
+demo can show "Seen before". Its decision does not change. Re-run on 2026-12-08 on branch
+`tamjid/tj-f1-seen-before` (base `1b410ab`) with `python -m brain.judge_eval --judge fallback --memory loo`:
+the same 0.914 / 0.903 / 0.000 and 26/34 in both columns. All 70 fallback verdicts were compared field
+by field before and after the change (action, confidence, pattern, reason, suggested fix, patch), with
+memory off and on: no difference.
 
 Gemini was not measured (no key), and neither was any cloud model.
 
@@ -769,6 +776,9 @@ design change, and it is not part of TM-3.
 - The family to pattern mapping and the expected fixes were written by hand for TM-3.
 - The `hash` embedder only. A semantic embedder was not measured.
 - Two runs, one call per incident each.
+- Measured before TJ-F1 (2026-12-08) added `infinite_loop` as a related name for `semantic_loop`.
+  A semantic-loop case now also searches `infinite_loop` incidents, so an LLM judge can get different
+  matches. The `qwen2.5:7b` rows above were not re-run after that change.
 
 ### Security note: fixes from imported memory (known limit, not changed)
 

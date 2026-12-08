@@ -133,6 +133,6 @@ describe('ApprovalsView', () => {
     vi.spyOn(api, 'getToolCalls').mockResolvedValue({ items: [] });
     vi.spyOn(api, 'getHealProposals').mockResolvedValue({ items: [] });
     wrap(<ApprovalsView />);
-    expect(await screen.findByText('Nothing waiting for a human')).toBeInTheDocument();
+    expect(await screen.findByText('No tool calls to review')).toBeInTheDocument();
   });
 });

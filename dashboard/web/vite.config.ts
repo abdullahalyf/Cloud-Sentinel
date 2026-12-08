@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { ServerResponse } from 'node:http';
 
 const target = process.env.CS_API_URL || 'http://localhost:8000';
 const token = process.env.CS_API_TOKEN;
@@ -17,8 +18,14 @@ export default defineConfig({
         ws: true,
         headers: token ? { 'X-CS-Token': token } : {},
         configure: (proxy) => {
-          // a closed tab aborts its socket; that is not an error worth printing
-          proxy.on('error', () => {});
+          proxy.on('error', (error: NodeJS.ErrnoException, _req, response) => {
+            if (error.code === 'ECONNREFUSED' && response instanceof ServerResponse &&
+                !response.headersSent && !response.writableEnded && !response.destroyed) {
+              response.writeHead(502, { 'Content-Type': 'application/json' });
+              response.end(JSON.stringify({ detail: 'The API is temporarily unreachable.' }));
+            }
+          });
+          // A closed tab can abort its WebSocket while the proxy is still connecting.
           proxy.on('proxyReqWs', (_proxyReq, _req, socket) => socket.on('error', () => {}));
         },
       },

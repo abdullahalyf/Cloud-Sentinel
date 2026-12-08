@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-12-08T01:47:16+06:00",
+  "agents": [
+    {
+      "agent_id": "alpha",
+      "state": "healthy",
+      "memoryEmpty": true
+    },
+    {
+      "agent_id": "beta",
+      "state": "healthy",
+      "memoryEmpty": true
+    },
+    {
+      "agent_id": "delta",
+      "state": "healthy",
+      "memoryEmpty": true
+    },
+    {
+      "agent_id": "gamma",
+      "state": "healthy",
+      "memoryEmpty": true
+    }
+  ]
+}

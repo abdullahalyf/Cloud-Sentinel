@@ -41,4 +41,8 @@ services:
         value: "100"           # only used when policies.yaml sets no budget; see CS_DEMO_BUDGET_USD
       - key: CS_DEMO_BUDGET_USD
         value: "100"           # raises the $0.50 policy budgets so the always-on demo never dies of "budget"
+      - key: CS_MEMORY_ENABLED
+        value: "true"         # incident memory: the free fallback judge shows Seen before (TJ-F1)
+      - key: CS_EMBED_PROVIDER
+        value: hash           # offline embeddings, no API key or model download
       # No SUPABASE_URL / SUPABASE_KEY on purpose: the demo uses SQLite in the container.

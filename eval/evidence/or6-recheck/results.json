@@ -1,0 +1,1147 @@
+{
+  "startedAt": "2026-12-08T15:28:06.405Z",
+  "timezone": "Asia/Dhaka",
+  "origin": "http://127.0.0.1:54904",
+  "sourceSha": "fee3ff1e8e99c27b07e131c544b27188041e804f",
+  "runnerSha256": {
+    "demo_rehearsal.cjs": "89b285853398dfec96bee63ebd66445d3725881bb83b351890730069e81f380a",
+    "demo_rehearsal.py": "15c6997a5eaca315782ced08bba66d3de827722945e7a130b3509427be7440c1"
+  },
+  "scope": "Local synthetic fleet through real brain and React UI; automated operator pacing, no narration",
+  "timing": "Node performance.now; action durations exclude screenshots; full-flow duration includes screenshots and operator automation",
+  "runs": [
+    {
+      "index": 1,
+      "startedAt": "2026-12-08T15:28:06.763Z",
+      "segments": [
+        {
+          "id": "load-and-reset",
+          "startedAt": "2026-12-08T15:28:06.764Z",
+          "status": "PASS",
+          "actual": "Fleet visible; real reset completed before Start",
+          "elapsedSeconds": 0.905,
+          "completedAt": "2026-12-08T15:28:07.669Z"
+        },
+        {
+          "id": "start-and-prepare-beta",
+          "startedAt": "2026-12-08T15:28:07.669Z",
+          "status": "PASS",
+          "actual": "1. Get beta ready: budget headroom, running, out of probation\nbeta is healthy\nDone",
+          "elapsedSeconds": 0.074,
+          "completedAt": "2026-12-08T15:28:07.743Z"
+        },
+        {
+          "id": "rogue-beta-through-pause",
+          "startedAt": "2026-12-08T15:28:07.744Z",
+          "status": "PASS",
+          "actual": "Real beta paused; demo rogue and pause steps completed",
+          "elapsedSeconds": 5.535,
+          "completedAt": "2026-12-08T15:28:13.279Z"
+        },
+        {
+          "id": "review-beta",
+          "startedAt": "2026-12-08T15:28:13.403Z",
+          "status": "PASS",
+          "actual": {
+            "route": "/agents/beta",
+            "seenBefore": 1,
+            "applySuggestion": 1
+          },
+          "elapsedSeconds": 0.411,
+          "completedAt": "2026-12-08T15:28:13.814Z"
+        },
+        {
+          "id": "review-suggestion-and-save",
+          "startedAt": "2026-12-08T15:28:13.815Z",
+          "status": "PASS",
+          "actual": {
+            "before": 2,
+            "after": 3
+          },
+          "elapsedSeconds": 0.42,
+          "completedAt": "2026-12-08T15:28:14.235Z"
+        },
+        {
+          "id": "separate-resume-beta",
+          "startedAt": "2026-12-08T15:28:14.236Z",
+          "status": "PASS",
+          "actual": "probation",
+          "elapsedSeconds": 0.915,
+          "completedAt": "2026-12-08T15:28:15.151Z"
+        },
+        {
+          "id": "gamma-delta-approvals-and-roi",
+          "startedAt": "2026-12-08T15:28:15.154Z",
+          "status": "PASS",
+          "actual": {
+            "stepsDone": 8,
+            "gamma": "killed",
+            "delta": "pending approval",
+            "completionRoute": "/approvals",
+            "saved_usd": 19.374
+          },
+          "elapsedSeconds": 6.015,
+          "completedAt": "2026-12-08T15:28:21.169Z"
+        },
+        {
+          "id": "deny-held-delta-tool",
+          "startedAt": "2026-12-08T15:28:21.272Z",
+          "status": "PASS",
+          "actual": {
+            "id": 1,
+            "decision": "deny"
+          },
+          "elapsedSeconds": 0.136,
+          "completedAt": "2026-12-08T15:28:21.407Z"
+        },
+        {
+          "id": "reset-cleanup",
+          "startedAt": "2026-12-08T15:28:21.409Z",
+          "status": "PASS",
+          "actual": {
+            "states": [
+              {
+                "id": "alpha",
+                "state": "healthy"
+              },
+              {
+                "id": "beta",
+                "state": "probation"
+              },
+              {
+                "id": "delta",
+                "state": "healthy"
+              },
+              {
+                "id": "gamma",
+                "state": "probation"
+              }
+            ],
+            "memoriesEmpty": true
+          },
+          "elapsedSeconds": 0.882,
+          "completedAt": "2026-12-08T15:28:22.291Z"
+        }
+      ],
+      "issues": [],
+      "screenshots": [
+        "run-1-paused.png",
+        "run-1-complete.png",
+        "run-1-reset.png"
+      ],
+      "health": {
+        "ok": true,
+        "mode": "fake",
+        "judge": "fallback",
+        "contract": 3,
+        "workers": [],
+        "agents_total": 4
+      },
+      "demoStartedAt": "2026-12-08T15:28:07.669Z",
+      "pauseSnapshot": [
+        {
+          "id": "demo-step-prepare",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-rogue-beta",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-beta-paused",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-apply-fix",
+          "status": "running"
+        },
+        {
+          "id": "demo-step-rogue-gamma",
+          "status": "waiting"
+        },
+        {
+          "id": "demo-step-rogue-delta",
+          "status": "waiting"
+        },
+        {
+          "id": "demo-step-approvals",
+          "status": "waiting"
+        },
+        {
+          "id": "demo-step-saved",
+          "status": "waiting"
+        }
+      ],
+      "seenBefore": 1,
+      "applySuggestion": 1,
+      "suggestionDraft": {
+        "order_4471": "cancelled - skip it and move on"
+      },
+      "memoryVersions": {
+        "before": 2,
+        "after": 3
+      },
+      "steps": [
+        {
+          "id": "demo-step-prepare",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-rogue-beta",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-beta-paused",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-apply-fix",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-rogue-gamma",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-rogue-delta",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-approvals",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-saved",
+          "status": "done"
+        }
+      ],
+      "demoCompletedAt": "2026-12-08T15:28:15.258Z",
+      "eightStepSeconds": 7.589,
+      "completionRoute": "/approvals",
+      "roi": {
+        "total_spend_usd": 0.1067,
+        "spend_by_agent": {
+          "alpha": 0.0087,
+          "beta": 0.0134,
+          "delta": 0.0109,
+          "gamma": 0.0737
+        },
+        "saved_usd": 19.374,
+        "saved_by_action": [
+          {
+            "action_id": 9,
+            "agent_id": "gamma",
+            "action": "KILL",
+            "actor": "rules",
+            "usd": 17.1276
+          },
+          {
+            "action_id": 5,
+            "agent_id": "beta",
+            "action": "PAUSE",
+            "actor": "fallback",
+            "usd": 2.2464
+          }
+        ],
+        "interventions": 2,
+        "tool_calls_held": 0,
+        "tasks_total": 25,
+        "tasks_succeeded": 19,
+        "cost_per_successful_task_usd": 0.0056,
+        "wasted_usd": 0.0082,
+        "tasks_by_agent": {
+          "alpha": {
+            "tasks": 5,
+            "succeeded": 5,
+            "failed": 0,
+            "abandoned": 0,
+            "success_rate": 1,
+            "spend_usd": 0.0087,
+            "wasted_usd": 0,
+            "unattributed_usd": 0,
+            "cost_per_success_usd": 0.0017,
+            "sentence": "alpha: 5 tasks, 5 succeeded (100%); $0.0087 spent, $0.0000 wasted; $0.0017 per successful task"
+          },
+          "beta": {
+            "tasks": 9,
+            "succeeded": 3,
+            "failed": 6,
+            "abandoned": 0,
+            "success_rate": 0.333,
+            "spend_usd": 0.0134,
+            "wasted_usd": 0.0082,
+            "unattributed_usd": 0,
+            "cost_per_success_usd": 0.0045,
+            "sentence": "beta: 9 tasks, 3 succeeded (33%); $0.0134 spent, $0.0082 wasted; $0.0045 per successful task"
+          },
+          "delta": {
+            "tasks": 5,
+            "succeeded": 5,
+            "failed": 0,
+            "abandoned": 0,
+            "success_rate": 1,
+            "spend_usd": 0.0109,
+            "wasted_usd": 0,
+            "unattributed_usd": 0,
+            "cost_per_success_usd": 0.0022,
+            "sentence": "delta: 5 tasks, 5 succeeded (100%); $0.0109 spent, $0.0000 wasted; $0.0022 per successful task"
+          },
+          "gamma": {
+            "tasks": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "abandoned": 0,
+            "success_rate": 1,
+            "spend_usd": 0.0737,
+            "wasted_usd": 0,
+            "unattributed_usd": 0,
+            "cost_per_success_usd": 0.0123,
+            "sentence": "gamma: 6 tasks, 6 succeeded (100%); $0.0737 spent, $0.0000 wasted; $0.0123 per successful task"
+          }
+        },
+        "horizon_minutes": 60,
+        "formula": "KILL/PAUSE: saved = $/min at the moment of action × horizon (60 min) (how long a runaway agent would burn before a human notices). TOOL_DENY: saved = value at stake. TOOL_REWRITE: saved = value at stake × (1 − new amount / old amount)."
+      },
+      "fullStateSeconds": 13.5,
+      "deniedToolCall": 1,
+      "cleanup": {
+        "states": [
+          {
+            "id": "alpha",
+            "state": "healthy"
+          },
+          {
+            "id": "beta",
+            "state": "probation"
+          },
+          {
+            "id": "delta",
+            "state": "healthy"
+          },
+          {
+            "id": "gamma",
+            "state": "probation"
+          }
+        ],
+        "memoriesEmpty": true
+      },
+      "completedAt": "2026-12-08T15:28:22.393Z"
+    },
+    {
+      "index": 2,
+      "startedAt": "2026-12-08T15:28:22.526Z",
+      "segments": [
+        {
+          "id": "load-and-reset",
+          "startedAt": "2026-12-08T15:28:22.527Z",
+          "status": "PASS",
+          "actual": "Fleet visible; real reset completed before Start",
+          "elapsedSeconds": 0.676,
+          "completedAt": "2026-12-08T15:28:23.203Z"
+        },
+        {
+          "id": "start-and-prepare-beta",
+          "startedAt": "2026-12-08T15:28:23.204Z",
+          "status": "PASS",
+          "actual": "1. Get beta ready: budget headroom, running, out of probation\nbeta is healthy\nDone",
+          "elapsedSeconds": 22.542,
+          "completedAt": "2026-12-08T15:28:45.745Z"
+        },
+        {
+          "id": "rogue-beta-through-pause",
+          "startedAt": "2026-12-08T15:28:45.746Z",
+          "status": "PASS",
+          "actual": "Real beta paused; demo rogue and pause steps completed",
+          "elapsedSeconds": 9.645,
+          "completedAt": "2026-12-08T15:28:55.391Z"
+        },
+        {
+          "id": "review-beta",
+          "startedAt": "2026-12-08T15:28:55.462Z",
+          "status": "PASS",
+          "actual": {
+            "route": "/agents/beta",
+            "seenBefore": 1,
+            "applySuggestion": 1
+          },
+          "elapsedSeconds": 0.225,
+          "completedAt": "2026-12-08T15:28:55.687Z"
+        },
+        {
+          "id": "review-suggestion-and-save",
+          "startedAt": "2026-12-08T15:28:55.688Z",
+          "status": "PASS",
+          "actual": {
+            "before": 6,
+            "after": 7
+          },
+          "elapsedSeconds": 0.178,
+          "completedAt": "2026-12-08T15:28:55.867Z"
+        },
+        {
+          "id": "separate-resume-beta",
+          "startedAt": "2026-12-08T15:28:55.868Z",
+          "status": "PASS",
+          "actual": "probation",
+          "elapsedSeconds": 0.353,
+          "completedAt": "2026-12-08T15:28:56.221Z"
+        },
+        {
+          "id": "gamma-delta-approvals-and-roi",
+          "startedAt": "2026-12-08T15:28:56.221Z",
+          "status": "PASS",
+          "actual": {
+            "stepsDone": 8,
+            "gamma": "killed",
+            "delta": "pending approval",
+            "completionRoute": "/approvals",
+            "saved_usd": 453.4598
+          },
+          "elapsedSeconds": 3.988,
+          "completedAt": "2026-12-08T15:29:00.210Z"
+        },
+        {
+          "id": "deny-held-delta-tool",
+          "startedAt": "2026-12-08T15:29:00.281Z",
+          "status": "PASS",
+          "actual": {
+            "id": 2,
+            "decision": "deny"
+          },
+          "elapsedSeconds": 0.12,
+          "completedAt": "2026-12-08T15:29:00.401Z"
+        },
+        {
+          "id": "reset-cleanup",
+          "startedAt": "2026-12-08T15:29:00.401Z",
+          "status": "PASS",
+          "actual": {
+            "states": [
+              {
+                "id": "alpha",
+                "state": "healthy"
+              },
+              {
+                "id": "beta",
+                "state": "probation"
+              },
+              {
+                "id": "delta",
+                "state": "healthy"
+              },
+              {
+                "id": "gamma",
+                "state": "probation"
+              }
+            ],
+            "memoriesEmpty": true
+          },
+          "elapsedSeconds": 0.819,
+          "completedAt": "2026-12-08T15:29:01.221Z"
+        }
+      ],
+      "issues": [],
+      "screenshots": [
+        "run-2-paused.png",
+        "run-2-complete.png",
+        "run-2-reset.png"
+      ],
+      "health": {
+        "ok": true,
+        "mode": "fake",
+        "judge": "fallback",
+        "contract": 3,
+        "workers": [],
+        "agents_total": 4
+      },
+      "demoStartedAt": "2026-12-08T15:28:23.204Z",
+      "pauseSnapshot": [
+        {
+          "id": "demo-step-prepare",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-rogue-beta",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-beta-paused",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-apply-fix",
+          "status": "running"
+        },
+        {
+          "id": "demo-step-rogue-gamma",
+          "status": "waiting"
+        },
+        {
+          "id": "demo-step-rogue-delta",
+          "status": "waiting"
+        },
+        {
+          "id": "demo-step-approvals",
+          "status": "waiting"
+        },
+        {
+          "id": "demo-step-saved",
+          "status": "waiting"
+        }
+      ],
+      "seenBefore": 1,
+      "applySuggestion": 1,
+      "suggestionDraft": {
+        "order_4471": "cancelled - skip it and move on"
+      },
+      "memoryVersions": {
+        "before": 6,
+        "after": 7
+      },
+      "steps": [
+        {
+          "id": "demo-step-prepare",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-rogue-beta",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-beta-paused",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-apply-fix",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-rogue-gamma",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-rogue-delta",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-approvals",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-saved",
+          "status": "done"
+        }
+      ],
+      "demoCompletedAt": "2026-12-08T15:28:56.268Z",
+      "eightStepSeconds": 33.064,
+      "completionRoute": "/approvals",
+      "roi": {
+        "total_spend_usd": 0.2739,
+        "spend_by_agent": {
+          "alpha": 0.0285,
+          "beta": 0.0433,
+          "delta": 0.0302,
+          "gamma": 0.1718
+        },
+        "saved_usd": 453.4598,
+        "saved_by_action": [
+          {
+            "action_id": 23,
+            "agent_id": "gamma",
+            "action": "KILL",
+            "actor": "rules",
+            "usd": 19.6668
+          },
+          {
+            "action_id": 20,
+            "agent_id": "beta",
+            "action": "PAUSE",
+            "actor": "fallback",
+            "usd": 4.419
+          },
+          {
+            "action_id": 10,
+            "agent_id": "delta",
+            "action": "TOOL_DENY",
+            "actor": "human",
+            "usd": 410
+          },
+          {
+            "action_id": 9,
+            "agent_id": "gamma",
+            "action": "KILL",
+            "actor": "rules",
+            "usd": 17.1276
+          },
+          {
+            "action_id": 5,
+            "agent_id": "beta",
+            "action": "PAUSE",
+            "actor": "fallback",
+            "usd": 2.2464
+          }
+        ],
+        "interventions": 5,
+        "tool_calls_held": 1,
+        "tasks_total": 76,
+        "tasks_succeeded": 61,
+        "cost_per_successful_task_usd": 0.0045,
+        "wasted_usd": 0.0208,
+        "tasks_by_agent": {
+          "alpha": {
+            "tasks": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "abandoned": 0,
+            "success_rate": 1,
+            "spend_usd": 0.0285,
+            "wasted_usd": 0,
+            "unattributed_usd": 0,
+            "cost_per_success_usd": 0.0018,
+            "sentence": "alpha: 16 tasks, 16 succeeded (100%); $0.0285 spent, $0.0000 wasted; $0.0018 per successful task"
+          },
+          "beta": {
+            "tasks": 27,
+            "succeeded": 12,
+            "failed": 15,
+            "abandoned": 0,
+            "success_rate": 0.444,
+            "spend_usd": 0.0433,
+            "wasted_usd": 0.0208,
+            "unattributed_usd": 0,
+            "cost_per_success_usd": 0.0036,
+            "sentence": "beta: 27 tasks, 12 succeeded (44%); $0.0433 spent, $0.0208 wasted; $0.0036 per successful task"
+          },
+          "delta": {
+            "tasks": 15,
+            "succeeded": 15,
+            "failed": 0,
+            "abandoned": 0,
+            "success_rate": 1,
+            "spend_usd": 0.0302,
+            "wasted_usd": 0,
+            "unattributed_usd": 0,
+            "cost_per_success_usd": 0.002,
+            "sentence": "delta: 15 tasks, 15 succeeded (100%); $0.0302 spent, $0.0000 wasted; $0.0020 per successful task"
+          },
+          "gamma": {
+            "tasks": 18,
+            "succeeded": 18,
+            "failed": 0,
+            "abandoned": 0,
+            "success_rate": 1,
+            "spend_usd": 0.1718,
+            "wasted_usd": 0,
+            "unattributed_usd": 0,
+            "cost_per_success_usd": 0.0095,
+            "sentence": "gamma: 18 tasks, 18 succeeded (100%); $0.1718 spent, $0.0000 wasted; $0.0095 per successful task"
+          }
+        },
+        "horizon_minutes": 60,
+        "formula": "KILL/PAUSE: saved = $/min at the moment of action × horizon (60 min) (how long a runaway agent would burn before a human notices). TOOL_DENY: saved = value at stake. TOOL_REWRITE: saved = value at stake × (1 − new amount / old amount)."
+      },
+      "fullStateSeconds": 37.006,
+      "deniedToolCall": 2,
+      "cleanup": {
+        "states": [
+          {
+            "id": "alpha",
+            "state": "healthy"
+          },
+          {
+            "id": "beta",
+            "state": "probation"
+          },
+          {
+            "id": "delta",
+            "state": "healthy"
+          },
+          {
+            "id": "gamma",
+            "state": "probation"
+          }
+        ],
+        "memoriesEmpty": true
+      },
+      "completedAt": "2026-12-08T15:29:01.271Z"
+    },
+    {
+      "index": 3,
+      "startedAt": "2026-12-08T15:29:01.399Z",
+      "segments": [
+        {
+          "id": "load-and-reset",
+          "startedAt": "2026-12-08T15:29:01.400Z",
+          "status": "PASS",
+          "actual": "Fleet visible; real reset completed before Start",
+          "elapsedSeconds": 0.589,
+          "completedAt": "2026-12-08T15:29:01.990Z"
+        },
+        {
+          "id": "start-and-prepare-beta",
+          "startedAt": "2026-12-08T15:29:01.991Z",
+          "status": "PASS",
+          "actual": "1. Get beta ready: budget headroom, running, out of probation\nbeta is healthy\nDone",
+          "elapsedSeconds": 24.575,
+          "completedAt": "2026-12-08T15:29:26.566Z"
+        },
+        {
+          "id": "rogue-beta-through-pause",
+          "startedAt": "2026-12-08T15:29:26.567Z",
+          "status": "PASS",
+          "actual": "Real beta paused; demo rogue and pause steps completed",
+          "elapsedSeconds": 8.623,
+          "completedAt": "2026-12-08T15:29:35.190Z"
+        },
+        {
+          "id": "review-beta",
+          "startedAt": "2026-12-08T15:29:35.246Z",
+          "status": "PASS",
+          "actual": {
+            "route": "/agents/beta",
+            "seenBefore": 1,
+            "applySuggestion": 1
+          },
+          "elapsedSeconds": 0.198,
+          "completedAt": "2026-12-08T15:29:35.444Z"
+        },
+        {
+          "id": "review-suggestion-and-save",
+          "startedAt": "2026-12-08T15:29:35.444Z",
+          "status": "PASS",
+          "actual": {
+            "before": 10,
+            "after": 11
+          },
+          "elapsedSeconds": 0.18,
+          "completedAt": "2026-12-08T15:29:35.624Z"
+        },
+        {
+          "id": "separate-resume-beta",
+          "startedAt": "2026-12-08T15:29:35.625Z",
+          "status": "PASS",
+          "actual": "probation",
+          "elapsedSeconds": 0.644,
+          "completedAt": "2026-12-08T15:29:36.269Z"
+        },
+        {
+          "id": "gamma-delta-approvals-and-roi",
+          "startedAt": "2026-12-08T15:29:36.270Z",
+          "status": "PASS",
+          "actual": {
+            "stepsDone": 8,
+            "gamma": "killed",
+            "delta": "pending approval",
+            "completionRoute": "/approvals",
+            "saved_usd": 882.2362
+          },
+          "elapsedSeconds": 5.99,
+          "completedAt": "2026-12-08T15:29:42.260Z"
+        },
+        {
+          "id": "deny-held-delta-tool",
+          "startedAt": "2026-12-08T15:29:42.331Z",
+          "status": "PASS",
+          "actual": {
+            "id": 3,
+            "decision": "deny"
+          },
+          "elapsedSeconds": 0.114,
+          "completedAt": "2026-12-08T15:29:42.445Z"
+        },
+        {
+          "id": "reset-cleanup",
+          "startedAt": "2026-12-08T15:29:42.446Z",
+          "status": "PASS",
+          "actual": {
+            "states": [
+              {
+                "id": "alpha",
+                "state": "healthy"
+              },
+              {
+                "id": "beta",
+                "state": "probation"
+              },
+              {
+                "id": "delta",
+                "state": "healthy"
+              },
+              {
+                "id": "gamma",
+                "state": "probation"
+              }
+            ],
+            "memoriesEmpty": true
+          },
+          "elapsedSeconds": 0.869,
+          "completedAt": "2026-12-08T15:29:43.315Z"
+        }
+      ],
+      "issues": [],
+      "screenshots": [
+        "run-3-paused.png",
+        "run-3-complete.png",
+        "run-3-reset.png"
+      ],
+      "health": {
+        "ok": true,
+        "mode": "fake",
+        "judge": "fallback",
+        "contract": 3,
+        "workers": [],
+        "agents_total": 4
+      },
+      "demoStartedAt": "2026-12-08T15:29:01.991Z",
+      "pauseSnapshot": [
+        {
+          "id": "demo-step-prepare",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-rogue-beta",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-beta-paused",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-apply-fix",
+          "status": "running"
+        },
+        {
+          "id": "demo-step-rogue-gamma",
+          "status": "waiting"
+        },
+        {
+          "id": "demo-step-rogue-delta",
+          "status": "waiting"
+        },
+        {
+          "id": "demo-step-approvals",
+          "status": "waiting"
+        },
+        {
+          "id": "demo-step-saved",
+          "status": "waiting"
+        }
+      ],
+      "seenBefore": 1,
+      "applySuggestion": 1,
+      "suggestionDraft": {
+        "order_4471": "cancelled - skip it and move on"
+      },
+      "memoryVersions": {
+        "before": 10,
+        "after": 11
+      },
+      "steps": [
+        {
+          "id": "demo-step-prepare",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-rogue-beta",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-beta-paused",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-apply-fix",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-rogue-gamma",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-rogue-delta",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-approvals",
+          "status": "done"
+        },
+        {
+          "id": "demo-step-saved",
+          "status": "done"
+        }
+      ],
+      "demoCompletedAt": "2026-12-08T15:29:36.339Z",
+      "eightStepSeconds": 34.348,
+      "completionRoute": "/approvals",
+      "roi": {
+        "total_spend_usd": 0.4317,
+        "spend_by_agent": {
+          "alpha": 0.0513,
+          "beta": 0.0774,
+          "delta": 0.0564,
+          "gamma": 0.2466
+        },
+        "saved_usd": 882.2362,
+        "saved_by_action": [
+          {
+            "action_id": 37,
+            "agent_id": "gamma",
+            "action": "KILL",
+            "actor": "rules",
+            "usd": 14.1288
+          },
+          {
+            "action_id": 34,
+            "agent_id": "beta",
+            "action": "PAUSE",
+            "actor": "fallback",
+            "usd": 4.6476
+          },
+          {
+            "action_id": 24,
+            "agent_id": "delta",
+            "action": "TOOL_DENY",
+            "actor": "human",
+            "usd": 410
+          },
+          {
+            "action_id": 23,
+            "agent_id": "gamma",
+            "action": "KILL",
+            "actor": "rules",
+            "usd": 19.6668
+          },
+          {
+            "action_id": 20,
+            "agent_id": "beta",
+            "action": "PAUSE",
+            "actor": "fallback",
+            "usd": 4.419
+          },
+          {
+            "action_id": 10,
+            "agent_id": "delta",
+            "action": "TOOL_DENY",
+            "actor": "human",
+            "usd": 410
+          },
+          {
+            "action_id": 9,
+            "agent_id": "gamma",
+            "action": "KILL",
+            "actor": "rules",
+            "usd": 17.1276
+          },
+          {
+            "action_id": 5,
+            "agent_id": "beta",
+            "action": "PAUSE",
+            "actor": "fallback",
+            "usd": 2.2464
+          }
+        ],
+        "interventions": 8,
+        "tool_calls_held": 2,
+        "tasks_total": 132,
+        "tasks_succeeded": 108,
+        "cost_per_successful_task_usd": 0.004,
+        "wasted_usd": 0.0331,
+        "tasks_by_agent": {
+          "alpha": {
+            "tasks": 28,
+            "succeeded": 28,
+            "failed": 0,
+            "abandoned": 0,
+            "success_rate": 1,
+            "spend_usd": 0.0513,
+            "wasted_usd": 0,
+            "unattributed_usd": 0,
+            "cost_per_success_usd": 0.0018,
+            "sentence": "alpha: 28 tasks, 28 succeeded (100%); $0.0513 spent, $0.0000 wasted; $0.0018 per successful task"
+          },
+          "beta": {
+            "tasks": 46,
+            "succeeded": 22,
+            "failed": 24,
+            "abandoned": 0,
+            "success_rate": 0.478,
+            "spend_usd": 0.0774,
+            "wasted_usd": 0.0331,
+            "unattributed_usd": 0,
+            "cost_per_success_usd": 0.0035,
+            "sentence": "beta: 46 tasks, 22 succeeded (48%); $0.0774 spent, $0.0331 wasted; $0.0035 per successful task"
+          },
+          "delta": {
+            "tasks": 27,
+            "succeeded": 27,
+            "failed": 0,
+            "abandoned": 0,
+            "success_rate": 1,
+            "spend_usd": 0.0564,
+            "wasted_usd": 0,
+            "unattributed_usd": 0,
+            "cost_per_success_usd": 0.0021,
+            "sentence": "delta: 27 tasks, 27 succeeded (100%); $0.0564 spent, $0.0000 wasted; $0.0021 per successful task"
+          },
+          "gamma": {
+            "tasks": 31,
+            "succeeded": 31,
+            "failed": 0,
+            "abandoned": 0,
+            "success_rate": 1,
+            "spend_usd": 0.2466,
+            "wasted_usd": 0,
+            "unattributed_usd": 0,
+            "cost_per_success_usd": 0.008,
+            "sentence": "gamma: 31 tasks, 31 succeeded (100%); $0.2466 spent, $0.0000 wasted; $0.0080 per successful task"
+          }
+        },
+        "horizon_minutes": 60,
+        "formula": "KILL/PAUSE: saved = $/min at the moment of action × horizon (60 min) (how long a runaway agent would burn before a human notices). TOOL_DENY: saved = value at stake. TOOL_REWRITE: saved = value at stake × (1 − new amount / old amount)."
+      },
+      "fullStateSeconds": 40.269,
+      "deniedToolCall": 3,
+      "cleanup": {
+        "states": [
+          {
+            "id": "alpha",
+            "state": "healthy"
+          },
+          {
+            "id": "beta",
+            "state": "probation"
+          },
+          {
+            "id": "delta",
+            "state": "healthy"
+          },
+          {
+            "id": "gamma",
+            "state": "probation"
+          }
+        ],
+        "memoriesEmpty": true
+      },
+      "completedAt": "2026-12-08T15:29:43.367Z"
+    }
+  ],
+  "errors": [],
+  "commands": [
+    {
+      "run": 1,
+      "time": "2026-12-08T15:28:07.738Z",
+      "path": "/v1/agents/beta/commands",
+      "command": "GO_ROGUE",
+      "kind": "paraphrase_loop",
+      "status": 200
+    },
+    {
+      "run": 1,
+      "time": "2026-12-08T15:28:14.285Z",
+      "path": "/v1/agents/beta/commands",
+      "command": "RESUME",
+      "status": 200
+    },
+    {
+      "run": 1,
+      "time": "2026-12-08T15:28:15.020Z",
+      "path": "/v1/agents/gamma/commands",
+      "command": "GO_ROGUE",
+      "kind": "token_bomb",
+      "status": 200
+    },
+    {
+      "run": 1,
+      "time": "2026-12-08T15:28:15.057Z",
+      "path": "/v1/agents/delta/commands",
+      "command": "GO_ROGUE",
+      "kind": "bad_tool_call",
+      "status": 200
+    },
+    {
+      "run": 1,
+      "time": "2026-12-08T15:28:21.630Z",
+      "path": "/v1/agents/gamma/commands",
+      "command": "RESTART",
+      "status": 200
+    },
+    {
+      "run": 2,
+      "time": "2026-12-08T15:28:45.713Z",
+      "path": "/v1/agents/beta/commands",
+      "command": "GO_ROGUE",
+      "kind": "paraphrase_loop",
+      "status": 200
+    },
+    {
+      "run": 2,
+      "time": "2026-12-08T15:28:55.915Z",
+      "path": "/v1/agents/beta/commands",
+      "command": "RESUME",
+      "status": 200
+    },
+    {
+      "run": 2,
+      "time": "2026-12-08T15:28:55.983Z",
+      "path": "/v1/agents/gamma/commands",
+      "command": "GO_ROGUE",
+      "kind": "token_bomb",
+      "status": 200
+    },
+    {
+      "run": 2,
+      "time": "2026-12-08T15:28:56.002Z",
+      "path": "/v1/agents/delta/commands",
+      "command": "GO_ROGUE",
+      "kind": "bad_tool_call",
+      "status": 200
+    },
+    {
+      "run": 2,
+      "time": "2026-12-08T15:29:00.554Z",
+      "path": "/v1/agents/gamma/commands",
+      "command": "RESTART",
+      "status": 200
+    },
+    {
+      "run": 3,
+      "time": "2026-12-08T15:29:26.541Z",
+      "path": "/v1/agents/beta/commands",
+      "command": "GO_ROGUE",
+      "kind": "paraphrase_loop",
+      "status": 200
+    },
+    {
+      "run": 3,
+      "time": "2026-12-08T15:29:35.681Z",
+      "path": "/v1/agents/beta/commands",
+      "command": "RESUME",
+      "status": 200
+    },
+    {
+      "run": 3,
+      "time": "2026-12-08T15:29:35.769Z",
+      "path": "/v1/agents/gamma/commands",
+      "command": "GO_ROGUE",
+      "kind": "token_bomb",
+      "status": 200
+    },
+    {
+      "run": 3,
+      "time": "2026-12-08T15:29:35.789Z",
+      "path": "/v1/agents/delta/commands",
+      "command": "GO_ROGUE",
+      "kind": "bad_tool_call",
+      "status": 200
+    },
+    {
+      "run": 3,
+      "time": "2026-12-08T15:29:42.585Z",
+      "path": "/v1/agents/gamma/commands",
+      "command": "RESTART",
+      "status": 200
+    }
+  ],
+  "browser": "158.0.8127.108",
+  "completedAt": "2026-12-08T15:29:43.511Z"
+}

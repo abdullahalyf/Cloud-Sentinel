@@ -114,7 +114,8 @@ describe('settings states', () => {
     const upload = vi.spyOn(api, 'importMemory').mockRejectedValueOnce(new ApiError(503, 'Memory disabled'))
       .mockResolvedValue({ imported: 1, skipped: 2, errors: [{ line: 4, message: 'Invalid fields: created_at' }] });
     renderSettings('import');
-    expect(screen.getByText('No import results yet')).toBeVisible();
+    expect(screen.getByLabelText('Drop an incident history file or browse')).toBeVisible();
+    expect(screen.queryByRole('table', { name: 'Memory import results' })).toBeNull();
     const input = screen.getByLabelText('Drop an incident history file or browse');
     fireEvent.change(input, { target: { files: [new File([], 'notes.txt')] } });
     expect(screen.getByRole('alert')).toHaveTextContent('Choose a CSV or JSONL file.');

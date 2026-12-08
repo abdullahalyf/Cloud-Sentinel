@@ -5,6 +5,7 @@ import { Check, Circle, Loader2, Play, RotateCcw, X, AlertTriangle, Minus, Maxim
 import { api, ApiError } from '../api/client';
 import { DEMO_STEPS, resetDemo, runDemo, type StepStatus } from '../utils/demo';
 import { clampPanel, dragTo, type PanelPos } from '../utils/panelDrag';
+import { useCompactLayout } from '../utils/useCompactLayout';
 
 interface Props {
   open: boolean;
@@ -23,6 +24,7 @@ const TONE: Record<StepStatus, { fg: string; bg: string; label: string }> = {
 /** The scripted "3 AM incident". Rendered in a portal so nothing on the page can sit on top of it. */
 export const DemoPanel: React.FC<Props> = ({ open, onClose }) => {
   const navigate = useNavigate();
+  const compact = useCompactLayout();
   const [steps, setSteps] = useState(idle);
   const [running, setRunning] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -65,13 +67,13 @@ export const DemoPanel: React.FC<Props> = ({ open, onClose }) => {
   };
   // keep it on screen if the window shrinks or the panel changes size (minimize / expand)
   useEffect(() => {
-    if (!open) return;
+    if (!open || compact) return;
     const fit = () => place(pos);
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [minimized, open]);
+  }, [compact, minimized, open]);
 
   // Closing the panel leaves the current run available when it is reopened.
   useEffect(() => {
@@ -99,7 +101,7 @@ export const DemoPanel: React.FC<Props> = ({ open, onClose }) => {
     if (active.current !== run || controller.signal.aborted) return;
     active.current = null;
     setRunning(false);
-    if (ok) setNote({ tone: 'ok', text: 'Demo finished. Every step waited for the real API state.' });
+    if (ok) setNote({ tone: 'ok', text: 'Demo complete. Open the cost report to see the result.' });
   };
 
   const reset = async () => {
@@ -134,15 +136,11 @@ export const DemoPanel: React.FC<Props> = ({ open, onClose }) => {
       ref={panel}
       role="dialog"
       aria-label="Run the 3 AM incident"
-      className="pop-in"
+      className="demo-panel pop-in"
       data-minimized={minimized}
       style={{
-        position: 'fixed',
-        top: pos.top,
-        left: pos.left,
-        width: minimized ? 320 : 440,
-        maxWidth: 'calc(100vw - 32px)',
-        zIndex: 1000,
+        top: compact ? undefined : pos.top,
+        left: compact ? undefined : pos.left,
         padding: minimized ? 'var(--space-3) var(--space-4)' : 'var(--space-6)',
         background: 'var(--color-surface)',
         borderRadius: 'var(--radius-md)',
@@ -155,24 +153,24 @@ export const DemoPanel: React.FC<Props> = ({ open, onClose }) => {
     >
       <div
         data-testid="demo-drag-handle"
-        tabIndex={0}
-        role="group"
-        aria-label="Demo panel header. Drag, or use the arrow keys, to move the panel"
-        title="Drag to move"
-        onPointerDown={onDragStart}
-        onPointerMove={onDragMove}
-        onPointerUp={onDragEnd}
-        onPointerCancel={onDragEnd}
-        onKeyDown={onHeaderKey}
-        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, cursor: dragging ? 'grabbing' : 'grab', touchAction: 'none', userSelect: 'none' }}
+        tabIndex={compact ? undefined : 0}
+        role={compact ? undefined : 'group'}
+        aria-label={compact ? undefined : 'Demo panel header. Drag, or use the arrow keys, to move the panel'}
+        title={compact ? undefined : 'Drag to move'}
+        onPointerDown={compact ? undefined : onDragStart}
+        onPointerMove={compact ? undefined : onDragMove}
+        onPointerUp={compact ? undefined : onDragEnd}
+        onPointerCancel={compact ? undefined : onDragEnd}
+        onKeyDown={compact ? undefined : onHeaderKey}
+        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, cursor: compact ? undefined : dragging ? 'grabbing' : 'grab', touchAction: compact ? undefined : 'none', userSelect: 'none' }}
       >
         <div style={{ minWidth: 0 }}>
           <h2 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <GripHorizontal size={15} color="var(--color-text-muted)" aria-hidden />
+            {!compact && <GripHorizontal size={15} color="var(--color-text-muted)" aria-hidden />}
             Run the 3 AM incident
           </h2>
           <p className="card-sub">
-            {minimized ? `${doneCount} of ${DEMO_STEPS.length} steps done` : `${doneCount} of ${DEMO_STEPS.length} steps done · every step waits for the real API state`}
+            {doneCount > 0 ? `${doneCount} of ${DEMO_STEPS.length} steps done` : 'Watch the breaker detect and contain a runaway agent.'}
           </p>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
@@ -190,7 +188,7 @@ export const DemoPanel: React.FC<Props> = ({ open, onClose }) => {
       </div>
 
       {!minimized && (<>
-      <ol style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <ol className="demo-panel-steps" style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
         {DEMO_STEPS.map((step, i) => {
           const s = steps[i];
           const tone = TONE[s.status];
@@ -226,7 +224,7 @@ export const DemoPanel: React.FC<Props> = ({ open, onClose }) => {
                 {s.detail && <div style={{ fontSize: 12, color: tone.fg, marginTop: 2 }}>{s.detail}</div>}
               </div>
               <span className="chip" style={{ background: tone.bg, color: tone.fg, fontSize: 11 }}>
-                {tone.label}
+                {s.status === 'waiting' ? null : tone.label}
               </span>
             </li>
           );
@@ -248,7 +246,7 @@ export const DemoPanel: React.FC<Props> = ({ open, onClose }) => {
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 8 }}>
+      <div className="demo-panel-actions">
         {!running && (
           <button type="button" className="btn-primary" onClick={start} disabled={resetting}>
             <Play size={16} strokeWidth={1.5} aria-hidden="true" /> Start demo

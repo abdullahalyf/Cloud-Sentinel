@@ -63,7 +63,7 @@ export const SavingsPanel: React.FC<{ roi: RoiReport; actions: ActionRow[] }> = 
   const rows = [...roi.saved_by_action].sort((a, b) => b.usd - a.usd);
   const reason = (id: number) => actions.find((x) => x.id === id);
   return (
-    <div data-testid="savings-panel" style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 1fr) minmax(300px, 1.3fr)', gap: 28 }}>
+    <div data-testid="savings-panel" className="cost-savings-grid">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>

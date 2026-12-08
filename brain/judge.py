@@ -57,8 +57,9 @@ class Verdict:
     cost_usd: float = 0.0
     # the patch the judge proposes (A3). None = no patch. See brain/heal.py.
     patch: Optional[dict] = None
-    # TM-3 / contract C3: the judge provider that was asked, and the past incidents the LLM judge
-    # read ({doc_id, score, fix}). Empty when memory is off, and always for a fallback answer.
+    # TM-3 / contract C3: the judge provider that was asked, and the past incidents found for this
+    # case ({doc_id, score, fix}). Empty when memory is off. An LLM judge read them; the fallback
+    # judge (JUDGE_PROVIDER=fallback, TJ-F1) only shows them and never uses them to decide.
     provider: str = ""
     similar_incidents: list = field(default_factory=list)
     fix_from_memory: str = ""   # the doc_id whose fix was reused (brain/memory_hint.reuse_fix), or ""
@@ -392,6 +393,11 @@ def parse_verdict(data: dict, source: str) -> Verdict:
                    str(data.get("suggested_fix", ""))[:300], patch=patch)
 
 
+def _matches(similar: list) -> list:
+    """Memory matches in the C3 verdict shape: [{doc_id, score, fix}]."""
+    return [{"doc_id": m.doc.doc_id, "score": round(score_of(m), 4), "fix": m.doc.fix} for m in similar]
+
+
 class Judge:
     def __init__(self, cfg: Settings, spend=None, clock=None, transport=None, memory_search=None):
         """
@@ -508,6 +514,11 @@ class Judge:
                 self.spend.record(v.cost_usd)
                 if similar:
                     self._add_memory(v, similar, ctx.snapshot.agent_id)
+            elif self.provider == "fallback":
+                # TJ-F1: the free demo has no LLM, so nothing would show "Seen before". The
+                # decision above is already made and is not changed: only the matches are added.
+                # A failed or capped LLM call keeps its plain fallback answer, as before.
+                self._show_memory(v, ctx)
         if v.source != "fallback" and not v.suggested_fix:
             v.suggested_fix = _memory_fix(ctx.memory) if v.pattern in ("semantic_loop", "infinite_loop") else ""
         v.provider = self.provider
@@ -517,8 +528,7 @@ class Judge:
     def _add_memory(self, v: Verdict, similar: list, agent_id: str) -> None:
         """TM-3: record what the LLM judge read, and reuse a healed fix. A failure keeps the verdict."""
         try:
-            v.similar_incidents = [{"doc_id": m.doc.doc_id, "score": round(score_of(m), 4), "fix": m.doc.fix}
-                                   for m in similar]
+            v.similar_incidents = _matches(similar)
             reuse_fix(v, similar, self.cfg)
             # the log gets ids and scores only, never the stored text (the API shows them, TM-4)
             log.info("similar incidents for %s: %s%s", agent_id,
@@ -526,6 +536,24 @@ class Judge:
                      f" · fix reused from {v.fix_from_memory}" if v.fix_from_memory else "")
         except Exception as exc:
             log.warning("could not record the similar incidents: %s", exc)
+
+    def _show_memory(self, v: Verdict, ctx: JudgeContext) -> None:
+        """
+        TJ-F1: add the past incidents that match this case to a fallback verdict, for the dashboard.
+
+        Only `similar_incidents` changes. No fix is reused (reuse_fix is not called), so the action,
+        confidence, pattern, reason, suggested fix and patch stay exactly what the fallback decided.
+        Memory off, an error or a slow search add nothing.
+        """
+        try:
+            similar = find_similar(ctx, self.cfg, exclude_doc_ids=ctx.exclude_doc_ids, search=self.memory_search)
+            if similar:
+                v.similar_incidents = _matches(similar)
+                log.info("similar incidents for %s (shown, not used by the fallback): %s", ctx.snapshot.agent_id,
+                         ", ".join(f"{s['doc_id']} ({s['score']:.2f})" for s in v.similar_incidents))
+        except Exception as exc:
+            v.similar_incidents = []
+            log.warning("could not add the similar incidents to the fallback verdict: %s", exc)
 
     def _over_cap(self) -> bool:
         """True when the LLM judge must not be called because of the spend cap."""

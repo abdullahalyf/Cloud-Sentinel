@@ -1,0 +1,82 @@
+{
+  "url": "https://cloudsentinel-sigma.vercel.app",
+  "startedAt": "2026-12-07T19:40:35.061Z",
+  "timezone": "Asia/Dhaka",
+  "configuredViewport": "375x812",
+  "rows": [
+    {
+      "id": "375-light-responsive-layout",
+      "area": "Phone viewport and theme",
+      "expected": "Theme changes correctly and document fits the configured 375px viewport.",
+      "status": "FAIL",
+      "actual": "Theme functional, but content exceeds configured 375px viewport: {\"innerWidth\":392,\"clientWidth\":375,\"scrollWidth\":392,\"theme\":\"light\"}",
+      "owner": "Alif (dashboard responsive layout / overlay)",
+      "startedAt": "2026-12-07T19:40:36.119Z",
+      "completedAt": "2026-12-07T19:40:36.157Z",
+      "elapsedSeconds": 0.04,
+      "screenshot": "evidence/live-or5/375-light-responsive-layout.png"
+    },
+    {
+      "id": "375-light-responsive-review",
+      "area": "Phone Review beta",
+      "expected": "Visible Review beta navigates to beta detail without forced clicks.",
+      "status": "PASS",
+      "actual": "Review beta opens real detail; memory editor rendered. Layout fit is evaluated separately.",
+      "owner": "None",
+      "startedAt": "2026-12-07T19:40:36.157Z",
+      "completedAt": "2026-12-07T19:40:38.550Z",
+      "elapsedSeconds": 2.39,
+      "screenshot": "evidence/live-or5/375-light-responsive-review.png"
+    },
+    {
+      "id": "375-light-responsive-reset",
+      "area": "Phone demo Reset control",
+      "expected": "Open demo panel and activate Reset without forced clicks or hidden-element access.",
+      "status": "PASS",
+      "actual": "Reset reachable and succeeded in phone viewport.",
+      "owner": "None",
+      "startedAt": "2026-12-07T19:40:39.070Z",
+      "completedAt": "2026-12-07T19:40:42.133Z",
+      "elapsedSeconds": 3.06,
+      "screenshot": "evidence/live-or5/375-light-responsive-reset.png"
+    },
+    {
+      "id": "375-dark-responsive-layout",
+      "area": "Phone viewport and theme",
+      "expected": "Theme changes correctly and document fits the configured 375px viewport.",
+      "status": "FAIL",
+      "actual": "Theme functional, but content exceeds configured 375px viewport: {\"innerWidth\":392,\"clientWidth\":375,\"scrollWidth\":392,\"theme\":\"dark\"}",
+      "owner": "Alif (dashboard responsive layout / overlay)",
+      "startedAt": "2026-12-07T19:40:43.007Z",
+      "completedAt": "2026-12-07T19:40:43.054Z",
+      "elapsedSeconds": 0.05,
+      "screenshot": "evidence/live-or5/375-dark-responsive-layout.png"
+    },
+    {
+      "id": "375-dark-responsive-review",
+      "area": "Phone Review beta",
+      "expected": "Visible Review beta navigates to beta detail without forced clicks.",
+      "status": "PASS",
+      "actual": "Review beta opens real detail; memory editor rendered. Layout fit is evaluated separately.",
+      "owner": "None",
+      "startedAt": "2026-12-07T19:40:43.054Z",
+      "completedAt": "2026-12-07T19:40:47.440Z",
+      "elapsedSeconds": 4.39,
+      "screenshot": "evidence/live-or5/375-dark-responsive-review.png"
+    },
+    {
+      "id": "375-dark-responsive-reset",
+      "area": "Phone demo Reset control",
+      "expected": "Open demo panel and activate Reset without forced clicks or hidden-element access.",
+      "status": "PASS",
+      "actual": "Reset reachable and succeeded in phone viewport.",
+      "owner": "None",
+      "startedAt": "2026-12-07T19:40:47.911Z",
+      "completedAt": "2026-12-07T19:40:50.941Z",
+      "elapsedSeconds": 3.03,
+      "screenshot": "evidence/live-or5/375-dark-responsive-reset.png"
+    }
+  ],
+  "errors": [],
+  "completedAt": "2026-12-07T19:40:51.059Z"
+}

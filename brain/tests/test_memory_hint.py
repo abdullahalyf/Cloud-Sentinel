@@ -264,7 +264,7 @@ def test_memory_on_without_matches_sends_the_old_prompt_too(on):
     search, calls = found()
     judge, seen = llm_judge(on, search=search)
     v = judge.judge(c)
-    assert len(calls) == 1
+    assert [call["pattern"] for call in calls] == ["semantic_loop", "infinite_loop"]   # + the related name
     assert seen[0]["messages"][0]["content"] == SYSTEM_PROMPT
     assert seen[0]["messages"][1]["content"] == build_user_message(c, judge.cfg)
     assert v.similar_incidents == []
@@ -277,7 +277,8 @@ def test_memory_on_adds_the_block_and_the_memory_prompt(on):
     search, calls = found(*matches)
     judge, seen = llm_judge(on, search=search)
     v = judge.judge(c)
-    assert calls == [{"k": 3, "pattern": "semantic_loop", "exclude": {"incident:42"}}]
+    assert calls == [{"k": 3, "pattern": "semantic_loop", "exclude": {"incident:42"}},
+                     {"k": 3, "pattern": "infinite_loop", "exclude": {"incident:42"}}]
     system, user = seen[0]["messages"][0]["content"], seen[0]["messages"][1]["content"]
     assert system == with_memory(SYSTEM_PROMPT)
     assert user == build_user_message(c, judge.cfg) + "\n\n" + format_block(matches)
@@ -287,14 +288,55 @@ def test_memory_on_adds_the_block_and_the_memory_prompt(on):
     assert c.similar == []   # the caller's context is not changed
 
 
-def test_the_fallback_judge_never_searches_and_is_unchanged(on):
+def decision(v):
+    """Everything a fallback verdict decides. Memory must never change any of it."""
+    return (v.action, v.confidence, v.pattern, v.reason, v.suggested_fix, v.patch)
+
+
+def test_with_memory_on_the_fallback_verdict_shows_the_matches(on):
+    """TJ-F1: the free demo (JUDGE_PROVIDER=fallback) can show "Seen before"."""
     c = ctx()
-    judge = Judge(replace(on, judge_provider="fallback"), memory_search=never)
-    v = judge.judge(c)
+    c.exclude_doc_ids = {"incident:42"}
+    search, calls = found(match(0.9, pattern="infinite_loop", doc_id="demo:shopbd:orders-loop-02"),
+                          match(0.7, doc_id="demo:shopbd:orders-loop-01", fix=None))
+    v = Judge(replace(on, judge_provider="fallback"), memory_search=search).judge(c)
+    assert [call["pattern"] for call in calls] == ["semantic_loop", "infinite_loop"]
+    assert all(call["exclude"] == {"incident:42"} for call in calls)
+    assert v.similar_incidents == [{"doc_id": "demo:shopbd:orders-loop-02", "score": 0.9, "fix": "cancel order 4471"},
+                                   {"doc_id": "demo:shopbd:orders-loop-01", "score": 0.7, "fix": None}]
+    assert (v.source, v.provider, v.fix_from_memory) == ("fallback", "fallback", "")
+    assert decision(v) == decision(fallback_verdict(c, on))
+
+
+def test_the_fallback_never_reuses_a_fix_from_memory(on):
+    """A healed match with the same pattern and a patch would be reused by an LLM judge. Not here."""
+    c = ctx()
     plain = fallback_verdict(c, on)
-    assert (v.action, v.confidence, v.pattern, v.reason, v.suggested_fix, v.patch) == \
-        (plain.action, plain.confidence, plain.pattern, plain.reason, plain.suggested_fix, plain.patch)
-    assert (v.source, v.provider, v.similar_incidents) == ("fallback", "fallback", [])
+    healed = match(0.99, pattern=plain.pattern, fix=json.dumps({"tool_policy": {"tool": "x", "action": "deny"}}))
+    search, _ = found(healed)
+    v = Judge(replace(on, judge_provider="fallback"), memory_search=search).judge(c)
+    assert len(v.similar_incidents) == 1 and v.fix_from_memory == ""
+    assert decision(v) == decision(plain)
+
+
+def test_with_memory_off_the_fallback_never_searches(cfg):
+    c = ctx()
+    search, calls = found(match())
+    off = replace(cfg, judge_provider="fallback", memory_enabled=False)
+    v = Judge(off, memory_search=search).judge(c)
+    assert calls == [] and v.similar_incidents == []
+    assert decision(v) == decision(fallback_verdict(c, off))
+
+
+def test_a_failing_search_leaves_the_fallback_verdict_plain(on):
+    c = ctx()
+
+    def broken(*_, **__):
+        raise RuntimeError("memory store is down")
+
+    v = Judge(replace(on, judge_provider="fallback"), memory_search=broken).judge(c)
+    assert v.similar_incidents == [] and v.source == "fallback"
+    assert decision(v) == decision(fallback_verdict(c, on))
 
 
 def test_a_failed_llm_call_answers_with_the_plain_fallback(on):
@@ -313,6 +355,7 @@ def test_no_search_when_the_spend_cap_is_reached(on):
     judge.spend.capped = lambda now=None: True
     v = judge.judge(ctx())
     assert v.source == "fallback" and "capped" in v.reason and seen == []
+    assert v.similar_incidents == []   # a capped LLM judge keeps the plain fallback answer (TJ-F1)
 
 
 # ── heal reuse ──────────────────────────────────────────────────────────────
@@ -416,6 +459,7 @@ def by_name(**stored):
     ("token_spike", ("token_spike", "token_bomb")),
     ("bad_tool_call", ("bad_tool_call", "risky_tool")),
     ("unsafe_tool_input", ("unsafe_tool_input", "risky_tool")),
+    ("semantic_loop", ("semantic_loop", "infinite_loop")),   # TJ-F1, Orin's QA DQA-10
     ("infinite_loop", ("infinite_loop",)),
     (None, (None,)),
 ])
@@ -503,3 +547,39 @@ def test_a_broken_memory_step_judges_without_memory(on, monkeypatch, caplog):
     assert v.source == "ollama" and v.similar_incidents == []
     assert seen[0]["messages"][0]["content"] == SYSTEM_PROMPT
     assert "memory step failed" in caplog.text
+
+
+# ── TJ-F1: the bundled demo incidents, in a real memory store ───────────────
+ORDER_PROMPTS = [{"t": t, "tokens": 400, "prompt": p} for t, p in enumerate([
+    "fetch the order details for order 4471", "check the current order status for 4471",
+    "look up order 4471 again"])]
+ORDERS_API_DOWN = [{"tool": "orders_api", "status": "error"}]
+
+
+def demo_memory(tmp_path):
+    """The 20 bundled ShopBD incidents in a temporary SQLite memory (hash embedder, no network)."""
+    from shared.store import LocalStore
+    from telemetry.memory import Embedder, SqliteMemoryStore
+    from telemetry.memory.seed import demo_documents
+
+    store = SqliteMemoryStore(LocalStore(str(tmp_path / "memory.db")), Embedder())
+    for doc in demo_documents():
+        store.index_doc(doc)
+    return store
+
+
+@pytest.mark.parametrize("related, expected", [((), "only the one semantic_loop record"),
+                                                (("infinite_loop",), "the infinite_loop records too")])
+def test_a_semantic_loop_finds_the_bundled_order_loops(on, tmp_path, monkeypatch, related, expected):
+    """Orin's QA (DQA-10): loop_semantic is guessed as semantic_loop, but 3 of the 4 bundled order-loop
+    incidents are stored as infinite_loop. Without the related name they are never found."""
+    monkeypatch.setitem(RELATED_PATTERNS, "semantic_loop", related)
+    store = demo_memory(tmp_path)
+    c = ctx(rules=["loop_semantic"], prompts=ORDER_PROMPTS, tools=ORDERS_API_DOWN)
+    v = Judge(replace(on, judge_provider="fallback"), memory_search=store.search_similar).judge(c)
+    found = [m["doc_id"] for m in v.similar_incidents]
+    loops = [d for d in found if d.startswith("demo:shopbd:orders-loop-")]
+    if related:
+        assert len(loops) == 3 and set(loops) - {"demo:shopbd:orders-loop-01"}, found
+    else:
+        assert found == ["demo:shopbd:orders-loop-01"], found

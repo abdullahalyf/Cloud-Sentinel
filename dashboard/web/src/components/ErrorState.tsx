@@ -9,7 +9,7 @@ interface ErrorStateProps {
 }
 
 export const ErrorState: React.FC<ErrorStateProps> = ({ error, detail, onRetry, className = '' }) => {
-  let displayMessage = 'An unexpected error occurred while communicating with the C2 API.';
+  let displayMessage = 'The dashboard could not reach the API.';
   if (detail) {
     displayMessage = detail;
   } else if (typeof error === 'string') {
@@ -44,7 +44,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({ error, detail, onRetry, 
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-2)' }}>
         <AlertTriangle size={20} color="var(--color-state-killed)" />
         <span style={{ fontWeight: 600, fontSize: 'var(--type-body-size)', color: 'var(--color-state-killed)' }}>
-          API Diagnostic Warning
+          Unable to load data
         </span>
       </div>
 
@@ -74,11 +74,11 @@ export const ErrorState: React.FC<ErrorStateProps> = ({ error, detail, onRetry, 
             marginBottom: 'var(--space-3)',
           }}
         >
-          <strong>Connection Hint:</strong> Ensure the C2 Mock API is actively serving on port 8000 (
+          <strong>Local development:</strong> Start the mock API (
           <code className="tabular-nums" style={{ color: 'var(--color-accent)' }}>
             python -m shared.mocks.mock_api
           </code>
-          ) or check your Vite proxy settings.
+          ) or check the dashboard proxy.
         </div>
       )}
 

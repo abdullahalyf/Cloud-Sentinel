@@ -1,7 +1,7 @@
 import { livePoll } from '../utils/live';
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { DollarSign, Download, ChevronRight, Coins, Target, AlertTriangle } from 'lucide-react';
+import { DollarSign, Download, ChevronRight } from 'lucide-react';
 import { api } from '../api/client';
 import { Panel } from '../components/Panel';
 import { MetricHint, metric } from '../components/MetricHint';
@@ -27,6 +27,7 @@ const Formula: React.FC<{ text: string }> = ({ text }) => {
   const tokens = text.match(/[A-Za-z_]+|\d+(?:\.\d+)?|[=×−+()/]|\s+/g) ?? [];
   return (
     <code
+      className="cost-formula"
       style={{
         fontFamily: 'var(--font-mono)',
         fontSize: 12,
@@ -34,7 +35,6 @@ const Formula: React.FC<{ text: string }> = ({ text }) => {
         borderRadius: 'var(--radius-indicator)',
         background: 'var(--color-fill)',
         border: '1px solid var(--color-border)',
-        whiteSpace: 'nowrap',
         justifySelf: 'start',
       }}
     >
@@ -75,10 +75,10 @@ const MethodRow: React.FC<MethodRowProps> = ({ title, formula, detail, usd, shar
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
+        className="cost-method-row"
         style={{
           width: '100%',
           display: 'grid',
-          gridTemplateColumns: '150px minmax(0, 290px) minmax(120px, 1fr) 96px 20px',
           alignItems: 'center',
           gap: 'var(--space-4)',
           padding: '14px 4px',
@@ -88,7 +88,7 @@ const MethodRow: React.FC<MethodRowProps> = ({ title, formula, detail, usd, shar
       >
         <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 13, color }}>{title}</span>
         <Formula text={formula} />
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <span className="cost-method-share" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ flex: 1, height: 4, background: 'var(--color-border)', borderRadius: 'var(--radius-indicator)' }}>
             <span
               style={{
@@ -121,8 +121,8 @@ const MethodRow: React.FC<MethodRowProps> = ({ title, formula, detail, usd, shar
       </button>
       {open && (
         <p
+          className="cost-method-detail"
           style={{
-            padding: '0 4px 14px 166px',
             fontSize: 13,
             lineHeight: '20px',
             color: 'var(--color-text-secondary)',
@@ -197,7 +197,7 @@ export const CostView: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', width: '100%' }}>
       <PageHeader
-        title="Cost Burn-Down & ROI Attribution"
+        title="Cost & ROI"
         summary="What the fleet spent, what the circuit breaker saved, and how each saved dollar is priced."
         actions={
           <>
@@ -228,28 +228,27 @@ export const CostView: React.FC = () => {
         <>
           <section aria-label="Economic Return Summary" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h2 className="kpi-label">Economic Return Summary</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr 1fr 1fr', gap: 18 }}>
+            <div className="cost-kpis">
               <KpiCard
                 testId="roi-badge"
                 label="Total value saved" detail={metric.savings}
-                icon={<DollarSign size={15} />}
                 value={fmtUsd(savedShown)}
-                foot={`${fmtRoi(roiX)} ROI on ${fmtUsd(totalSpend)} of spend · ${data.interventions} ${data.interventions === 1 ? 'intervention' : 'interventions'}`}
+                foot={`${fmtRoi(roiX)} ROI · ${data.interventions} ${data.interventions === 1 ? 'intervention' : 'interventions'}`}
               />
-              <KpiCard label="Total fleet spend" detail={metric.spend} icon={<Coins size={15} />} value={fmtUsd(totalSpend)} foot={<span className="muted" style={{ fontSize: 'var(--type-micro-size)' }}>{agentRows.length} agents billed</span>} />
-              {fmtUsd(data.cost_per_successful_task_usd) !== '$0.00' && <KpiCard label="Cost per success" detail={metric.costPerSuccess} icon={<Target size={15} />} value={fmtUsd(data.cost_per_successful_task_usd)} foot={<span className="muted" style={{ fontSize: 12 }}>{tasksSucceeded} / {tasksTotal} tasks resolved</span>} />}
-              <KpiCard label="Wasted spend" detail={metric.wasted} icon={<AlertTriangle size={15} />} value={fmtUsd(data.wasted_usd)} foot={<span className="muted" style={{ fontSize: 12 }}>burned in loops</span>} />
+              <KpiCard label="Total fleet spend" value={fmtUsd(totalSpend)} foot={<span className="muted" style={{ fontSize: 'var(--type-micro-size)' }}>{agentRows.length} agents billed</span>} />
+              {fmtUsd(data.cost_per_successful_task_usd) !== '$0.00' && <KpiCard label="Cost per success" detail={metric.costPerSuccess} value={fmtUsd(data.cost_per_successful_task_usd)} foot={<span className="muted" style={{ fontSize: 12 }}>{tasksSucceeded} / {tasksTotal} tasks resolved</span>} />}
+              <KpiCard label="Wasted spend" value={fmtUsd(data.wasted_usd)} foot={<span className="muted" style={{ fontSize: 12 }}>burned in loops</span>} />
             </div>
           </section>
 
           <section className="card card-pad" aria-label="What the circuit breaker saved">
-            <CardHeader title={<MetricHint detail={metric.savings}>What the circuit breaker saved</MetricHint>} sub="Actual spend next to what the fleet would have spent if nothing had been stopped" />
+            <CardHeader title="Spend and estimated savings" sub="Actual spend next to what the fleet would have spent if nothing had been stopped" />
             <SavingsPanel roi={data} actions={actionsData?.items ?? []} />
           </section>
 
           <div className="bento" style={{ alignItems: 'start' }}>
             <section className="card card-pad col-span-5" aria-label="When agents burn">
-              <CardHeader title={<MetricHint detail={metric.tokenRate}>When agents burn</MetricHint>} sub="Average tokens per minute, last 30 minutes" />
+              <CardHeader title="Token usage by time" sub="Average tokens per minute, last 30 minutes" />
               {heat.rows.length && heat.cols.length ? (
                 <Heatmap testId="burn-heatmap" rows={heat.rows.map((r) => r.toUpperCase())} cols={heat.cols} values={heat.values} format={(v) => `${fmtCompact(v)}/min`} />
               ) : (
@@ -266,10 +265,10 @@ export const CostView: React.FC = () => {
                   <thead>
                     <tr>
                       <th>Agent</th>
-                      <th className="num"><MetricHint detail={metric.tasks}>Tasks</MetricHint></th>
+                      <th className="num">Tasks</th>
                       <th className="num"><MetricHint detail={metric.costPerSuccess}>Cost / success</MetricHint></th>
                       <th><MetricHint detail={metric.budget}>Against budget</MetricHint></th>
-                      <th className="num"><MetricHint detail={metric.savings}>Saved</MetricHint></th>
+                      <th className="num">Saved</th>
                     </tr>
                   </thead>
                   <tbody>

@@ -26,7 +26,7 @@ def test_seed_data_is_synthetic_complete_and_stable():
     assert len(records) == 20
     assert all(record["source"] == "synthetic" and record["company"] == "ShopBD" for record in records)
     assert {row["pattern"] for row in records} == {
-        "infinite_loop", "token_bomb", "risky_tool", "prompt_injection", "budget_exceeded"}
+        "infinite_loop", "semantic_loop", "token_bomb", "risky_tool", "prompt_injection", "budget_exceeded"}
     docs = seed.demo_documents()
     assert len({doc.doc_id for doc in docs}) == 20
     assert all(doc.doc_id.startswith("demo:shopbd:") and doc.fix and doc.outcome for doc in docs)
@@ -50,6 +50,16 @@ def test_empty_seed_idempotent_and_finds_orders(sqlite_store, monkeypatch):
     assert sqlite_store.db.execute("select count(*) from memory_fts").fetchone()[0] == 20
     result = sqlite_store.search_similar(QUERY)
     assert result[0].doc.pattern == "infinite_loop"
+
+
+def test_seed_matches_paraphrased_order_status_with_detector_filter(sqlite_store):
+    for doc in seed.demo_documents():
+        sqlite_store.index_doc(doc)
+    matches = sqlite_store.search_similar(
+        "Where is the order? Check its current status. Ask orders_api for the order details again.",
+        pattern="semantic_loop",
+    )
+    assert any(match.doc.doc_id == "demo:shopbd:orders-loop-01" for match in matches)
 
 
 def test_nonempty_store_is_preserved_and_force_keeps_other_data(sqlite_store, monkeypatch):

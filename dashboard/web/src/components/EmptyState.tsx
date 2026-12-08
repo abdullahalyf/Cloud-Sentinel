@@ -1,18 +1,15 @@
 import React from 'react';
-import { Inbox } from 'lucide-react';
 
 interface EmptyStateProps {
   title?: string;
   message?: string;
-  icon?: React.ReactNode;
   action?: React.ReactNode;
   className?: string;
 }
 
 export const EmptyState: React.FC<EmptyStateProps> = ({
-  title = 'No Data Available',
-  message = 'There are no active records in this view. Data will appear automatically when agents emit telemetry or trigger policy gates.',
-  icon,
+  title = 'No records yet',
+  message = 'Run a monitored agent to see records here.',
   action,
   className = '',
 }) => {
@@ -24,31 +21,12 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         justifyContent: 'center',
-        padding: 'var(--space-8) var(--space-4)',
-        textAlign: 'center',
-        backgroundColor: 'var(--color-surface)',
-        borderRadius: 'var(--radius-md)',
-        border: '1px solid var(--color-border)',
-        minHeight: '200px',
+        padding: 'var(--space-4) 0',
+        textAlign: 'start',
       }}
     >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: '48px',
-          height: '48px',
-          borderRadius: '50%',
-          backgroundColor: 'var(--color-surface-elevated)',
-          color: 'var(--color-text-muted)',
-          marginBottom: 'var(--space-3)',
-        }}
-      >
-        {icon || <Inbox size={24} />}
-      </div>
       <h3
         style={{
           fontSize: 'var(--type-body-size)',

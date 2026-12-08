@@ -163,3 +163,19 @@ test('hides previously loaded Fleet data when a secondary request returns 401', 
   await expect(page.getByTestId('fleet-agent-grid')).toHaveCount(0);
   await expect(page.getByTestId('kpi-saved')).toHaveCount(0);
 });
+
+test('Agent Detail refreshes an enabled empty match list without navigation', async ({ page }) => {
+  let requests = 0;
+  await page.route('**/v1/agents/beta/similar-incidents?*', async (route) => {
+    requests += 1;
+    if (requests === 1) {
+      await route.fulfill({ json: { agent_id: 'beta', enabled: true, k: 3, items: [] } });
+    } else {
+      await route.continue();
+    }
+  });
+  await page.goto('/agents/beta');
+  await expect(page.getByText('No similar incidents yet')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Ranked incident matches' })).toBeVisible({ timeout: 12_000 });
+  expect(requests).toBeGreaterThanOrEqual(2);
+});

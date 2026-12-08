@@ -9,7 +9,7 @@ description = "CloudSentinel MCP server — operate the AI-agent circuit breaker
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-authors = [{ name = "CloudSentinel" }]
+authors = [{ name = "Team HECTORS" }]
 keywords = ["mcp", "ai-agents", "observability", "circuit-breaker", "claude"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -32,9 +32,8 @@ dependencies = [
 dev = ["pytest>=8", "pytest-asyncio>=0.24"]
 
 [project.urls]
-Homepage = "https://github.com/abdullahalyf/Cloud-Sentinel"
-Repository = "https://github.com/abdullahalyf/Cloud-Sentinel"
-Issues = "https://github.com/abdullahalyf/Cloud-Sentinel/issues"
+Homepage = "https://github.com/irfanulhoquetaseen/Cloud-Sentinel"
+Repository = "https://github.com/irfanulhoquetaseen/Cloud-Sentinel"
 
 [project.scripts]
 cloudsentinel-mcp = "cloudsentinel_mcp:main"

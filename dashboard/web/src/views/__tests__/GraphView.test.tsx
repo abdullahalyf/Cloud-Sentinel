@@ -35,11 +35,11 @@ describe('fleet graph layout', () => {
     expect(byId.alpha.y).toBeLessThan(byId.beta.y);
   });
 
-  it('finds cyclic edges and makes them thicker', () => {
+  it('finds cyclic edges and encodes call volume independently of cycles', () => {
     expect(cyclicEdges(graph.edges).map((e) => e.source)).toEqual(['beta']);
-    expect(edgeWidth(graph.edges[1])).toBe(3);
-    expect(edgeWidth(graph.edges[0])).toBeLessThan(3.5);
-    expect(edgeWidth({ ...graph.edges[0], count: 1 })).toBeCloseTo(1.1);
+    expect(edgeWidth(graph.edges[1])).toBeGreaterThan(edgeWidth(graph.edges[0]));
+    expect(edgeWidth({ ...graph.edges[0], count: 1 })).toBeLessThan(edgeWidth(graph.edges[0]));
+    expect(edgeWidth({ ...graph.edges[1], in_cycle: false })).toBe(edgeWidth(graph.edges[1]));
   });
 });
 
@@ -76,6 +76,6 @@ describe('GraphView', () => {
   it('shows the empty state', async () => {
     vi.spyOn(api, 'getGraph').mockResolvedValue({ nodes: [], edges: [] });
     wrap();
-    expect(await screen.findByText('No Graph Yet')).toBeInTheDocument();
+    expect(await screen.findByText('No calls recorded')).toBeInTheDocument();
   });
 });

@@ -2,31 +2,32 @@ import React, { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { BaseEdge, ReactFlow, MarkerType, Position, getBezierPath, useReactFlow, useStore, type Edge, type EdgeProps, type Node } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { Network } from 'lucide-react';
 import type { AgentState } from '../api/types';
 import { api } from '../api/client';
-import { MetricHint, metric } from '../components/MetricHint';
+import { useBoxWidth } from '../components/viz';
 import { Panel } from '../components/Panel';
 import { PageHeader } from '../components/ui';
 import { livePoll } from '../utils/live';
-import { CALL_LABEL_GAP, confirmedGraphEdges, cyclicEdges, edgeWidth, layoutGraph } from '../utils/fleetGraph';
+import { CALL_LANE_GAP, confirmedGraphEdges, cyclicEdges, edgeWidth, layoutGraph } from '../utils/fleetGraph';
 
-const FIT = { padding: 0.16 };
+const FIT = { padding: 0.10 };
 
-type CallEdge = Edge<{ labelOffset: number }, 'call'>;
+type CallEdge = Edge<{ sourceOffset: number; targetOffset: number }, 'call'>;
 
 function CallEdgeView(props: EdgeProps<CallEdge>) {
-  const sourceY = props.sourceY + (props.data?.labelOffset ?? 0);
-  const [curve] = getBezierPath({ ...props, sourceX: props.sourceX + 88, sourceY });
-  // Route each count along its own straight segment before the first destination column.
-  const path = `M ${props.sourceX},${sourceY} H ${props.sourceX + 88} ${curve.slice(curve.indexOf('C'))}`;
+  const sourceY = props.sourceY + (props.data?.sourceOffset ?? 0);
+  const targetY = props.targetY + (props.data?.targetOffset ?? 0);
+  const lead = 48;
+  const [curve] = getBezierPath({ ...props, sourceX: props.sourceX + lead, sourceY, targetY });
+  const path = `M ${props.sourceX},${sourceY} H ${props.sourceX + lead} ${curve.slice(curve.indexOf('C'))}`;
   return (
     <BaseEdge
       id={props.id}
       path={path}
-      labelX={props.sourceX + 51}
-      labelY={sourceY}
+      labelX={props.sourceX + lead}
+      labelY={sourceY - 16}
       labelBgPadding={[5, 3]}
+      interactionWidth={10}
       label={props.label}
       labelStyle={props.labelStyle}
       labelBgStyle={props.labelBgStyle}
@@ -51,6 +52,8 @@ function FitGraph({ topology }: { topology: string }) {
 }
 
 export const GraphView: React.FC = () => {
+  const [canvasRef, canvasWidth] = useBoxWidth(960);
+  const columnWidth = Math.max(300, Math.min(640, Math.round(canvasWidth * 0.38)));
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['graph', 2],
     queryFn: () => api.getGraph(2),
@@ -66,7 +69,7 @@ export const GraphView: React.FC = () => {
       if (!known.has(id)) graphNodes.push({ id, kind: 'agent', label: id });
     });
 
-    return layoutGraph({ nodes: graphNodes, edges: data?.edges ?? [] }).map((node) => {
+    return layoutGraph({ nodes: graphNodes, edges: data?.edges ?? [] }, columnWidth).map((node) => {
       const state = states.get(node.id) ?? 'unknown';
       const color = `var(--color-state-${state})`;
       return {
@@ -87,25 +90,31 @@ export const GraphView: React.FC = () => {
         style: node.kind === 'agent' ? { borderInlineStartColor: color } : undefined,
       };
     });
-  }, [data, fleet]);
+  }, [columnWidth, data, fleet]);
   const topology = JSON.stringify(nodes.map(({ id, position, height }) => [id, position.x, position.y, height]));
 
   const graphEdges = useMemo(() => data ? confirmedGraphEdges(data, fleet?.agents ?? []) : [], [data, fleet]);
   const edges: CallEdge[] = useMemo(() => {
-    const grouped = new Map<string, string[]>();
-    for (const edge of graphEdges) {
-      const targets = grouped.get(edge.source) ?? [];
-      targets.push(edge.target);
-      grouped.set(edge.source, targets);
+    const outgoing = new Map<string, string[]>();
+    const incoming = new Map<string, string[]>();
+    for (const { source, target } of graphEdges) {
+      outgoing.set(source, [...(outgoing.get(source) ?? []), target]);
+      incoming.set(target, [...(incoming.get(target) ?? []), source]);
     }
-    for (const targets of grouped.values()) targets.sort();
+    const positions = new Map(nodes.map(({ id, position }) => [id, position.y]));
+    for (const group of [outgoing, incoming]) {
+      for (const peers of group.values()) {
+        peers.sort((a, b) => (positions.get(a) ?? 0) - (positions.get(b) ?? 0) || a.localeCompare(b));
+      }
+    }
+    const laneOffset = (peers: string[], id: string) =>
+      (peers.indexOf(id) - (peers.length - 1) / 2) * CALL_LANE_GAP;
+
     return graphEdges.map((e) => {
-      const targets = grouped.get(e.source)!;
-      const labelOffset = (targets.indexOf(e.target) - (targets.length - 1) / 2) * CALL_LABEL_GAP;
       return {
         id: `${e.source}->${e.target}`,
         type: 'call',
-        data: { labelOffset },
+        data: { sourceOffset: laneOffset(outgoing.get(e.source)!, e.target), targetOffset: laneOffset(incoming.get(e.target)!, e.source) },
         source: e.source,
         target: e.target,
         ariaLabel: `${e.source} to ${e.target}, ${e.count} ${e.count === 1 ? 'call' : 'calls'}`,
@@ -120,7 +129,7 @@ export const GraphView: React.FC = () => {
         labelBgStyle: { fill: 'var(--color-surface)' },
       };
     });
-  }, [graphEdges]);
+  }, [graphEdges, nodes]);
 
   const cycles = cyclicEdges(graphEdges);
 
@@ -128,21 +137,21 @@ export const GraphView: React.FC = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', width: '100%' }}>
       <PageHeader
         title="Fleet Graph"
-        summary={`Which agents call which tools and models, over the last 2 minutes. ${cycles.length ? `${cycles.length} cyclic edge${cycles.length === 1 ? '' : 's'} right now.` : 'No cycles right now.'}`}
+        summary="Agent calls in the last 2 minutes"
       />
 
       <Panel
-        title="Agents, Tools & Models"
-        icon={<Network size={18} />}
+        title="Connections"
         loading={isLoading}
         error={error}
         empty={!data?.edges.length}
-        emptyTitle="No Graph Yet"
-        emptyMessage="Agents, tools and models appear here once spans arrive from the collector."
+        emptyTitle="No calls recorded"
+        emptyMessage="Run an agent that reports spans to the collector to see connections."
         onRetry={() => refetch()}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           <div
+            ref={canvasRef}
             data-testid="fleet-graph-canvas"
             className="fleet-graph-canvas"
           >
@@ -154,6 +163,7 @@ export const GraphView: React.FC = () => {
               fitViewOptions={FIT}
               minZoom={0.08}
               maxZoom={1.2}
+              edgesFocusable
               nodesDraggable={false}
               nodesConnectable={false}
               elementsSelectable={false}
@@ -164,13 +174,13 @@ export const GraphView: React.FC = () => {
             </ReactFlow>
           </div>
           <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-micro-size)', color: 'var(--color-text-secondary)' }}>
-            <MetricHint detail={metric.calls}>Calls from agents to tools or models</MetricHint>
+            <span>Thicker lines show more calls. Hover or focus a connection for its count.</span>
             <span data-testid="fleet-graph-cycles" style={{ color: cycles.length ? 'var(--color-state-killed)' : undefined, fontWeight: cycles.length ? 700 : 400 }}>
-              <MetricHint detail={metric.graphCycles}>
+
                 {cycles.length === 0
-                  ? 'no cycles'
+                  ? 'No cycles'
                   : `${cycles.length} cyclic edge${cycles.length === 1 ? '' : 's'}: ${cycles.map((c) => `${c.source} → ${c.target}`).join(', ')}`}
-              </MetricHint>
+
             </span>
           </div>
         </div>

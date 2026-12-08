@@ -155,25 +155,25 @@ export const IncidentsView: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', width: '100%' }}>
       <PageHeader
-        title="Incident Replay & Interventions Timeline"
+        title="Incident Replay"
         summary={<>
-          <MetricHint detail={metric.incidents}>{baseIncidents.length} {baseIncidents.length === 1 ? 'incident' : 'incidents'}</MetricHint>
-          {' · '}<MetricHint detail={metric.interventions}>{actions.length} {actions.length === 1 ? 'intervention' : 'interventions'} logged</MetricHint>
+          <span>{baseIncidents.length} {baseIncidents.length === 1 ? 'incident' : 'incidents'}</span>
+          {' · '}<span>{actions.length} {actions.length === 1 ? 'intervention' : 'interventions'}</span>
           {' · Scrub any incident to see the agent’s state at that moment.'}
         </>}
       />
 
       <Panel
-        title="Detected Incident Alerts"
+        title="Recorded incidents"
         icon={<AlertTriangle size={18} />}
         loading={loading}
         error={error}
         empty={baseIncidents.length === 0}
-        emptyTitle="Zero Active Incidents"
-        emptyMessage="No anomaly flags or semantic loop alerts have tripped the circuit breaker."
+        emptyTitle="No incidents recorded"
+        emptyMessage="Run a monitored task to see any incidents the breaker detects."
         onRetry={retry}
       >
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, 1fr) minmax(0, 2.4fr)', gap: 'var(--space-4)' }}>
+        <div className="incident-replay-grid">
           {/* Incident list */}
           <div role="listbox" aria-label="Incidents" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', maxHeight: 560, overflowY: 'auto', paddingRight: 4 }}>
             {baseIncidents.map((inc) => {
@@ -234,7 +234,7 @@ export const IncidentsView: React.FC = () => {
                 />
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+              <div className="incident-replay-controls">
                 <button
                   type="button"
                   onClick={() => {
@@ -257,7 +257,6 @@ export const IncidentsView: React.FC = () => {
                     setT(Number(e.target.value));
                   }}
                   onKeyDown={onScrubKey}
-                  style={{ flex: 1, accentColor: 'var(--color-accent)' }}
                 />
                 <span className="tabular-nums" style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--type-micro-size)', color: 'var(--color-text-secondary)' }}>
                   {fmtTime(clamped)}
@@ -273,35 +272,35 @@ export const IncidentsView: React.FC = () => {
               </div>
 
               <div
+                className="incident-snapshot"
                 data-testid="incident-snapshot"
-                style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 'var(--space-3)', backgroundColor: 'var(--color-fill)', borderRadius: 'var(--radius-md)', padding: 'var(--space-4)' }}
               >
                 <div>
-                  <div className="kpi-label"><MetricHint detail={metric.state}>STATE</MetricHint></div>
+                  <div className="kpi-label">State</div>
                   <div style={{ marginTop: 4 }}>
                     {KNOWN_STATES.includes(snap.state) ? <StateBadge state={snap.state as AgentState} /> : <span>{snap.state}</span>}
                   </div>
                 </div>
                 <div>
-                  <div className="kpi-label"><MetricHint detail={metric.burn}>$/MIN</MetricHint></div>
+                  <div className="kpi-label">Spend rate</div>
                   <div className="tabular-nums" style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, marginTop: 4 }}>
                     {fmtUsd(snap.usd_per_min, 'rate')}
                   </div>
                 </div>
                 <div>
-                  <div className="kpi-label"><MetricHint detail={metric.loop}>LOOP SCORE</MetricHint></div>
+                  <div className="kpi-label"><MetricHint detail={metric.loop}>Loop score</MetricHint></div>
                   <div className="tabular-nums" style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, marginTop: 4 }}>
                     {snap.loop_score === null ? '—' : snap.loop_score.toFixed(2)}
                   </div>
                 </div>
                 <div>
-                  <div className="kpi-label"><MetricHint detail={metric.memoryVersion}>MEMORY</MetricHint></div>
+                  <div className="kpi-label"><MetricHint detail={metric.memoryVersion}>Memory</MetricHint></div>
                   <div className="tabular-nums" style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, marginTop: 4 }}>
                     {snap.memory_version === null ? '—' : `v${snap.memory_version}`}
                   </div>
                 </div>
                 <div style={{ gridColumn: '1 / -1' }}>
-                  <div className="kpi-label"><MetricHint detail={metric.verdict}>VERDICT AT THIS MOMENT</MetricHint></div>
+                  <div className="kpi-label">Verdict</div>
                   <div style={{ marginTop: 4, fontSize: 'var(--type-body-sm-size)' }}>
                     {snap.verdict ? (
                       <>
@@ -349,13 +348,13 @@ export const IncidentsView: React.FC = () => {
       )}
 
       <Panel
-        title="Automated Interventions Log"
+        title="Interventions"
         icon={<ShieldCheck size={18} />}
         loading={actionsQ.isLoading}
         error={actionsQ.error}
         empty={actions.length === 0}
-        emptyTitle="No Actions Logged"
-        emptyMessage="Circuit breaker has not intervened on any running agent containers."
+        emptyTitle="No interventions recorded"
+        emptyMessage="Breaker actions will appear here when the fleet needs intervention."
         onRetry={() => actionsQ.refetch()}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>

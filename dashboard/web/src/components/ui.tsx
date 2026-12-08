@@ -1,21 +1,20 @@
 import React from 'react';
 import { metric, useMetricTooltip } from './MetricHint';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Info } from 'lucide-react';
-import { MiniSpark } from './charts';
+import { ArrowUpRight } from 'lucide-react';
 
 /** Shared layout pieces: page header, card header, segmented control, tabs, KPI cards, rings. */
 
 /** A card that is a link when it has somewhere to go, and a plain region when it does not. */
-const Wrap: React.FC<{ to?: string; label: string; detail: string; className?: string; testId?: string; style?: React.CSSProperties; children: React.ReactNode }> = ({
+const Wrap: React.FC<{ to?: string; label: string; detail?: string; className?: string; testId?: string; style?: React.CSSProperties; children: React.ReactNode }> = ({
   to, label, detail, className, testId, style, children,
 }) => {
-  const { trigger, tooltip } = useMetricTooltip(detail);
-  const props = { ...trigger, 'data-testid': testId, className, style };
+  const { trigger, tooltip } = useMetricTooltip(detail ?? '');
+  const props = { ...(detail ? trigger : {}), 'data-testid': testId, className, style };
   return to ? (
-    <Link to={to} {...props}>{children}{tooltip}</Link>
+    <Link to={to} {...props}>{children}{detail && tooltip}</Link>
   ) : (
-    <section {...props} aria-label={label} tabIndex={0}>{children}{tooltip}</section>
+    <section {...props} aria-label={label} tabIndex={detail ? 0 : undefined}>{children}{detail && tooltip}</section>
   );
 };
 
@@ -134,31 +133,16 @@ export const Delta: React.FC<{ pct: number | null; goodWhenUp?: boolean }> = ({ 
 
 export const KpiCard: React.FC<{
   label: string;
-  detail: string;
-  icon: React.ReactNode;
+  detail?: string;
   value: React.ReactNode;
-  spark?: number[];
-  delta?: number | null;
-  goodWhenUp?: boolean;
   foot?: React.ReactNode;
   to?: string;
   testId?: string;
-}> = ({ label, detail, icon, value, spark, delta = null, goodWhenUp, foot, to, testId }) => (
-  <Wrap to={to} label={label} detail={detail} className={`card card-pad ${to ? 'card-hover' : ''}`} testId={testId} style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <span style={{ color: 'var(--color-accent-text)', display: 'inline-flex' }}>{icon}</span>
-      <span className="kpi-label">{label}<Info aria-hidden="true" className="metric-info" size={13} /></span>
-    </div>
+}> = ({ label, detail, value, foot, to, testId }) => (
+  <Wrap to={to} label={label} detail={detail} className={`card card-pad kpi-card ${to ? 'card-hover' : ''}`} testId={testId}>
+    <span className="kpi-label">{label}</span>
     <div className="kpi-value tabular-nums">{value}</div>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 'auto' }}>
-      <Delta pct={delta} goodWhenUp={goodWhenUp} />
-      {foot}
-      {spark && spark.length > 1 && (
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <MiniSpark data={spark} color="var(--chart-line)" id={`kpi-${label.replace(/\W/g, '')}`} height={26} />
-        </div>
-      )}
-    </div>
+    {foot && <div className="kpi-foot">{foot}</div>}
   </Wrap>
 );
 

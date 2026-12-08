@@ -45,6 +45,9 @@ _RULE_PATTERNS = (
 # exact pattern. Rules with no judge pattern (e.g. budget_exceeded) have no entry: they are
 # guessed as None, so their search is not filtered by name.
 RELATED_PATTERNS = {
+    # loop_semantic is guessed as semantic_loop, but the demo seed and the bundled order-loop
+    # incidents call the same loop infinite_loop (Orin, QA DQA-10). TJ-F1.
+    "semantic_loop": ("infinite_loop",),
     "token_spike": ("token_bomb",),
     "bad_tool_call": ("risky_tool",),
     "unsafe_tool_input": ("risky_tool",),

@@ -44,7 +44,8 @@ class FakeDB:
 KNOWN = ["0001_init", "0002_spans_detail", "0003_realtime", "0004_memory_docs", "0005_memory_hybrid",
          "0006_memory_search_path", "20261201085129_fj3_atomic_outbox", "20261201142606_recent_memory_utc",
          "20261201145003_verdict_context", "20261201152025_fj3_postmortem_outbox",
-         "20261202162958_memory_candidate_search", "20261202175951_memory_dead_letters"]
+         "20261202162958_memory_candidate_search", "20261202175951_memory_dead_letters",
+         "20261207190757_protect_commands_agent_memory"]
 
 
 def test_versions_are_the_sql_file_names_in_order(tmp_path):

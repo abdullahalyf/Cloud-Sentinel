@@ -232,7 +232,7 @@ describe('AgentDetailView C2 Tests', () => {
 
     // Dialog opens
     expect(screen.getByTestId('confirm-dialog')).toBeInTheDocument();
-    expect(screen.getByText(/Confirm Kill Action/i)).toBeInTheDocument();
+    expect(screen.getByText(/Terminate beta\?/i)).toBeInTheDocument();
 
     // Press Escape
     fireEvent.keyDown(window, { key: 'Escape' });

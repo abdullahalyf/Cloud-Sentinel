@@ -639,12 +639,9 @@ class LocalStore:
 
 # ─────────────────────────────────────────────────────────────────────────────
 class SupabaseStore:
-    """
-    Supabase (PostgreSQL). Run telemetry/db/schema.sql in Supabase first.   Owner: Fojle.
+    """Read and write CloudSentinel records through the Supabase Data API.
 
-    TODO(Fojle): methods raising NotImplementedError are your tasks (docs/tasks/fojle.md Day 2 + 4).
-    Copy the behaviour of the LocalStore method with the same name exactly.
-    Until they are done, leave SUPABASE_URL empty so everyone uses LocalStore.
+    Requires telemetry/db/schema.sql and the ordered migrations in telemetry/db/migrations/.
     """
 
     def __init__(self, url: str, key: str):
@@ -736,7 +733,6 @@ class SupabaseStore:
         res = self._db.table("alerts").select("*").order("id", desc=True).limit(limit).execute()
         return res.data or []
 
-    # ── TODO(Fojle) Day 2: writes ──
     def upsert_agent(self, row: AgentRow) -> None:
         """Insert the agent, or update it when the agent_id already exists (like LocalStore)."""
         d = row.to_row()
@@ -783,7 +779,6 @@ class SupabaseStore:
     def insert_action(self, row: ActionRow) -> None:
         self._insert("actions", row.to_row())
 
-    # ── TODO(Fojle) Day 4: the rest ──
     @staticmethod
     def _row(r: dict) -> dict:
         """Decode the JSON text columns like LocalStore does (a value that already is an object stays)."""

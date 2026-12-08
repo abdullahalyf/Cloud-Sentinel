@@ -1,0 +1,74 @@
+{
+  "startedAt": "2026-12-08T21:24:25+06:00",
+  "sourceSha": "2505425a74f798deae535763c5145a5aa092e817",
+  "branch": "orin/demo-rehearsal",
+  "runtime": "C:\\Users\\AMT\\AppData\\Local\\Temp\\cloudsentinel-or6-v4f_e0nh",
+  "api": "http://127.0.0.1:56368",
+  "web": "http://127.0.0.1:56369",
+  "settings": {
+    "JUDGE_PROVIDER": "fallback",
+    "CS_MEMORY_ENABLED": "true",
+    "CS_EMBED_PROVIDER": "hash",
+    "CS_API_HOST": "127.0.0.1",
+    "CS_API_PORT": "56368",
+    "CS_API_URL": "http://127.0.0.1:56368",
+    "LOCAL_DB_PATH": "C:\\Users\\AMT\\AppData\\Local\\Temp\\cloudsentinel-or6-v4f_e0nh\\rehearsal.db"
+  },
+  "scope": "Local real brain/API and synthetic FakeFleet; no mocked routes or judge fixture; no deployment",
+  "commands": [
+    {
+      "name": "brain",
+      "command": [
+        "D:\\cloudcamp\\cloudsentinel-orin\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "brain",
+        "--fake",
+        "--no-auto-rogue"
+      ],
+      "cwd": "C:\\Users\\AMT\\.codex\\worktrees\\orin-demo-rehearsal\\Cloud-Sentinel"
+    },
+    {
+      "name": "vite",
+      "command": [
+        "node",
+        "C:\\Users\\AMT\\.codex\\worktrees\\orin-demo-rehearsal\\Cloud-Sentinel\\dashboard\\web\\node_modules\\vite\\bin\\vite.js",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "56369",
+        "--strictPort"
+      ],
+      "cwd": "C:\\Users\\AMT\\.codex\\worktrees\\orin-demo-rehearsal\\Cloud-Sentinel\\dashboard\\web"
+    },
+    {
+      "name": "browser",
+      "command": [
+        "node",
+        "C:\\Users\\AMT\\.codex\\worktrees\\orin-demo-rehearsal\\Cloud-Sentinel\\eval\\demo_rehearsal.cjs",
+        "--run-local-demo",
+        "--url",
+        "http://127.0.0.1:56369",
+        "--output",
+        "C:\\Users\\AMT\\.codex\\worktrees\\orin-demo-rehearsal\\Cloud-Sentinel\\eval\\evidence\\or6",
+        "--runs",
+        "3",
+        "--chrome",
+        "C:/Program Files/Google/Chrome/Application/chrome.exe"
+      ],
+      "cwd": "C:\\Users\\AMT\\.codex\\worktrees\\orin-demo-rehearsal\\Cloud-Sentinel"
+    }
+  ],
+  "cleanup": [
+    {
+      "service": "vite",
+      "stopped": true
+    },
+    {
+      "service": "brain",
+      "stopped": true
+    }
+  ],
+  "completedAt": "2026-12-08T21:26:32+06:00",
+  "browserExitCode": 1
+}

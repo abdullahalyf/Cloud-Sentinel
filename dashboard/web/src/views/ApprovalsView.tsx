@@ -107,7 +107,7 @@ const ToolCard: React.FC<ToolCardProps> = ({
             className="tabular-nums"
             style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--color-text-muted)', fontSize: 'var(--type-micro-size)' }}
           >
-            <Clock size={12} /> <MetricHint detail={metric.queued}>waiting {formatWaiting(call.created_at, now)}</MetricHint>
+            <Clock size={12} /> Waiting {formatWaiting(call.created_at, now)}
           </span>
           {call.value_usd > 0 && (
             <span
@@ -121,7 +121,7 @@ const ToolCard: React.FC<ToolCardProps> = ({
                 fontSize: 'var(--type-micro-size)',
               }}
             >
-              <MetricHint detail={metric.spendAtStake}>{fmtUsd(call.value_usd)} at stake</MetricHint>
+              {fmtUsd(call.value_usd)} at stake
             </span>
           )}
         </div>
@@ -215,7 +215,7 @@ const HealCard: React.FC<{
         <span style={{ fontWeight: 700, fontFamily: 'var(--font-mono)' }}>heal · {heal.agent_id}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
           <span className="tabular-nums" style={{ color: 'var(--color-text-muted)', fontSize: 'var(--type-micro-size)' }}>
-            <MetricHint detail={metric.queued}>waiting {formatWaiting(heal.created_at, now)}</MetricHint>
+            Waiting {formatWaiting(heal.created_at, now)}
           </span>
           <span
             style={{
@@ -368,8 +368,7 @@ export const ApprovalsView: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', width: '100%' }}>
       <PageHeader
-        title="Human-in-the-Loop Approvals Inbox"
-        summary={<><MetricHint detail={metric.held}>{pendingCalls.length + pendingHeals.length} waiting for a human</MetricHint> · review, approve, deny, or rewrite high-risk tool calls and memory patches.</>}
+        title="Approvals Inbox"
         actions={
           <div aria-label="Keyboard shortcuts" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: 'var(--color-text-muted)' }}>
             <Keyboard size={14} />
@@ -382,13 +381,13 @@ export const ApprovalsView: React.FC = () => {
       />
 
       <Panel
-        title={`Pending Tool Overrides (${pendingCalls.length})`}
+        title={`Tool call requests (${pendingCalls.length})`}
         icon={<ShieldAlert size={18} />}
         loading={loadingCalls}
         error={errorCalls}
         empty={pendingCalls.length === 0}
-        emptyTitle="Nothing waiting for a human"
-        emptyMessage="No tool calls currently held by policy gates. Calls exceeding monetary limits will appear here."
+        emptyTitle="No tool calls to review"
+        emptyMessage="When a policy holds a tool call, review it here."
         onRetry={() => refetchCalls()}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
@@ -411,13 +410,13 @@ export const ApprovalsView: React.FC = () => {
       </Panel>
 
       <Panel
-        title={`Pending Heal Proposals (${pendingHeals.length})`}
+        title={`Memory fix proposals (${pendingHeals.length})`}
         icon={<ShieldAlert size={18} />}
         loading={loadingHeals}
         error={errorHeals}
         empty={pendingHeals.length === 0}
-        emptyTitle="No Heal Proposals"
-        emptyMessage="Judge proposals for malfunctioning agent memory will appear here."
+        emptyTitle="No memory fixes to review"
+        emptyMessage="When the judge proposes a memory fix, review it here."
         onRetry={() => refetchHeals()}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>

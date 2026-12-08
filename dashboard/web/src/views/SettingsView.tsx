@@ -1,7 +1,5 @@
-import { MetricHint, metric } from '../components/MetricHint';
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, CircuitBoard, Database, Upload } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { api, settingsPaths } from '../api/client';
 import type { AlertsConfigView, AlertSeverity, UpdateAlertsConfig } from '../api/types';
@@ -9,9 +7,9 @@ import { FinalRoundEmpty, FinalRoundError, FinalRoundPanel, FinalRoundPending } 
 import { useToast } from '../components/Toast';
 
 const tabs = [
-  { id: 'judge', label: 'Judge', icon: CircuitBoard },
-  { id: 'alerts', label: 'Alerts', icon: Bell },
-  { id: 'import', label: 'Memory import', icon: Database },
+  { id: 'judge', label: 'Judge' },
+  { id: 'alerts', label: 'Alerts' },
+  { id: 'import', label: 'Memory import' },
 ] as const;
 type SettingsTab = typeof tabs[number]['id'];
 
@@ -122,7 +120,7 @@ function AlertForm({ config }: { config: AlertsConfigView }) {
       <form className="fr-stack" onSubmit={(event) => { event.preventDefault(); saveConfig(); }}>
         <fieldset className="fr-fieldset fr-stack" disabled={busy}>
           <div className="fr-between">
-            <div><h3>Webhook delivery</h3><p>Send operational alerts to a configured receiver.</p></div>
+            <h3>Webhook delivery</h3>
             <label className="fr-switch"><input type="checkbox" role="switch" checked={enabled}
               onChange={(event) => setDraft({ ...draft, enabled: event.target.checked })} /> Enabled</label>
           </div>
@@ -169,9 +167,9 @@ function AlertsSettings() {
         )}
       </FinalRoundPanel>
       <div className="fr-stack">
-        <FinalRoundPanel title="Test delivery">
+        <FinalRoundPanel title="Delivery settings">
           <div className="fr-panel-body fr-stack">
-            <p>Send one synthetic event to the saved receiver. Testing is available while delivery is off.</p>
+            <p>The test sends a synthetic event to the saved receiver, even while delivery is off.</p>
             <p>Runtime changes are reset on server restart.</p>
           </div>
         </FinalRoundPanel>
@@ -228,7 +226,6 @@ function MemoryImportSettings() {
               if (input.current) input.current.value = '';
               choose(event.dataTransfer.files[0]);
             }}>
-            <Upload size={20} strokeWidth={1.5} aria-hidden="true" />
             <label htmlFor="fr-import-file">Drop an incident history file or browse</label>
             <input id="fr-import-file" ref={input} type="file" disabled={upload.isPending}
               accept=".csv,.jsonl,text/csv,application/x-ndjson" onChange={(event) => choose(event.target.files?.[0])} />
@@ -257,9 +254,9 @@ function MemoryImportSettings() {
               <table className="fr-table" aria-label="Memory import results">
                 <thead><tr><th scope="col">Result</th><th scope="col">Count</th><th scope="col">Line / detail</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row"><MetricHint detail={metric.imported}>Imported</MetricHint></th><td className="fr-mono">{result.imported}</td><td>—</td></tr>
-                  <tr><th scope="row"><MetricHint detail={metric.skipped}>Skipped</MetricHint></th><td className="fr-mono">{result.skipped}</td><td>{result.skipped ? 'Duplicate incidents' : '—'}</td></tr>
-                  <tr><th scope="row"><MetricHint detail={metric.importErrors}>Errors</MetricHint></th><td className="fr-mono">{result.errors.length}</td><td>{result.errors.length ? 'See details below' : '—'}</td></tr>
+                  <tr><th scope="row">Imported</th><td className="fr-mono">{result.imported}</td><td>—</td></tr>
+                  <tr><th scope="row">Skipped</th><td className="fr-mono">{result.skipped}</td><td>{result.skipped ? 'Duplicate incidents' : '—'}</td></tr>
+                  <tr><th scope="row">Errors</th><td className="fr-mono">{result.errors.length}</td><td>{result.errors.length ? 'See details below' : '—'}</td></tr>
                   {result.errors.map(({ line, message }, index) => (
                     <tr key={index}><th scope="row">Error detail</th><td>—</td><td>{line > 0 && <>Line <code>{line}</code> · </>}{message}</td></tr>
                   ))}
@@ -267,9 +264,7 @@ function MemoryImportSettings() {
               </table>
             </div>
           </div>
-        ) : (
-          <FinalRoundEmpty title="No import results yet" detail="Choose a CSV or JSONL file to see imported, skipped, and invalid rows." />
-        )}
+        ) : null}
       </FinalRoundPanel>
       <div className="fr-stack">
         <FinalRoundPanel title="Required columns">
@@ -302,10 +297,9 @@ export function SettingsView() {
     <div className="fr-settings fr-stack">
       <header className="fr-page-title">
         <h1>Settings</h1>
-        <p>Inspect the judge and manage alert delivery and incident imports.</p>
       </header>
       <div className="fr-tabs" role="tablist" aria-label="Settings sections">
-        {tabs.map(({ id, label, icon: Icon }, index) => (
+        {tabs.map(({ id, label }, index) => (
           <button key={id} ref={(button) => { buttons.current[id] = button; }} type="button" role="tab" id={`settings-tab-${id}`}
             aria-selected={id === active} aria-controls={`settings-panel-${id}`} tabIndex={id === active ? 0 : -1}
             onClick={() => activate(id)} onKeyDown={(event) => {
@@ -316,7 +310,7 @@ export function SettingsView() {
               activate(tabs[target].id);
               buttons.current[tabs[target].id]?.focus();
             }}>
-            <Icon size={16} strokeWidth={1.5} aria-hidden="true" /> {label}
+            {label}
           </button>
         ))}
       </div>

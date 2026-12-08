@@ -1,0 +1,304 @@
+[
+  {
+    "name": "fleet",
+    "width": 375,
+    "theme": "light",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "fleet-expanded",
+    "width": 375,
+    "theme": "light",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "demo",
+    "width": 375,
+    "theme": "light",
+    "taps": [
+      {
+        "text": "Start demo",
+        "hit": true,
+        "y": 750
+      },
+      {
+        "text": "Reset demo",
+        "hit": true,
+        "y": 750
+      }
+    ]
+  },
+  {
+    "name": "agent",
+    "width": 375,
+    "theme": "light",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "/approvals",
+    "width": 375,
+    "theme": "light",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "/incidents",
+    "width": 375,
+    "theme": "light",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "/cost",
+    "width": 375,
+    "theme": "light",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "/graph",
+    "width": 375,
+    "theme": "light",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "/settings",
+    "width": 375,
+    "theme": "light",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "/settings?tab=alerts",
+    "width": 375,
+    "theme": "light",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "/settings?tab=import",
+    "width": 375,
+    "theme": "light",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "fleet",
+    "width": 375,
+    "theme": "dark",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "fleet-expanded",
+    "width": 375,
+    "theme": "dark",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "demo",
+    "width": 375,
+    "theme": "dark",
+    "taps": [
+      {
+        "text": "Start demo",
+        "hit": true,
+        "y": 750
+      },
+      {
+        "text": "Reset demo",
+        "hit": true,
+        "y": 750
+      }
+    ]
+  },
+  {
+    "name": "agent",
+    "width": 375,
+    "theme": "dark",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "/approvals",
+    "width": 375,
+    "theme": "dark",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "/incidents",
+    "width": 375,
+    "theme": "dark",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "/cost",
+    "width": 375,
+    "theme": "dark",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "/graph",
+    "width": 375,
+    "theme": "dark",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "/settings",
+    "width": 375,
+    "theme": "dark",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "/settings?tab=alerts",
+    "width": 375,
+    "theme": "dark",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "/settings?tab=import",
+    "width": 375,
+    "theme": "dark",
+    "client": 375,
+    "doc": 375,
+    "inner": 375,
+    "beyond": []
+  },
+  {
+    "name": "fleet",
+    "width": 1280,
+    "theme": "light",
+    "client": 1280,
+    "doc": 1280,
+    "inner": 1280,
+    "beyond": []
+  },
+  {
+    "name": "fleet-expanded",
+    "width": 1280,
+    "theme": "light",
+    "client": 1280,
+    "doc": 1280,
+    "inner": 1280,
+    "beyond": []
+  },
+  {
+    "name": "demo",
+    "width": 1280,
+    "theme": "light",
+    "taps": [
+      {
+        "text": "Start demo",
+        "hit": true,
+        "y": 589
+      },
+      {
+        "text": "Reset demo",
+        "hit": true,
+        "y": 589
+      }
+    ]
+  },
+  {
+    "name": "agent",
+    "width": 1280,
+    "theme": "light",
+    "client": 1280,
+    "doc": 1280,
+    "inner": 1280,
+    "beyond": []
+  },
+  {
+    "name": "fleet",
+    "width": 1280,
+    "theme": "dark",
+    "client": 1280,
+    "doc": 1280,
+    "inner": 1280,
+    "beyond": []
+  },
+  {
+    "name": "fleet-expanded",
+    "width": 1280,
+    "theme": "dark",
+    "client": 1280,
+    "doc": 1280,
+    "inner": 1280,
+    "beyond": []
+  },
+  {
+    "name": "demo",
+    "width": 1280,
+    "theme": "dark",
+    "taps": [
+      {
+        "text": "Start demo",
+        "hit": true,
+        "y": 589
+      },
+      {
+        "text": "Reset demo",
+        "hit": true,
+        "y": 589
+      }
+    ]
+  },
+  {
+    "name": "agent",
+    "width": 1280,
+    "theme": "dark",
+    "client": 1280,
+    "doc": 1280,
+    "inner": 1280,
+    "beyond": []
+  }
+]

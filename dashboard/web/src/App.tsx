@@ -1,9 +1,10 @@
 import { livePoll, startLiveStream } from './utils/live';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { api, ApiError } from './api/client';
 import { TopBar } from './components/TopBar';
+import { DemoPanel } from './components/DemoPanel';
 import { LeftNav } from './components/LeftNav';
 import { ConnectionBanner } from './components/ConnectionBanner';
 import { ToastProvider } from './components/Toast';
@@ -29,25 +30,29 @@ const queryClient = new QueryClient({
 
 const LayoutShell: React.FC = () => {
   const location = useLocation();
+  const [demoOpen, setDemoOpen] = useState(false);
+  const openDemo = () => setDemoOpen(true);
   const health = useQuery({
     queryKey: ['health'],
     queryFn: ({ signal }) => api.getHealth(AbortSignal.any([signal, AbortSignal.timeout(12_000)])),
     refetchInterval: (query) => query.state.dataUpdatedAt ? livePoll() : 1000,
     retry: false,
   });
+  const demoMode = health.data?.mode === 'fake' || health.data?.mode === 'mock' || import.meta.env.VITE_DEMO === '1';
   return (
     <div className="shell">
-      <LeftNav health={health.data} />
+      <LeftNav health={health.data} onOpenDemo={demoMode && location.pathname !== '/fleet' ? openDemo : undefined} demoOpen={demoOpen} />
       <div className="content">
-        <TopBar health={health.data} />
+        <TopBar health={health.data} demoMode={demoMode} />
         <main role="main" className="main">
           <ConnectionBanner health={health}>
             <div key={location.pathname} className="page-enter">
-              <Outlet />
+              <Outlet context={{ openDemo: demoMode ? openDemo : undefined }} />
             </div>
           </ConnectionBanner>
         </main>
       </div>
+      {demoMode && <DemoPanel open={demoOpen} onClose={() => setDemoOpen(false)} />}
     </div>
   );
 };

@@ -31,10 +31,29 @@ log = logging.getLogger("brain.similar")
 _SPAN_FETCH_LIMIT = 20_000
 # an incident can be stored as several post-mortem chunks: "postmortem:42#0", "#1", ...
 _MAX_CHUNKS = 100
+# An agent's alerts closer together than this are one incident. The dashboard's Replay groups them
+# the same way (dashboard/web/src/utils/incidents.ts, INCIDENT_GAP_MS).
+_INCIDENT_GAP_SECONDS = 60.0
+# In these states the agent sends no new work: what is wrong with it is the recorded incident.
+_STOPPED_STATES = ("paused", "killed")
 
 
 def _latest_alert(store, agent_id: str) -> Optional[dict]:
     return next((a for a in store.recent_alerts(limit=200) if a.get("agent_id") == agent_id), None)
+
+
+def _current_incident_alert(store, agent_id: str) -> Optional[dict]:
+    """The FIRST alert of the agent's newest incident: the one Replay asks about."""
+    alerts = [a for a in store.recent_alerts(limit=200) if a.get("agent_id") == agent_id]   # newest first
+    if not alerts:
+        return None
+    first = alerts[0]
+    for older in alerts[1:]:
+        gap = brain_postmortem._parse_ts(first.get("created_at")) - brain_postmortem._parse_ts(older.get("created_at"))
+        if gap > _INCIDENT_GAP_SECONDS:
+            break
+        first = older
+    return first
 
 
 def _finding(rules: str, reason: str) -> Finding:
@@ -122,10 +141,25 @@ def _items(ctx: JudgeContext, cfg: Settings, k: int, exclude: set, search=None) 
 
 
 def for_agent(store, policy: Policy, cfg: Settings, view: dict, k: int, search=None) -> dict:
-    """GET /v1/agents/{id}/similar-incidents."""
+    """
+    GET /v1/agents/{id}/similar-incidents.
+
+    A paused or killed agent is asked about the same way as Replay (its recorded incident), so the
+    two pages agree and the answer does not change as its last spans age out (QA DQA-06). Any other
+    agent, or a stopped one with no alert, is judged from its live window.
+    """
     items = []
     if cfg.memory_enabled:
-        items = _items(agent_context(store, policy, cfg, view), cfg, k, current_doc_ids(store, view), search)
+        context, exclude = None, current_doc_ids(store, view)
+        if view.get("state") in _STOPPED_STATES:
+            alert = _current_incident_alert(store, view["agent_id"])
+            # _index_memory=False: reading an agent's page must not write to memory
+            report = brain_postmortem.build_postmortem(store, int(alert["id"]), _index_memory=False) if alert else None
+            if report is not None:
+                context, exclude = incident_context(store, report), exclude | own_doc_ids(report)
+        if context is None:
+            context = agent_context(store, policy, cfg, view)
+        items = _items(context, cfg, k, exclude, search)
     return similar_view(items, k, cfg.memory_enabled, agent_id=view["agent_id"])
 
 

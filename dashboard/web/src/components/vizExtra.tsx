@@ -73,8 +73,8 @@ export const Lollipop: React.FC<LollipopProps> = ({ points, limit, format, limit
         {limit !== undefined && limit !== null && limit > 0 && (
           <g>
             <line data-testid={testId ? `${testId}-limit` : undefined} x1={pad.l} x2={LW - pad.r} y1={yAt(limit)} y2={yAt(limit)} stroke="var(--chart-alert)" strokeDasharray="5 5" strokeOpacity="0.7" />
-            <rect x={pad.l - 44} y={yAt(limit) - 10} width={42} height={20} rx={6} fill="var(--chart-alert)" />
-            <text x={pad.l - 23} y={yAt(limit) + 4} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--color-on-error)">
+            <rect x={LW - pad.r - 42} y={yAt(limit) - 10} width={42} height={20} rx={6} fill="var(--chart-alert)" />
+            <text x={LW - pad.r - 21} y={yAt(limit) + 4} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--color-on-error)">
               {(limitLabel ?? format)(limit)}
             </text>
           </g>

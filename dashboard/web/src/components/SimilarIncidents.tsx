@@ -83,13 +83,16 @@ export function SimilarIncidents({ target }: { target: SimilarIncidentTarget | n
     queryKey: ['similar-incidents', path],
     queryFn: () => api.getSimilarIncidents(target!),
     enabled: !!target,
-    refetchInterval: false,
+    // An active agent can gain matches after its latest incident finishes indexing.
+    refetchInterval: ({ state }) => target && 'agentId' in target && state.data?.enabled && !state.data.items.length
+      ? 5000
+      : false,
     retry: false,
   });
   const [opened, setOpened] = useState<{ incidentId: number; match: SimilarIncidentItem } | null>(null);
   const items = matches.data?.items.slice(0, 3) ?? [];
   return (
-    <FinalRoundPanel id="similar-past-incidents" title="Similar past incidents" subtitle="Ranked by similarity to this incident.">
+    <FinalRoundPanel id="similar-past-incidents" title="Similar past incidents">
       {!target ? (
         <FinalRoundEmpty title="No related incident to search" detail="Matches will appear when the selected replay has a recorded alert." />
       ) : matches.isPending ? <FinalRoundPending label="Loading similar incidents" /> : matches.error ? (
@@ -97,7 +100,7 @@ export function SimilarIncidents({ target }: { target: SimilarIncidentTarget | n
       ) : !matches.data?.enabled ? (
         <FinalRoundEmpty title="Incident memory is off" detail="Enable incident memory on the server to retrieve matches." icon={Database} />
       ) : items.length === 0 ? (
-        <FinalRoundEmpty title="No similar incidents yet" detail="Memory learns from every incident." />
+        <FinalRoundEmpty title="No similar incidents yet" detail="Matches appear after similar incidents are indexed." />
       ) : (
         <ol className="fr-match-list" aria-label="Ranked incident matches">
           {items.map((match) => (

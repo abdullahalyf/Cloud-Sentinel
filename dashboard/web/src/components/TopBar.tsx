@@ -25,7 +25,7 @@ export function searchItems(q: string, agentIds: string[]): { label: string; to:
   ].slice(0, 8);
 }
 
-export const TopBar: React.FC<{ health?: HealthResponse }> = ({ health }) => {
+export const TopBar: React.FC<{ health?: HealthResponse; demoMode: boolean }> = ({ health, demoMode }) => {
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState('');
@@ -82,7 +82,7 @@ export const TopBar: React.FC<{ health?: HealthResponse }> = ({ health }) => {
     : health.ok === false ? 'var(--color-state-killed)' : 'var(--color-state-healthy)';
 
   return (
-    <header className="command-bar-shell" style={{ position: 'sticky', top: 0, zIndex: 15, display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-4) var(--space-6) var(--space-2)', background: 'var(--color-header-glass)' }}>
+    <header className="command-bar-shell" style={{ position: 'sticky', top: 0, zIndex: 15, display: 'flex', alignItems: 'center', gap: 'var(--space-3)', background: 'var(--color-canvas)' }}>
       <div className="command-bar-search">
         <Search size={16} color="var(--color-text-muted)" style={{ position: 'absolute', left: 14, top: 12 }} />
         <input
@@ -135,13 +135,13 @@ export const TopBar: React.FC<{ health?: HealthResponse }> = ({ health }) => {
 
       <div className="command-bar-spacer" />
 
-      <span className="command-bar-meta" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontWeight: 600, color: 'var(--color-text-secondary)' }}>
+      <span className="command-bar-meta command-bar-date" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontWeight: 600, color: 'var(--color-text-secondary)' }}>
         <span className="pulse-dot" style={{ width: 7, height: 7, borderRadius: '50%', background: healthTone, color: healthTone }} />
         <span data-testid="command-bar-date">{today}</span>
       </span>
-      {health && (
-        <span className="chip command-bar-meta" style={{ background: 'var(--color-surface)', boxShadow: 'var(--ring)', color: 'var(--color-text-secondary)' }} title="Brain mode and judge">
-          {health.mode} · judge {health.judge}
+      {demoMode && (
+        <span className="chip command-bar-meta" style={{ background: 'var(--color-surface)', boxShadow: 'var(--ring)', color: 'var(--color-text-secondary)' }} data-testid="demo-mode-badge">
+          Demo mode
         </span>
       )}
 
@@ -158,22 +158,21 @@ export const TopBar: React.FC<{ health?: HealthResponse }> = ({ health }) => {
       <div ref={menuRef} style={{ position: 'relative' }}>
         <button
           type="button"
+          className="operator-trigger"
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((o) => !o)}
-          style={{ display: 'flex', alignItems: 'center', gap: 10, height: 42, padding: '0 12px 0 6px', borderRadius: 'var(--radius-md)', background: 'var(--color-surface)', boxShadow: 'var(--ring)', textAlign: 'left' }}
         >
           <span className="avatar" aria-hidden="true">OP</span>
-          <span style={{ lineHeight: 1.15 }}>
+          <span className="operator-label" style={{ lineHeight: 1.15 }}>
             <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>Operator</span>
-            <span style={{ display: 'block', fontSize: 11.5, color: 'var(--color-text-muted)' }}>dashboard · C2</span>
           </span>
           <ChevronDown size={15} color="var(--color-text-muted)" style={{ transform: menuOpen ? 'rotate(180deg)' : 'none', transition: 'transform 160ms ease' }} />
         </button>
         {menuOpen && (
           <div role="menu" aria-label="Operator menu" className="card menu pop-in" style={{ boxShadow: 'var(--shadow-pop)' }}>
             <div style={{ padding: '8px 10px 6px', fontSize: 12, color: 'var(--color-text-muted)' }}>
-              API {health ? `${health.mode} mode · judge ${health.judge}` : 'not reachable'}
+              {health?.ok ? 'API connected' : 'API unavailable'}
             </div>
             <div className="menu-sep" />
             <button type="button" role="menuitem" className="menu-item" onClick={() => { setMenuOpen(false); navigate('/fleet'); }}>Fleet overview</button>

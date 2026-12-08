@@ -318,7 +318,9 @@ def run_eval(cfg: Settings, path: Path = DATASET, judge: str = "fallback", runs:
             "actions_seen": sorted({v.action for v in verdicts}),
             # TM-3: the fix the judge proposed, and what memory added
             "patch": last.patch, "fix_from_memory": last.fix_from_memory,
-            "similar": len(last.similar_incidents),
+            # matches in the LLM's prompt. A fallback verdict may carry matches to show (TJ-F1),
+            # but its decision never reads them, so they are not counted here.
+            "similar": 0 if last.source == "fallback" else len(last.similar_incidents),
             "fix_target": inc.label.get("expected_fix_target"),
             "fix_match": fix_matches(inc.label, last.patch, last.suggested_fix),
         })

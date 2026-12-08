@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 export type ToastType = 'success' | 'error' | 'info';
 
@@ -98,23 +98,17 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 padding: 'var(--space-3) var(--space-4)',
                 backgroundColor: 'var(--color-surface-elevated)',
                 border: `1px solid ${border}`,
-                borderLeft: `4px solid ${color}`,
                 borderRadius: 'var(--radius-sm)',
                 boxShadow: 'var(--shadow-pop)',
                 animation: 'toastIn 0.2s cubic-bezier(0, 0, 0.2, 1)',
               }}
             >
-              <div style={{ color, marginTop: '2px', flexShrink: 0 }}>
-                {t.type === 'success' && <CheckCircle2 size={18} />}
-                {t.type === 'error' && <AlertCircle size={18} />}
-                {t.type === 'info' && <Info size={18} />}
-              </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div
                   style={{
                     fontSize: 'var(--type-body-sm-size)',
                     fontWeight: 600,
-                    color: 'var(--color-text-primary)',
+                    color,
                   }}
                 >
                   {t.title}
@@ -126,8 +120,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                       color: 'var(--color-text-secondary)',
                       marginTop: '2px',
                       wordBreak: 'break-word',
-                      fontFamily: 'var(--font-mono)',
-                    }}
+                                          }}
                   >
                     {t.detail}
                   </div>

@@ -1,0 +1,82 @@
+{
+  "url": "http://127.0.0.1:5179",
+  "startedAt": "2026-12-08T03:03:18.408Z",
+  "timezone": "Asia/Dhaka",
+  "configuredViewport": "375x812",
+  "rows": [
+    {
+      "id": "375-light-responsive-layout",
+      "area": "Phone viewport and theme",
+      "expected": "Theme changes correctly and document fits the configured 375px viewport.",
+      "status": "PASS",
+      "actual": "{\"innerWidth\":375,\"clientWidth\":375,\"scrollWidth\":375,\"theme\":\"light\"}",
+      "owner": "None",
+      "startedAt": "2026-12-08T03:03:24.192Z",
+      "completedAt": "2026-12-08T03:03:24.934Z",
+      "elapsedSeconds": 0.74,
+      "screenshot": "375-light-responsive-layout.png"
+    },
+    {
+      "id": "375-light-responsive-review",
+      "area": "Phone Review beta",
+      "expected": "Visible Review beta navigates to beta detail without forced clicks.",
+      "status": "PASS",
+      "actual": "Review beta opens real detail; memory editor rendered. Layout fit is evaluated separately.",
+      "owner": "None",
+      "startedAt": "2026-12-08T03:03:24.936Z",
+      "completedAt": "2026-12-08T03:03:26.311Z",
+      "elapsedSeconds": 1.38,
+      "screenshot": "375-light-responsive-review.png"
+    },
+    {
+      "id": "375-light-responsive-reset",
+      "area": "Phone demo Reset control",
+      "expected": "Open demo panel and activate Reset without forced clicks or hidden-element access.",
+      "status": "PASS",
+      "actual": "Reset reachable and succeeded in phone viewport.",
+      "owner": "None",
+      "startedAt": "2026-12-08T03:03:27.949Z",
+      "completedAt": "2026-12-08T03:03:31.993Z",
+      "elapsedSeconds": 4.04,
+      "screenshot": "375-light-responsive-reset.png"
+    },
+    {
+      "id": "375-dark-responsive-layout",
+      "area": "Phone viewport and theme",
+      "expected": "Theme changes correctly and document fits the configured 375px viewport.",
+      "status": "PASS",
+      "actual": "{\"innerWidth\":375,\"clientWidth\":375,\"scrollWidth\":375,\"theme\":\"dark\"}",
+      "owner": "None",
+      "startedAt": "2026-12-08T03:03:37.126Z",
+      "completedAt": "2026-12-08T03:03:37.428Z",
+      "elapsedSeconds": 0.3,
+      "screenshot": "375-dark-responsive-layout.png"
+    },
+    {
+      "id": "375-dark-responsive-review",
+      "area": "Phone Review beta",
+      "expected": "Visible Review beta navigates to beta detail without forced clicks.",
+      "status": "PASS",
+      "actual": "Review beta opens real detail; memory editor rendered. Layout fit is evaluated separately.",
+      "owner": "None",
+      "startedAt": "2026-12-08T03:03:37.428Z",
+      "completedAt": "2026-12-08T03:03:38.797Z",
+      "elapsedSeconds": 1.37,
+      "screenshot": "375-dark-responsive-review.png"
+    },
+    {
+      "id": "375-dark-responsive-reset",
+      "area": "Phone demo Reset control",
+      "expected": "Open demo panel and activate Reset without forced clicks or hidden-element access.",
+      "status": "PASS",
+      "actual": "Reset reachable and succeeded in phone viewport.",
+      "owner": "None",
+      "startedAt": "2026-12-08T03:03:40.718Z",
+      "completedAt": "2026-12-08T03:03:42.056Z",
+      "elapsedSeconds": 1.34,
+      "screenshot": "375-dark-responsive-reset.png"
+    }
+  ],
+  "errors": [],
+  "completedAt": "2026-12-08T03:03:42.321Z"
+}
