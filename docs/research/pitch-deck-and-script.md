@@ -40,7 +40,7 @@
   * 03:00 AM: `beta` encounters a failed order API and enters a paraphrase retry loop.
   * CloudSentinel catches the loop in **3 seconds**, freezes the container, and alerts the operator.
 * **Visual:** Split screen: Web control tower (`:5173`) showing `beta` turning yellow (PAUSED) while `lookup_order ↔ retry` cycle turns red.
-* **Speaker Notes:** "Let's watch a real incident live. It's 3 AM. ShopBD's agents are running. Beta gets stuck on order 4471. Notice: it paraphrases each retry, so exact-repeat rules see nothing. But our semantic loop detector flags it, Claude confirms, and beta is paused in 3 seconds."
+* **Speaker Notes:** "Let's watch a real incident live. It's 3 AM. ShopBD's agents are running. Beta gets stuck on order 4471. Notice: it paraphrases each retry, so exact-repeat rules see nothing. But our semantic loop detector flags it, our judge confirms (on the hosted demo that is the deterministic fallback judge; with an API key it is Claude or Gemini), and beta is paused in 3 seconds."
 
 ---
 
@@ -99,11 +99,11 @@
 
 ### Slide 10: The Team & Submission
 * **Team HECTORS (product: CloudSentinel):**
-  * **Taseen:** Infra, Docker/K8s Execution, Integration Lead
-  * **Alif:** Brain Engine, Detectors, Circuit Breaker FSM, MCP Server
-  * **Tamjid:** Web Control Tower, React 18 Dashboard, Interactive Node Flows
-  * **Fojle:** Telemetry SDK, OpenTelemetry Collector, Supabase Pipeline
-  * **Orin:** Evaluation, ROI Attribution Engine, Pitch & Benchmark Validation
+  * **Taseen:** Team lead, Infra, Docker/K8s Execution, Release & Integration
+  * **Alif:** Design System, Figma, Dashboard Redesign, Final Deck & Video (round 1: Brain Engine)
+  * **Tamjid:** Brain: RAG-aware Judge, API & MCP Upgrades (round 1: Web Control Tower)
+  * **Fojle:** Telemetry SDK, Collector, Incident Memory, Alert Webhooks & n8n
+  * **Orin:** Evaluation, ROI Attribution Engine, QA & Release Checks
 * **Submission Links:** GitHub Repository, Live Demo Replay, Unlisted Demo Video, Pitch Deck.
 * **Speaker Notes:** "CloudSentinel was built in 8 days with over 1,000 tests and full offline capabilities. Thank you, and we welcome your questions!"
 
@@ -121,7 +121,7 @@
 |:---:|:---|:---|:---|
 | **00:00 - 00:25** | Full screen on Dashboard Fleet Overview (`/fleet`). 4 green agent cards (alpha, beta, gamma, delta). Live token charts ticking. | "It’s 3 AM. A production e-commerce system is running four autonomous AI agents: support, order tracking, analytics, and refunds. Nobody is awake. But CloudSentinel is watching." | Hover mouse over the 4 agent cards and the "$ Saved" tile. |
 | **00:25 - 00:55** | Top bar: Click the **"Demo"** button $\rightarrow$ "Trigger Paraphrase Loop on Beta". | "Beta just hit a failing external API and entered an infinite retry loop. Notice: it paraphrases its prompt every single attempt, so standard keyword matchers fail. But watch CloudSentinel's semantic loop score climb." | Click "Demo" $\rightarrow$ Trigger Beta. Card loop score bar climbs from 0.0 to 0.75. |
-| **00:55 - 01:25** | Beta card turns yellow with **PAUSED** badge. Click Beta card to open `/agents/beta`. Node flow graph shows `lookup_order ↔ retry` in pulsing red. | "In just 3 seconds, CloudSentinel flags the semantic loop, Claude verifies the pattern, and our circuit breaker pauses the container. Crucially: we paused beta, we did not kill it. All state is preserved." | Click into `/agents/beta`. Point to the red pulsing LangGraph cycle. |
+| **00:55 - 01:25** | Beta card turns yellow with **PAUSED** badge. Click Beta card to open `/agents/beta`. Node flow graph shows `lookup_order ↔ retry` in pulsing red. | "In just 3 seconds, CloudSentinel flags the semantic loop, the judge verifies the pattern (the free fallback judge on this hosted demo), and our circuit breaker pauses the container. Crucially: we paused beta, we did not kill it. All state is preserved." | Click into `/agents/beta`. Point to the red pulsing LangGraph cycle. |
 | **01:25 - 01:55** | Scroll down to Beta's **Memory Editor**. Shows `order_4471: "API returned 500, retry until success"`. Click **Apply Suggestion** $\rightarrow$ Click **Save** $\rightarrow$ Click **Resume**. | "Why was beta looping? A bad belief in its memory. With one click, we apply the judge's suggestion: 'order cancelled, skip and proceed'. We save, click Resume, and beta returns to work on probation. We healed the agent." | Click "Apply Suggestion", Click "Save", Click "Resume". Beta badge turns blue (`probation`) then green (`healthy`). |
 | **01:55 - 02:30** | Switch to `/approvals` inbox. A pending card appears: Agent `delta` requested `issue_refund(order_id=4471, amount=50000)`. | "Next: Agent delta encounters a rogue instruction and attempts to issue a 50,000 BDT ($410) refund. Policy rules immediately halt the tool call before execution. We press 'R' to rewrite the amount to 500 BDT, and click Approve." | Click "Rewrite", change 50000 to 500, click "Approve". Card animates away. |
 | **02:30 - 03:00** | Switch to terminal or demo panel: Trigger `gamma token_bomb`. In dashboard, Gamma card flashes red and displays **KILLED**. | "What about massive runaway token attacks? Gamma attempts a token bomb. This doesn't need an expensive LLM judge. Our hard limits terminate the container in under 2 seconds." | Gamma card displays `KILLED (rules:token_rate)`. |

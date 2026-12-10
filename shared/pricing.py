@@ -14,6 +14,9 @@ PRICES_PER_MTOK: dict[str, tuple[float, float]] = {
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-haiku-4-5": (1.00, 5.00),
     "gemini-2.5-flash": (0.30, 2.50),
+    # Gemini 3.8 Flash: introductory list price through 31 Dec 2026; Google doubles it
+    # to (1.50, 7.50) on 1 Jan 2027, so update this row then.
+    "gemini-3.8-flash": (0.75, 3.75),
     "sim": (2.00, 10.00),
     "sim-model": (2.00, 10.00),
 }

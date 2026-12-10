@@ -71,3 +71,41 @@ def test_overloaded_gemini_falls_back_without_waiting(cfg, monkeypatch):
     v = judge.judge(ctx())
     assert v.source == "fallback" and "gemini unavailable" in v.reason
     assert len(calls) == 1
+
+
+def test_gemini_usage_is_priced_and_counts_toward_the_hourly_cap(cfg, monkeypatch):
+    """The Gemini verdict carries its token usage and cost, so the hourly spend cap can trip."""
+    from types import SimpleNamespace
+
+    from brain.tests.test_judge import ctx
+    from shared.pricing import cost_usd
+
+    reply = ('{"action": "PAUSE", "confidence": 0.9, "pattern": "paraphrase_loop", '
+             '"reason": "same intent, new words"}')
+    usage = SimpleNamespace(prompt_token_count=2000, candidates_token_count=100,
+                            thoughts_token_count=400)
+
+    class Models:
+        def generate_content(self, **_):
+            return SimpleNamespace(text=reply, usage_metadata=usage)
+
+    class FakeClient:
+        def __init__(self, **_):
+            self.models = Models()
+
+    genai = types.ModuleType("google.genai")
+    genai.Client = FakeClient
+    google = types.ModuleType("google")
+    google.genai = genai
+    monkeypatch.setitem(sys.modules, "google", google)
+    monkeypatch.setitem(sys.modules, "google.genai", genai)
+
+    judge = Judge(replace(cfg, judge_provider="gemini", gemini_api_key="test-placeholder",
+                          gemini_model="gemini-3.8-flash", judge_max_usd_per_hour=0.002))
+    v = judge.judge(ctx())
+    assert v.source == "gemini"
+    assert (v.input_tokens, v.output_tokens) == (2000, 500)        # thinking tokens count as output
+    expected = cost_usd("gemini-3.8-flash", 2000, 500)
+    assert v.cost_usd == expected and expected > 0.003               # 2000 x $0.75 + 500 x $3.75 per 1M
+    assert judge.spend.spend() == expected
+    assert judge.spend.capped()                                      # a $0.002/hour cap now trips

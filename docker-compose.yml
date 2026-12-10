@@ -36,11 +36,14 @@ services:
     ports: ["6006:6006"]
 
   docker-proxy:
-    # Security lockdown (T4): The brain only needs container lifecycle operations.
-    # Restrict Docker socket access via proxy so only container list/pause/unpause/kill/start
-    # and inspection are permitted (POST=1, CONTAINERS=1, INFO=1; all other permissions 0).
+    # Security lockdown (T4): the brain only talks to Docker through this proxy, and the proxy
+    # only exposes the container endpoints (CONTAINERS=1 with POST=1 allows container
+    # lifecycle calls such as pause/unpause/kill/start; INFO=1 allows the info call; every
+    # other API group stays off). The proxy sits on its own internal network (dockerctl) that
+    # only the brain joins, so the monitored agent containers cannot reach it.
     image: tecnativa/docker-socket-proxy:0.3.0
     container_name: docker-proxy
+    networks: [dockerctl]
     environment:
       CONTAINERS: "1"
       POST: "1"
@@ -50,6 +53,7 @@ services:
 
   brain:
     <<: *app
+    networks: [default, dockerctl]
     command: ["python", "-m", "brain"]
     # DOCKER_HOST points to docker-proxy (T4 lockdown); no raw docker.sock mount.
     # CS_VERDICT_OTLP_ENDPOINT: the brain sends verdict spans to collector (A15).
@@ -106,3 +110,7 @@ services:
 
 volumes:
   csdata:
+
+networks:
+  dockerctl:      # brain <-> docker-proxy only; internal, so it has no route outside and no agent joins it
+    internal: true

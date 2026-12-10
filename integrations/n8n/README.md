@@ -46,7 +46,7 @@ fixed project name and the same environment variables as above:
 docker compose -p fj6-slack-test -f integrations/n8n/docker-compose.n8n.yml up -d
 docker run -d --rm --name fj6-webhook-filter --network fj6-slack-test_default \
   --entrypoint node -v "$(pwd)/integrations/n8n/webhook-filter.cjs:/tmp/webhook-filter.cjs:ro" \
-  n8nio/n8n:1.110.1 /tmp/webhook-filter.cjs
+  n8nio/n8n:1.123.106 /tmp/webhook-filter.cjs
 docker run -d --rm --name fj6-cloudflared --network fj6-slack-test_default \
   cloudflare/cloudflared:latest tunnel --no-autoupdate --url http://fj6-webhook-filter:5679
 docker logs fj6-cloudflared

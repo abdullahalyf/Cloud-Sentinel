@@ -1,5 +1,7 @@
 # Submission-ready report: CloudSentinel · Team HECTORS
 
+> **Historical snapshot (20 Nov 2026).** Some numbers below were later superseded. As of 10 Dec 2026 (commit `2ae0b16`): the MCP server has **18** tools; Python tests are **1783 passed, 13 skipped** and the web suite **144 passed**; 1,000-agent tick p95 is **129 ms** (12.9% of the tick); the hosted live demo uses the **deterministic fallback judge**, not Gemini; the default Gemini model is `gemini-3.8-flash`.
+
 Branch: `taseen/submission-ready` (based on `taseen/t4-docker-proxy`, which already contains the latest upstream `main`, `c9cbc4b`).
 Date: 20 Nov 2026. Deadline: 11:59 PM Bangladesh time.
 
