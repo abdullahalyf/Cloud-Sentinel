@@ -1,0 +1,28 @@
+{
+  "phase": "waking",
+  "sourceSha": "8cf63f7acf9fb07dbbda4e8592a683cb0fb1089e",
+  "healthResponses": [
+    {
+      "status": 502,
+      "time": "2026-12-08T18:01:04.173Z"
+    }
+  ],
+  "runnerSha256": "66e2a8af80621c94dbfb9b8f462a134b21e9780a02b5acfd5fc5375abe7dfe38",
+  "rows": [
+    {
+      "id": "DQA-13",
+      "area": "Waking-up message (real API unavailable)",
+      "expected": "First load shows waking message during first minute rather than normal error banner",
+      "actual": "Real backend stopped; Waking up the demo server (up to ~1 min)… visible; connection-lost banner absent",
+      "status": "PASS",
+      "startedAt": "2026-12-08T18:01:03.853Z",
+      "completedAt": "2026-12-08T18:01:04.323Z",
+      "elapsedSeconds": 0.47,
+      "owner": "None",
+      "screenshot": "C:\\Users\\AMT\\AppData\\Local\\Temp\\cloudsentinel-final-retest-pp46d82v\\waking-DQA-13.png"
+    }
+  ],
+  "consoleErrors": [],
+  "apiEvidence": {},
+  "requestCount": 2
+}

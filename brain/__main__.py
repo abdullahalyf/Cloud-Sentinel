@@ -26,6 +26,8 @@ from brain.sharding import Shard, worker_id_from_env
 from shared.config import settings
 from shared.store import get_store
 
+log = logging.getLogger("brain")
+
 
 def build_executor(kind: str, store, args):
     if kind == "fake":

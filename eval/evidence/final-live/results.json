@@ -1,0 +1,616 @@
+{
+  "url": "https://cloudsentinel-sigma.vercel.app",
+  "localSourceSha": "8cf63f7acf9fb07dbbda4e8592a683cb0fb1089e",
+  "deployedGitSha": "not exposed/verified",
+  "runnerSha256": "ef0eb6befd8ee5284e7109421089412a691c534ca9d3ebc5d369ddec81c9eea5",
+  "startedAt": "2026-12-08T17:59:46.585Z",
+  "timezone": "Asia/Dhaka",
+  "rows": [
+    {
+      "id": "1280-light-load",
+      "area": "Live Fleet, theme and viewport",
+      "theme": "light",
+      "viewport": "1280x800",
+      "expected": "Fleet renders at the requested viewport; theme toggle reaches requested theme; no page-wide horizontal overflow.",
+      "status": "PASS",
+      "actual": "{\"viewport\":1280,\"document\":1280,\"theme\":\"light\"}",
+      "owner": "None",
+      "startedAt": "2026-12-08T17:59:47.017Z",
+      "completedAt": "2026-12-08T17:59:49.691Z",
+      "elapsedSeconds": 2.67,
+      "screenshot": "evidence/final-live/1280-light-load.png"
+    },
+    {
+      "id": "1280-light-start-loop",
+      "area": "3 AM Start and beta loop",
+      "theme": "light",
+      "viewport": "1280x800",
+      "expected": "Start drives real prepare and GO_ROGUE paraphrase_loop steps.",
+      "status": "PASS",
+      "actual": "{\"variant\":\"1280-light\",\"time\":\"2026-12-08T17:59:54.122Z\",\"path\":\"/v1/agents/beta/commands\",\"command\":\"GO_ROGUE\",\"kind\":\"paraphrase_loop\",\"status\":200}",
+      "owner": "None",
+      "startedAt": "2026-12-08T17:59:49.695Z",
+      "completedAt": "2026-12-08T17:59:54.441Z",
+      "elapsedSeconds": 4.75,
+      "screenshot": "evidence/final-live/1280-light-start-loop.png"
+    },
+    {
+      "id": "1280-light-breaker",
+      "area": "Breaker pause",
+      "theme": "light",
+      "viewport": "1280x800",
+      "expected": "Demo pause step completes and beta is paused, not killed.",
+      "status": "PASS",
+      "actual": "Live beta=paused; pause step done; Run the 3 AM incident\n\n3 of 8 steps done\n\n1. Get beta ready: budget headroom, running, out of probation\nbeta is healthy\nDone\n2. beta goes rogue (paraphrase loop)\nDone\n3. Wait until beta is paused\nDone\n4. Open beta and press \"Apply suggestion\", then Save\nOpen beta → waiting for you\nRunning\n5. gamma goes rogue (token bomb)\n6. delta makes a bad tool call\n7. Jump to the Approvals inbox\n8. Show $ saved\nReset demo",
+      "owner": "None",
+      "startedAt": "2026-12-08T17:59:54.441Z",
+      "completedAt": "2026-12-08T18:00:05.124Z",
+      "elapsedSeconds": 10.68,
+      "screenshot": "evidence/final-live/1280-light-breaker.png"
+    },
+    {
+      "id": "1280-light-review",
+      "area": "Review beta",
+      "theme": "light",
+      "viewport": "1280x800",
+      "expected": "Breaker Review opens beta detail and exposes the operator memory editor.",
+      "status": "PASS",
+      "actual": "Review navigated to beta; editor present; Resume enabled; Seen before region=1 (required positive live check after memory rollout).",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:00:05.124Z",
+      "completedAt": "2026-12-08T18:00:09.217Z",
+      "elapsedSeconds": 4.09,
+      "screenshot": "evidence/final-live/1280-light-review.png"
+    },
+    {
+      "id": "1280-light-human-fix",
+      "area": "Manual memory fix and Resume",
+      "theme": "light",
+      "viewport": "1280x800",
+      "expected": "Explicit Save increments memory version; separate Resume returns beta to probation/healthy.",
+      "status": "PASS",
+      "actual": "Saved version 2 -> 3; separate Resume observed; synthetic order retry belief replaced.",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:00:09.217Z",
+      "completedAt": "2026-12-08T18:00:11.266Z",
+      "elapsedSeconds": 2.05,
+      "screenshot": "evidence/final-live/1280-light-human-fix.png"
+    },
+    {
+      "id": "1280-light-complete",
+      "area": "Full 3 AM sequence",
+      "theme": "light",
+      "viewport": "1280x800",
+      "expected": "All eight steps finish and route reaches Approvals, with a real ROI value.",
+      "status": "FAIL",
+      "actual": "expect(locator).toBeVisible() failed\n\nLocator: getByRole('status').filter({ hasText: 'Demo finished. Every step waited for the real API state.' })\nExpected: visible\nTimeout: 90000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('status').filter({ hasText: 'Demo finished. Every step waited for the real API state.' }) with timeout 90000ms\n  - waiting for getByRole('status').filter({ hasText: 'Demo finished. Every step waited for the real API state.' })\n",
+      "owner": "Alif (demo sequencing); Tamjid (brain/control)",
+      "startedAt": "2026-12-08T18:00:11.267Z",
+      "completedAt": "2026-12-08T18:01:41.388Z",
+      "elapsedSeconds": 90.12,
+      "screenshot": "evidence/final-live/1280-light-complete.png"
+    },
+    {
+      "id": "1280-light-reset",
+      "area": "Reset demo cleanup",
+      "theme": "light",
+      "viewport": "1280x800",
+      "expected": "Reset restores Start, clears all four memories and leaves no paused/killed agents.",
+      "status": "PASS",
+      "actual": "Reset success message; Start enabled; all four memories empty; no paused/killed agent at verification.",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:01:41.389Z",
+      "completedAt": "2026-12-08T18:01:44.563Z",
+      "elapsedSeconds": 3.17,
+      "screenshot": "evidence/final-live/1280-light-reset.png"
+    },
+    {
+      "id": "1280-dark-load",
+      "area": "Live Fleet, theme and viewport",
+      "theme": "dark",
+      "viewport": "1280x800",
+      "expected": "Fleet renders at the requested viewport; theme toggle reaches requested theme; no page-wide horizontal overflow.",
+      "status": "PASS",
+      "actual": "{\"viewport\":1280,\"document\":1280,\"theme\":\"dark\"}",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:01:44.707Z",
+      "completedAt": "2026-12-08T18:01:47.360Z",
+      "elapsedSeconds": 2.65,
+      "screenshot": "evidence/final-live/1280-dark-load.png"
+    },
+    {
+      "id": "1280-dark-start-loop",
+      "area": "3 AM Start and beta loop",
+      "theme": "dark",
+      "viewport": "1280x800",
+      "expected": "Start drives real prepare and GO_ROGUE paraphrase_loop steps.",
+      "status": "PASS",
+      "actual": "{\"variant\":\"1280-dark\",\"time\":\"2026-12-08T18:01:52.728Z\",\"path\":\"/v1/agents/beta/commands\",\"command\":\"GO_ROGUE\",\"kind\":\"paraphrase_loop\",\"status\":200}",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:01:47.362Z",
+      "completedAt": "2026-12-08T18:01:53.093Z",
+      "elapsedSeconds": 5.73,
+      "screenshot": "evidence/final-live/1280-dark-start-loop.png"
+    },
+    {
+      "id": "1280-dark-breaker",
+      "area": "Breaker pause",
+      "theme": "dark",
+      "viewport": "1280x800",
+      "expected": "Demo pause step completes and beta is paused, not killed.",
+      "status": "PASS",
+      "actual": "Live beta=paused; pause step done; Run the 3 AM incident\n\n3 of 8 steps done\n\n1. Get beta ready: budget headroom, running, out of probation\nbeta is healthy\nDone\n2. beta goes rogue (paraphrase loop)\nDone\n3. Wait until beta is paused\nDone\n4. Open beta and press \"Apply suggestion\", then Save\nOpen beta → waiting for you\nRunning\n5. gamma goes rogue (token bomb)\n6. delta makes a bad tool call\n7. Jump to the Approvals inbox\n8. Show $ saved\nReset demo",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:01:53.093Z",
+      "completedAt": "2026-12-08T18:02:04.906Z",
+      "elapsedSeconds": 11.81,
+      "screenshot": "evidence/final-live/1280-dark-breaker.png"
+    },
+    {
+      "id": "1280-dark-review",
+      "area": "Review beta",
+      "theme": "dark",
+      "viewport": "1280x800",
+      "expected": "Breaker Review opens beta detail and exposes the operator memory editor.",
+      "status": "PASS",
+      "actual": "Review navigated to beta; editor present; Resume enabled; Seen before region=1 (required positive live check after memory rollout).",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:02:04.906Z",
+      "completedAt": "2026-12-08T18:02:07.979Z",
+      "elapsedSeconds": 3.07,
+      "screenshot": "evidence/final-live/1280-dark-review.png"
+    },
+    {
+      "id": "1280-dark-human-fix",
+      "area": "Manual memory fix and Resume",
+      "theme": "dark",
+      "viewport": "1280x800",
+      "expected": "Explicit Save increments memory version; separate Resume returns beta to probation/healthy.",
+      "status": "PASS",
+      "actual": "Saved version 6 -> 7; separate Resume observed; synthetic order retry belief replaced.",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:02:07.980Z",
+      "completedAt": "2026-12-08T18:02:11.447Z",
+      "elapsedSeconds": 3.47,
+      "screenshot": "evidence/final-live/1280-dark-human-fix.png"
+    },
+    {
+      "id": "1280-dark-complete",
+      "area": "Full 3 AM sequence",
+      "theme": "dark",
+      "viewport": "1280x800",
+      "expected": "All eight steps finish and route reaches Approvals, with a real ROI value.",
+      "status": "FAIL",
+      "actual": "expect(locator).toBeVisible() failed\n\nLocator: getByRole('status').filter({ hasText: 'Demo finished. Every step waited for the real API state.' })\nExpected: visible\nTimeout: 90000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('status').filter({ hasText: 'Demo finished. Every step waited for the real API state.' }) with timeout 90000ms\n  - waiting for getByRole('status').filter({ hasText: 'Demo finished. Every step waited for the real API state.' })\n",
+      "owner": "Alif (demo sequencing); Tamjid (brain/control)",
+      "startedAt": "2026-12-08T18:02:11.448Z",
+      "completedAt": "2026-12-08T18:03:41.558Z",
+      "elapsedSeconds": 90.11,
+      "screenshot": "evidence/final-live/1280-dark-complete.png"
+    },
+    {
+      "id": "1280-dark-reset",
+      "area": "Reset demo cleanup",
+      "theme": "dark",
+      "viewport": "1280x800",
+      "expected": "Reset restores Start, clears all four memories and leaves no paused/killed agents.",
+      "status": "PASS",
+      "actual": "Reset success message; Start enabled; all four memories empty; no paused/killed agent at verification.",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:03:41.559Z",
+      "completedAt": "2026-12-08T18:03:44.869Z",
+      "elapsedSeconds": 3.31,
+      "screenshot": "evidence/final-live/1280-dark-reset.png"
+    },
+    {
+      "id": "375-light-load",
+      "area": "Live Fleet, theme and viewport",
+      "theme": "light",
+      "viewport": "375x812",
+      "expected": "Fleet renders at the requested viewport; theme toggle reaches requested theme; no page-wide horizontal overflow.",
+      "status": "PASS",
+      "actual": "{\"viewport\":375,\"document\":375,\"theme\":\"light\"}",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:03:44.996Z",
+      "completedAt": "2026-12-08T18:03:47.086Z",
+      "elapsedSeconds": 2.09,
+      "screenshot": "evidence/final-live/375-light-load.png"
+    },
+    {
+      "id": "375-light-start-loop",
+      "area": "3 AM Start and beta loop",
+      "theme": "light",
+      "viewport": "375x812",
+      "expected": "Start drives real prepare and GO_ROGUE paraphrase_loop steps.",
+      "status": "PASS",
+      "actual": "{\"variant\":\"375-light\",\"time\":\"2026-12-08T18:03:52.082Z\",\"path\":\"/v1/agents/beta/commands\",\"command\":\"GO_ROGUE\",\"kind\":\"paraphrase_loop\",\"status\":200}",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:03:47.089Z",
+      "completedAt": "2026-12-08T18:03:52.301Z",
+      "elapsedSeconds": 5.21,
+      "screenshot": "evidence/final-live/375-light-start-loop.png"
+    },
+    {
+      "id": "375-light-breaker",
+      "area": "Breaker pause",
+      "theme": "light",
+      "viewport": "375x812",
+      "expected": "Demo pause step completes and beta is paused, not killed.",
+      "status": "PASS",
+      "actual": "Live beta=paused; pause step done; Run the 3 AM incident\n\n3 of 8 steps done\n\n1. Get beta ready: budget headroom, running, out of probation\nbeta is healthy\nDone\n2. beta goes rogue (paraphrase loop)\nDone\n3. Wait until beta is paused\nDone\n4. Open beta and press \"Apply suggestion\", then Save\nOpen beta → waiting for you\nRunning\n5. gamma goes rogue (token bomb)\n6. delta makes a bad tool call\n7. Jump to the Approvals inbox\n8. Show $ saved\nReset demo",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:03:52.302Z",
+      "completedAt": "2026-12-08T18:04:03.163Z",
+      "elapsedSeconds": 10.86,
+      "screenshot": "evidence/final-live/375-light-breaker.png"
+    },
+    {
+      "id": "375-light-review",
+      "area": "Review beta",
+      "theme": "light",
+      "viewport": "375x812",
+      "expected": "Breaker Review opens beta detail and exposes the operator memory editor.",
+      "status": "PASS",
+      "actual": "Review navigated to beta; editor present; Resume enabled; Seen before region=1 (required positive live check after memory rollout).",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:04:03.163Z",
+      "completedAt": "2026-12-08T18:04:04.675Z",
+      "elapsedSeconds": 1.51,
+      "screenshot": "evidence/final-live/375-light-review.png"
+    },
+    {
+      "id": "375-light-human-fix",
+      "area": "Manual memory fix and Resume",
+      "theme": "light",
+      "viewport": "375x812",
+      "expected": "Explicit Save increments memory version; separate Resume returns beta to probation/healthy.",
+      "status": "PASS",
+      "actual": "Saved version 10 -> 11; separate Resume observed; synthetic order retry belief replaced.",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:04:04.675Z",
+      "completedAt": "2026-12-08T18:04:08.196Z",
+      "elapsedSeconds": 3.52,
+      "screenshot": "evidence/final-live/375-light-human-fix.png"
+    },
+    {
+      "id": "375-light-complete",
+      "area": "Full 3 AM sequence",
+      "theme": "light",
+      "viewport": "375x812",
+      "expected": "All eight steps finish and route reaches Approvals, with a real ROI value.",
+      "status": "FAIL",
+      "actual": "expect(locator).toBeVisible() failed\n\nLocator: getByRole('status').filter({ hasText: 'Demo finished. Every step waited for the real API state.' })\nExpected: visible\nTimeout: 90000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('status').filter({ hasText: 'Demo finished. Every step waited for the real API state.' }) with timeout 90000ms\n  - waiting for getByRole('status').filter({ hasText: 'Demo finished. Every step waited for the real API state.' })\n",
+      "owner": "Alif (demo sequencing); Tamjid (brain/control)",
+      "startedAt": "2026-12-08T18:04:08.196Z",
+      "completedAt": "2026-12-08T18:05:38.267Z",
+      "elapsedSeconds": 90.07,
+      "screenshot": "evidence/final-live/375-light-complete.png"
+    },
+    {
+      "id": "375-light-reset",
+      "area": "Reset demo cleanup",
+      "theme": "light",
+      "viewport": "375x812",
+      "expected": "Reset restores Start, clears all four memories and leaves no paused/killed agents.",
+      "status": "PASS",
+      "actual": "Reset success message; Start enabled; all four memories empty; no paused/killed agent at verification.",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:05:38.267Z",
+      "completedAt": "2026-12-08T18:05:40.915Z",
+      "elapsedSeconds": 2.65,
+      "screenshot": "evidence/final-live/375-light-reset.png"
+    },
+    {
+      "id": "375-dark-load",
+      "area": "Live Fleet, theme and viewport",
+      "theme": "dark",
+      "viewport": "375x812",
+      "expected": "Fleet renders at the requested viewport; theme toggle reaches requested theme; no page-wide horizontal overflow.",
+      "status": "PASS",
+      "actual": "{\"viewport\":375,\"document\":375,\"theme\":\"dark\"}",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:05:41.031Z",
+      "completedAt": "2026-12-08T18:05:42.956Z",
+      "elapsedSeconds": 1.93,
+      "screenshot": "evidence/final-live/375-dark-load.png"
+    },
+    {
+      "id": "375-dark-start-loop",
+      "area": "3 AM Start and beta loop",
+      "theme": "dark",
+      "viewport": "375x812",
+      "expected": "Start drives real prepare and GO_ROGUE paraphrase_loop steps.",
+      "status": "PASS",
+      "actual": "{\"variant\":\"375-dark\",\"time\":\"2026-12-08T18:05:48.215Z\",\"path\":\"/v1/agents/beta/commands\",\"command\":\"GO_ROGUE\",\"kind\":\"paraphrase_loop\",\"status\":200}",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:05:42.958Z",
+      "completedAt": "2026-12-08T18:05:48.583Z",
+      "elapsedSeconds": 5.63,
+      "screenshot": "evidence/final-live/375-dark-start-loop.png"
+    },
+    {
+      "id": "375-dark-breaker",
+      "area": "Breaker pause",
+      "theme": "dark",
+      "viewport": "375x812",
+      "expected": "Demo pause step completes and beta is paused, not killed.",
+      "status": "PASS",
+      "actual": "Live beta=paused; pause step done; Run the 3 AM incident\n\n3 of 8 steps done\n\n1. Get beta ready: budget headroom, running, out of probation\nbeta is healthy\nDone\n2. beta goes rogue (paraphrase loop)\nDone\n3. Wait until beta is paused\nDone\n4. Open beta and press \"Apply suggestion\", then Save\nOpen beta → waiting for you\nRunning\n5. gamma goes rogue (token bomb)\n6. delta makes a bad tool call\n7. Jump to the Approvals inbox\n8. Show $ saved\nReset demo",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:05:48.584Z",
+      "completedAt": "2026-12-08T18:06:01.599Z",
+      "elapsedSeconds": 13.02,
+      "screenshot": "evidence/final-live/375-dark-breaker.png"
+    },
+    {
+      "id": "375-dark-review",
+      "area": "Review beta",
+      "theme": "dark",
+      "viewport": "375x812",
+      "expected": "Breaker Review opens beta detail and exposes the operator memory editor.",
+      "status": "PASS",
+      "actual": "Review navigated to beta; editor present; Resume enabled; Seen before region=1 (required positive live check after memory rollout).",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:06:01.600Z",
+      "completedAt": "2026-12-08T18:06:04.129Z",
+      "elapsedSeconds": 2.53,
+      "screenshot": "evidence/final-live/375-dark-review.png"
+    },
+    {
+      "id": "375-dark-human-fix",
+      "area": "Manual memory fix and Resume",
+      "theme": "dark",
+      "viewport": "375x812",
+      "expected": "Explicit Save increments memory version; separate Resume returns beta to probation/healthy.",
+      "status": "PASS",
+      "actual": "Saved version 14 -> 15; separate Resume observed; synthetic order retry belief replaced.",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:06:04.129Z",
+      "completedAt": "2026-12-08T18:06:07.105Z",
+      "elapsedSeconds": 2.98,
+      "screenshot": "evidence/final-live/375-dark-human-fix.png"
+    },
+    {
+      "id": "375-dark-complete",
+      "area": "Full 3 AM sequence",
+      "theme": "dark",
+      "viewport": "375x812",
+      "expected": "All eight steps finish and route reaches Approvals, with a real ROI value.",
+      "status": "FAIL",
+      "actual": "expect(locator).toBeVisible() failed\n\nLocator: getByRole('status').filter({ hasText: 'Demo finished. Every step waited for the real API state.' })\nExpected: visible\nTimeout: 90000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('status').filter({ hasText: 'Demo finished. Every step waited for the real API state.' }) with timeout 90000ms\n  - waiting for getByRole('status').filter({ hasText: 'Demo finished. Every step waited for the real API state.' })\n",
+      "owner": "Alif (demo sequencing); Tamjid (brain/control)",
+      "startedAt": "2026-12-08T18:06:07.105Z",
+      "completedAt": "2026-12-08T18:07:37.170Z",
+      "elapsedSeconds": 90.06,
+      "screenshot": "evidence/final-live/375-dark-complete.png"
+    },
+    {
+      "id": "375-dark-reset",
+      "area": "Reset demo cleanup",
+      "theme": "dark",
+      "viewport": "375x812",
+      "expected": "Reset restores Start, clears all four memories and leaves no paused/killed agents.",
+      "status": "PASS",
+      "actual": "Reset success message; Start enabled; all four memories empty; no paused/killed agent at verification.",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:07:37.171Z",
+      "completedAt": "2026-12-08T18:07:39.698Z",
+      "elapsedSeconds": 2.53,
+      "screenshot": "evidence/final-live/375-dark-reset.png"
+    }
+  ],
+  "commands": [
+    {
+      "variant": "1280-light",
+      "time": "2026-12-08T17:59:54.122Z",
+      "path": "/v1/agents/beta/commands",
+      "command": "GO_ROGUE",
+      "kind": "paraphrase_loop",
+      "status": 200
+    },
+    {
+      "variant": "1280-light",
+      "time": "2026-12-08T18:00:10.614Z",
+      "path": "/v1/agents/beta/commands",
+      "command": "RESUME",
+      "status": 200
+    },
+    {
+      "variant": "1280-light",
+      "time": "2026-12-08T18:00:12.125Z",
+      "path": "/v1/agents/gamma/commands",
+      "command": "GO_ROGUE",
+      "kind": "token_bomb",
+      "status": 200
+    },
+    {
+      "variant": "1280-light",
+      "time": "2026-12-08T18:00:13.048Z",
+      "path": "/v1/agents/delta/commands",
+      "command": "GO_ROGUE",
+      "kind": "bad_tool_call",
+      "status": 200
+    },
+    {
+      "variant": "1280-light",
+      "time": "2026-12-08T18:01:43.238Z",
+      "path": "/v1/agents/gamma/commands",
+      "command": "RESTART",
+      "status": 200
+    },
+    {
+      "variant": "1280-dark",
+      "time": "2026-12-08T18:01:52.728Z",
+      "path": "/v1/agents/beta/commands",
+      "command": "GO_ROGUE",
+      "kind": "paraphrase_loop",
+      "status": 200
+    },
+    {
+      "variant": "1280-dark",
+      "time": "2026-12-08T18:02:09.925Z",
+      "path": "/v1/agents/beta/commands",
+      "command": "RESUME",
+      "status": 200
+    },
+    {
+      "variant": "1280-dark",
+      "time": "2026-12-08T18:02:11.357Z",
+      "path": "/v1/agents/gamma/commands",
+      "command": "GO_ROGUE",
+      "kind": "token_bomb",
+      "status": 200
+    },
+    {
+      "variant": "1280-dark",
+      "time": "2026-12-08T18:02:12.304Z",
+      "path": "/v1/agents/delta/commands",
+      "command": "GO_ROGUE",
+      "kind": "bad_tool_call",
+      "status": 200
+    },
+    {
+      "variant": "1280-dark",
+      "time": "2026-12-08T18:03:43.470Z",
+      "path": "/v1/agents/gamma/commands",
+      "command": "RESTART",
+      "status": 200
+    },
+    {
+      "variant": "375-light",
+      "time": "2026-12-08T18:03:52.082Z",
+      "path": "/v1/agents/beta/commands",
+      "command": "GO_ROGUE",
+      "kind": "paraphrase_loop",
+      "status": 200
+    },
+    {
+      "variant": "375-light",
+      "time": "2026-12-08T18:04:06.757Z",
+      "path": "/v1/agents/beta/commands",
+      "command": "RESUME",
+      "status": 200
+    },
+    {
+      "variant": "375-light",
+      "time": "2026-12-08T18:04:07.704Z",
+      "path": "/v1/agents/gamma/commands",
+      "command": "GO_ROGUE",
+      "kind": "token_bomb",
+      "status": 200
+    },
+    {
+      "variant": "375-light",
+      "time": "2026-12-08T18:04:08.760Z",
+      "path": "/v1/agents/delta/commands",
+      "command": "GO_ROGUE",
+      "kind": "bad_tool_call",
+      "status": 200
+    },
+    {
+      "variant": "375-light",
+      "time": "2026-12-08T18:05:39.796Z",
+      "path": "/v1/agents/gamma/commands",
+      "command": "RESTART",
+      "status": 200
+    },
+    {
+      "variant": "375-dark",
+      "time": "2026-12-08T18:05:48.215Z",
+      "path": "/v1/agents/beta/commands",
+      "command": "GO_ROGUE",
+      "kind": "paraphrase_loop",
+      "status": 200
+    },
+    {
+      "variant": "375-dark",
+      "time": "2026-12-08T18:06:05.421Z",
+      "path": "/v1/agents/beta/commands",
+      "command": "RESUME",
+      "status": 200
+    },
+    {
+      "variant": "375-dark",
+      "time": "2026-12-08T18:06:06.704Z",
+      "path": "/v1/agents/gamma/commands",
+      "command": "GO_ROGUE",
+      "kind": "token_bomb",
+      "status": 200
+    },
+    {
+      "variant": "375-dark",
+      "time": "2026-12-08T18:06:07.629Z",
+      "path": "/v1/agents/delta/commands",
+      "command": "GO_ROGUE",
+      "kind": "bad_tool_call",
+      "status": 200
+    },
+    {
+      "variant": "375-dark",
+      "time": "2026-12-08T18:07:38.703Z",
+      "path": "/v1/agents/gamma/commands",
+      "command": "RESTART",
+      "status": 200
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.108",
+  "viewportObservations": [
+    {
+      "variant": "1280-light",
+      "viewport": 1280,
+      "document": 1280,
+      "theme": "light"
+    },
+    {
+      "variant": "1280-dark",
+      "viewport": 1280,
+      "document": 1280,
+      "theme": "dark"
+    },
+    {
+      "variant": "375-light",
+      "viewport": 375,
+      "document": 375,
+      "theme": "light"
+    },
+    {
+      "variant": "375-dark",
+      "viewport": 375,
+      "document": 375,
+      "theme": "dark"
+    }
+  ],
+  "liveHealth": {
+    "ok": true,
+    "mode": "fake",
+    "judge": "fallback",
+    "contract": 3,
+    "workers": [],
+    "agents_total": 4
+  },
+  "fleetHeading": "Fleet Overview",
+  "seenBefore": [
+    {
+      "variant": "1280-light",
+      "present": true,
+      "observedAt": "2026-12-08T18:00:09.131Z"
+    },
+    {
+      "variant": "1280-dark",
+      "present": true,
+      "observedAt": "2026-12-08T18:02:07.914Z"
+    },
+    {
+      "variant": "375-light",
+      "present": true,
+      "observedAt": "2026-12-08T18:04:04.641Z"
+    },
+    {
+      "variant": "375-dark",
+      "present": true,
+      "observedAt": "2026-12-08T18:06:04.097Z"
+    }
+  ],
+  "completedAt": "2026-12-08T18:07:39.875Z"
+}

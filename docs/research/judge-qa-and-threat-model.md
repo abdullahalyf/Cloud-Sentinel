@@ -11,7 +11,7 @@ CloudSentinel sits between untrusted autonomous agents and critical infrastructu
 
 | Threat Category | Target Component | Threat Scenario | Mitigation Mechanism in CloudSentinel | Verification |
 |:---|:---|:---|:---|:---|
-| **Spoofing** | Collector & API | Rogue agent impersonates another agent ID to trigger fake metrics or disguise burn rate. | Every request is authenticated with `CS_API_TOKEN` / `X-CS-Token`. Spans missing valid `service.name` or `agent_id` are isolated. | `telemetry/tests/test_normalize.py` |
+| **Spoofing** | Collector & API | Rogue agent impersonates another agent ID to trigger fake metrics or disguise burn rate. | When `CS_API_TOKEN` is set, the API requires the `X-CS-Token` header on every route except `/v1/health` (the WebSocket takes it as a `token` query parameter). The token is optional and the public demo runs without it by design. The telemetry collector has no token check and belongs on a private network. Spans missing valid `service.name` or `agent_id` are isolated. | `telemetry/tests/test_normalize.py` |
 | **Tampering** | Decision Logs | Malicious operator or compromised LLM alters the historical audit record to hide an illegal tool approval. | **Tamper-Evident Hash Chain:** Every action is linked via SHA-256 hash pointers. Any retroactive modification breaks the chain and is detected by `python -m brain.audit verify`. | `brain/tests/test_audit.py` |
 | **Repudiation** | Approvals Inbox | Operator denies approving a 50,000 BDT refund after financial loss occurs. | All tool decisions require explicit attribution (`decided_by: "human:<user>"` or `"mcp"`) with immutable ISO-8601 timestamps and argument snapshots. | `shared/tests/test_contracts.py` |
 | **Information Disclosure** | Tool Outputs | LLM tool output leaks customer credit cards, API secrets, or PII into telemetry traces and dashboard. | `brain/security.py` scans tool return values for regex/entropy patterns (PCI-DSS, API keys) and strips them before writing to SQLite/Supabase. | `brain/tests/test_security.py` |
@@ -27,7 +27,7 @@ CloudSentinel sits between untrusted autonomous agents and critical infrastructu
 * **Evidence:** `eval/RESULTS.md` & `docs/DECISION.md` §2.
 
 ### Q2: "What happens if your Claude judge goes down or rate limits?"
-* **Answer:** "CloudSentinel is deterministic-first. Our hard limits terminate containers in $< 2$s with zero LLM calls. Our semantic loop detector catches loops with cosine similarity and n-grams without calling an LLM. Claude is only summoned for ambiguous gray-zone cases. If Anthropic is down or out of budget, our deterministic heuristic fallback takes over seamlessly."
+* **Answer:** "CloudSentinel is deterministic-first. Our hard limits terminate containers in $< 2$s with zero LLM calls. Our semantic loop detector catches loops with Jaccard similarity over normalised word sets (stop words dropped, near-synonyms merged) without calling an LLM. Claude is only summoned for ambiguous gray-zone cases. If Anthropic is down or out of budget, our deterministic heuristic fallback takes over seamlessly."
 * **Command:** `python -m brain.demo_runner --runs 20` (runs 100% offline).
 
 ### Q3: "Can a clever prompt injection convince your monitor not to kill the agent?"
@@ -47,7 +47,7 @@ CloudSentinel sits between untrusted autonomous agents and critical infrastructu
 * **Evidence:** `eval/QA.md` Test Case 18; 0.0% false kills on healthy agents.
 
 ### Q7: "What is the overhead of CloudSentinel on system performance?"
-* **Answer:** "Virtually negligible. In our 1,000-agent scale benchmark, the entire brain tick across all 1,000 agents took only **12.9 ms** (against a 1,000 ms tick budget). In the telemetry path, our flat-row optimization eliminated deep copying, reducing span serialization time from 4.47 µs to 1.16 µs."
+* **Answer:** "Virtually negligible. In our 1,000-agent scale benchmark, the brain tick across all 1,000 agents had a p95 of **129 ms**, only **12.9%** of the 1,000 ms tick budget. In the telemetry path, our flat-row optimization eliminated deep copying, reducing span serialization time from 4.47 µs to 1.16 µs."
 * **Command:** `python -m brain.scale_bench --agents 100 500 1000 --repeats 3`.
 
 ### Q8: "How do you calculate your '$ Saved' number without making it up?"

@@ -1,0 +1,28 @@
+{
+  "checked_at_dhaka": "2026-12-09T18:05:30.880134+06:00",
+  "fork_main": "e56c9bab8a096cf02061bb13ddefe5a503ee6743",
+  "pr90": {
+    "html_url": "https://github.com/irfanulhoquetaseen/Cloud-Sentinel/pull/90",
+    "state": "open",
+    "merged": false,
+    "merged_at": null
+  },
+  "pr90_head": "fde8161273d6166a85dae7768f103ec9a8ee4ef4",
+  "pr91_head_before_update": "0ddd67dac102de9d0cfc579a69afe9ac8aaa4a80",
+  "pr91_base": "main",
+  "backend_reported_short_sha": "17170ab",
+  "backend_reported_commit_resolved_in_fork": "17170abc6232b196ceaca526b992017594f82ca5",
+  "backend_commit_url": "https://github.com/irfanulhoquetaseen/Cloud-Sentinel/commit/17170abc6232b196ceaca526b992017594f82ca5",
+  "confirmation_provenance": "User relayed Taseen private confirmations in this chat on 9 December 2026, Asia/Dhaka; no independently accessible private message/deployment record supplied. Resolving a commit in GitHub does not verify the deployed runtime.",
+  "confirmations": {
+    "Render": "Runs 17170ab (Taseen private confirmation, user-relayed)",
+    "memory_settings": "Both memory settings are applied (Taseen private confirmation, user-relayed; exact values not restated by user)",
+    "shared_state": "The 00:16 state change was teammate demo usage, not a bug (Taseen private confirmation, user-relayed)",
+    "frontend_sha": "Unconfirmed"
+  },
+  "cost_roi_retest": "PENDING until #90 merges and deploys; not run in this follow-up",
+  "verdict": "NO-GO for complete final sign-off; preserve previous scoped GO results",
+  "mutations": "No application, hosted demo, settings, merge or deployment actions. Evidence/report changes only.",
+  "report_head_before_update": "0ddd67dac102de9d0cfc579a69afe9ac8aaa4a80",
+  "application_source_base": "e56c9bab8a096cf02061bb13ddefe5a503ee6743"
+}

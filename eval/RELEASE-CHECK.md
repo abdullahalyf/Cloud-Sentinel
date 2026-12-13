@@ -1,3 +1,11 @@
+# Current release verdict — 10 December 2026 (Asia/Dhaka)
+
+**Final verdict: GO for the evaluated CloudSentinel release/demo scope.** Taseen has confirmed production frontend SHA **`923929b6d99b16ba3c8102f12538db1b4bbb0ab9`** and deployments of **`119772ade8dd8b385febdd092dfe0c75163780d6`** / **`923929b6d99b16ba3c8102f12538db1b4bbb0ab9`**, as relayed by the user in this chat on 10 December 2026. This owner confirmation closes the last frontend-provenance gate from the 9 December retest. It is not a claim of independently inspected Vercel runtime metadata.
+
+The dated final-GO handoff at the end of this file records provenance, retained test evidence, validation and current authorization. All earlier reports below remain historical, including their then-correct NO-GO/unverified-SHA and no-merge statements. No new hosted behavior, model measurement or deployment is claimed. Current task: documentation-only `orin/final-go` PR to fork main; **no merge, direct main push or deployment**.
+
+---
+
 # OR-4 and OR-5 report integration
 
 Updated 2026-12-08T21:07:44+06:00 (Asia/Dhaka) on `orin/live-check` for PR #80. The user authorized ordered merge commits for #73, #76, #77 and #80 into Taseen's fork, with five green checks and teammate approval. #73, #76 and #77 are merged. This branch incorporates fork main `f3f86cc8fcaf526040e0347c829a8cb5dcc1ee2a` to resolve the add/add conflict in this report.
@@ -395,3 +403,307 @@ Live runners intentionally exit nonzero for the recorded responsive/control fail
 ### Live verdict
 
 **DO NOT SHIP as phone-ready.** The selected 1280px synthetic demo passes in both themes. Phone end-to-end is blocked by reproducible responsive/control issues; Seen before remains dependent on TJ-F1 and a later authorized redeploy. No release action is authorized or performed.
+
+
+---
+
+## Final retest — execution checkpoint
+
+Started 2026-12-08T23:59:26+06:00 (Asia/Dhaka) on `orin/final-retest`, from latest fetched Taseen fork main **`e56c9bab8a096cf02061bb13ddefe5a503ee6743`**. Earlier report sections above are preserved as historical evidence. Requested scope: DQA-06, DQA-10–13, hosted synthetic 3 AM demo, positive Seen before, and the phone responsive script. **User clarification:** AL-F4 and its post-deployment Cost & ROI retest are **PENDING**; continue other checks and report GO/NO-GO without treating that scope as passed. No AL-F4 PR/branch or authoritative deployment record was located during preflight (fork latest PR #89 enables live memory); no deployment is performed here.
+
+**Handoff / authorization:** only eval evidence/helpers/report changes, branch push and PR to fork main. No merge, direct main push, official sync or deployment. Local services are isolated; the live synthetic demo's UI commands/Reset are explicitly requested. Preserve original observations and distinguish local source SHA from unverified deployed revisions. Execution results, commands and final verdict are appended after the checks.
+
+**Execution checkpoint 2026-12-09T00:04:01+06:00:** local DQA-06, DQA-10–13 and their Replay/import dependencies passed. The first hosted runner still expected retired completion copy; its first completion screenshot shows all eight steps done and the current “Demo complete. Open the cost report to see the result.” message. Preserve that initial runner failure as instrumentation evidence, update the assertion to current copy, and perform a separate authoritative live run. Independent phone probes will also measure expanded navigation. AL-F4/Cost & ROI remain pending per user instruction.
+
+
+### Final retest results — 8–9 December 2026 (Asia/Dhaka)
+
+Prepared **2026-12-09T00:26:19+06:00**. The local targeted run began **2026-12-08T23:59:43.989460+06:00** and ended **2026-12-09T00:01:15.090074+06:00**, crossing midnight. The corrected hosted matrix ran **2026-12-09T00:08:51+06:00–2026-12-09T00:12:24+06:00**; final phone probes ran **2026-12-09T00:14:15+06:00–2026-12-09T00:14:37+06:00**. Raw JSON retains UTC timestamps where emitted by Node; all dates displayed here use UTC+06:00.
+
+**Verdict: GO for the specifically retested local/dashboard/demo/phone flows at the observed times; NO-GO for complete final sign-off.** AL-F4 deployment and its post-deployment **Cost & ROI page retest remain PENDING by explicit user instruction**. The exact deployed frontend/backend Git SHA is not exposed/verified, and a later shared-live-state change means sustained Reset cleanliness is not certified. These are open limits; none is represented as a passing Cost & ROI check. No merge or deployment is authorized by this report.
+
+#### Source and environment provenance
+
+| Scope | Actual source / environment | Evidence |
+|---|---|---|
+| Application source under local test | Latest fetched fork main `e56c9bab8a096cf02061bb13ddefe5a503ee6743`, branch `orin/final-retest`; no product-source edits | [Context](evidence/final-context.json) |
+| Local targeted helpers | `8cf63f7acf9fb07dbbda4e8592a683cb0fb1089e`; fresh SQLite databases, real brain/API/FakeFleet, memory on, hash embeddings | [Local session / exact commands / cleanup](evidence/final-local/session.json) |
+| Local C3 provider | Unchanged `dashboard/design/fixtures/local-judge.py` deterministic loopback fixture and **unchanged** `structured-fix.csv` (`infinite_loop`); adapter name `local-rehearsal`, baseline disabled for this original fixture phase as in OR-3 | [C3 results](evidence/final-local/c3-results.json) |
+| Corrected hosted matrix | Local runner snapshot `683235c719ca7b9407bab9a25d9b43210c984d1c`; live URL `https://cloudsentinel-sigma.vercel.app`, health `mode=fake`, `judge=fallback`; 1280×800 and 375×812, light/dark, Chrome `158.0.8127.108` | [Live results / commands](evidence/final-live-recheck/results.json) |
+| Final independent phone probes | Runner snapshot `43b51d4efc9380ee6a396f73318209ecdf497ea7`; configured 375×812 Chromium mobile/touch emulation, light/dark; not a physical handset | [Phone results](evidence/final-phone-recheck/responsive-results.json) |
+| Deployed revision | **Not verified.** Frontend asset names `/assets/index-m0XEMBK-.js` and `/assets/index-Bpu8OsmK.css` were recorded at preflight and the later cleanup read; an asset fingerprint is not a Git SHA | [Context](evidence/final-context.json), [later read](evidence/final-cleanup.json) |
+
+All application/order/incident data is synthetic. No cloud-model quality, cost or latency was measured. The C3 fixture proves protocol/UI behavior only; its output is not a real OpenAI model evaluation. No live settings, models, seed data, fixtures, thresholds or production configuration were changed. The local phase settings and service commands are recorded, including the fixture-only baseline flag.
+
+#### Requested local cases and dependencies
+
+| Case | Status | Actual observation | Date/time, Asia/Dhaka | Screenshot / raw evidence |
+|---|---|---|---|---|
+| DQA-06 | PASS | Beta paused; 3 ranked matches; Resume enabled; fallback Seen before visible | 2026-12-08T23:59:49+06:00–2026-12-08T23:59:57+06:00 | [PNG](evidence/final-local/fallback-DQA-06.png) |
+| DQA-07 | PASS | Detail/Replay each show 3; same ordered doc IDs at five samples through 65.037 s, including after the 60 s live-span window; post-mortem HTTP 200. | 2026-12-08T23:59:57+06:00–2026-12-09T00:01:02+06:00 | [PNG](evidence/final-local/fallback-DQA-07.png) |
+| DQA-13 | PASS | Real backend stopped; Waking up the demo server (up to ~1 min)… visible; connection-lost banner absent | 2026-12-09T00:01:03+06:00–2026-12-09T00:01:04+06:00 | [PNG](evidence/final-local/waking-DQA-13.png) |
+| DQA-09 | PASS | Unchanged structured-fix.csv imported 1 row (0 skipped/errors); unchanged loopback judge fixture active as local-rehearsal. Setup dependency. | 2026-12-09T00:01:06+06:00–2026-12-09T00:01:07+06:00 | [PNG](evidence/final-local/c3-DQA-09.png) |
+| DQA-10 | PASS | Seen before rendered; focused draft has stored fix; server version remains 1; no auto-save | 2026-12-09T00:01:07+06:00–2026-12-09T00:01:13+06:00 | [PNG](evidence/final-local/c3-DQA-10.png) |
+| DQA-11 | PASS | 3 Replay matches; C3 callout; fix routes to focused Detail draft; server version unchanged | 2026-12-09T00:01:13+06:00–2026-12-09T00:01:13+06:00 | [PNG](evidence/final-local/c3-DQA-11.png) |
+| DQA-12 | PASS | Saved version=2, order_4471=cancelled - skip it and move on; stayed paused before manual Resume; state after=probation | 2026-12-09T00:01:13+06:00–2026-12-09T00:01:14+06:00 | [PNG](evidence/final-local/c3-DQA-12.png) |
+
+**Five requested cases (DQA-06, 10, 11, 12, 13) pass; two setup/Replay dependencies (DQA-07 and 09) also pass.** [Parity samples](evidence/final-local/parity-samples.json) retain the exact document IDs and timestamps. DQA-06 opened Detail before the rogue trigger, so it exercises the merged empty-result refresh as well as the recorded-incident retrieval. DQA-10/11 now positively exercise Use this fix with the original audit CSV; no pattern-rewritten supplemental fixture was needed. The persisted memory version remained 1 until explicit Save, then became 2; the agent stayed paused before separate Resume, after which it was probation. DQA-13 stopped only the temporary local brain, retained Vite, and observed real proxy **HTTP 502** with the waking message and no connection-lost banner. This does not certify every hosted cold-start condition. All isolated local processes and the fixture server were stopped.
+
+Raw case details: [fallback](evidence/final-local/fallback-results.json), [C3](evidence/final-local/c3-results.json), [backend refusal](evidence/final-local/waking-results.json).
+
+#### Hosted 3 AM demo and Seen before — corrected authoritative run
+
+| Variant | Checks | Seen before on beta Review | Observed completed flow | Time range, Asia/Dhaka | Evidence |
+|---|---|---|---|---|---|
+| 1280-light | 7/7 PASS | Present (required positive check) | beta paused → explicit Save → separate Resume; 8 steps done; gamma killed; pending delta call; Approvals; readable ROI; Reset | 2026-12-09T00:08:51+06:00–2026-12-09T00:09:55+06:00 | [Review](evidence/final-live-recheck/1280-light-review.png), [complete](evidence/final-live-recheck/1280-light-complete.png), [Reset](evidence/final-live-recheck/1280-light-reset.png) |
+| 1280-dark | 7/7 PASS | Present (required positive check) | beta paused → explicit Save → separate Resume; 8 steps done; gamma killed; pending delta call; Approvals; readable ROI; Reset | 2026-12-09T00:09:56+06:00–2026-12-09T00:10:43+06:00 | [Review](evidence/final-live-recheck/1280-dark-review.png), [complete](evidence/final-live-recheck/1280-dark-complete.png), [Reset](evidence/final-live-recheck/1280-dark-reset.png) |
+| 375-light | 7/7 PASS | Present (required positive check) | beta paused → explicit Save → separate Resume; 8 steps done; gamma killed; pending delta call; Approvals; readable ROI; Reset | 2026-12-09T00:10:44+06:00–2026-12-09T00:11:35+06:00 | [Review](evidence/final-live-recheck/375-light-review.png), [complete](evidence/final-live-recheck/375-light-complete.png), [Reset](evidence/final-live-recheck/375-light-reset.png) |
+| 375-dark | 7/7 PASS | Present (required positive check) | beta paused → explicit Save → separate Resume; 8 steps done; gamma killed; pending delta call; Approvals; readable ROI; Reset | 2026-12-09T00:11:35+06:00–2026-12-09T00:12:24+06:00 | [Review](evidence/final-live-recheck/375-dark-review.png), [complete](evidence/final-live-recheck/375-dark-complete.png), [Reset](evidence/final-live-recheck/375-dark-reset.png) |
+
+**28/28 corrected hosted checks pass**, with no uncaught page errors or same-origin HTTP 4xx/5xx recorded by the runner's scoped listeners. This is four variants of one synthetic journey, not 28 independent production incidents or a judge-accuracy score. The complete step uses the current completion copy and also waits for gamma killed and a pending delta tool call, rather than trusting the banner alone. No routes were mocked, no forced clicks or hidden-element access were used. Phone navigation is opened through its normal control when needed.
+
+ROI is read only as part of the existing demo step. **The Cost & ROI page/post-AL-F4 retest is not performed.** The service has persistent cumulative counters and approval history; pending delta IDs can be reused across observations. Do not count each variant as a fresh financial intervention, promote the raw lifetime saved_usd to per-run/customer savings, or treat the displayed snapshot as post-AL-F4 accounting verification. Live Use this fix is not claimed here; the positive Use this fix path is the explicitly labeled local original-fixture test above.
+
+The primary matrix's initial load-width check is supplementary. The independent probe below waits for the beta card after loading before taking its configured-width measurements; use those results for loaded phone fit.
+
+#### Independent phone responsive script — final visual capture
+
+| Case | Status | Actual | Time, Asia/Dhaka | Screenshot |
+|---|---|---|---|---|
+| 375-light-responsive-layout | PASS | {"innerWidth":375,"clientWidth":375,"scrollWidth":375,"theme":"light"} | 2026-12-09T00:14:19+06:00 | [PNG](evidence/final-phone-recheck/375-light-responsive-layout.png) |
+| 375-light-responsive-layout-expanded | PASS | {"clientWidth":375,"scrollWidth":375} | 2026-12-09T00:14:19+06:00 | [PNG](evidence/final-phone-recheck/375-light-responsive-layout-expanded.png) |
+| 375-light-responsive-review | PASS | Review beta opens real detail; memory editor rendered. Layout fit is evaluated separately. | 2026-12-09T00:14:19+06:00 | [PNG](evidence/final-phone-recheck/375-light-responsive-review.png) |
+| 375-light-responsive-reset | PASS | Reset reachable and succeeded in phone viewport. | 2026-12-09T00:14:20+06:00 | [PNG](evidence/final-phone-recheck/375-light-responsive-reset.png) |
+| 375-dark-responsive-layout | PASS | {"innerWidth":375,"clientWidth":375,"scrollWidth":375,"theme":"dark"} | 2026-12-09T00:14:32+06:00 | [PNG](evidence/final-phone-recheck/375-dark-responsive-layout.png) |
+| 375-dark-responsive-layout-expanded | PASS | {"clientWidth":375,"scrollWidth":375} | 2026-12-09T00:14:32+06:00 | [PNG](evidence/final-phone-recheck/375-dark-responsive-layout-expanded.png) |
+| 375-dark-responsive-review | PASS | Review beta opens real detail; memory editor rendered. Layout fit is evaluated separately. | 2026-12-09T00:14:32+06:00 | [PNG](evidence/final-phone-recheck/375-dark-responsive-review.png) |
+| 375-dark-responsive-reset | PASS | Reset reachable and succeeded in phone viewport. | 2026-12-09T00:14:32+06:00 | [PNG](evidence/final-phone-recheck/375-dark-responsive-reset.png) |
+
+**8/8 final phone checks pass.** In both themes the loaded document's clientWidth and scrollWidth are **375 px**, with navigation closed and expanded. The expanded frame is captured before navigation closes, after the Close navigation control is visible. Review and UI Reset are reachable with normal interaction. The full 375 px demo also passed in the primary matrix. This closes the earlier observed 661 px/intercepted-Reset findings for the specific currently observed emulated flow; it is not a universal mobile, pixel-baseline or accessibility certification.
+
+#### Preserved earlier probes and later cleanup finding
+
+- [Initial hosted probe](evidence/final-live/results.json): **24 PASS / 4 FAIL**, retained unchanged. All four failures are the retired `Demo finished. Every step waited for the real API state.` text assertion. The observed deployed text is `Demo complete. Open the cost report to see the result.`; the first failed screenshot shows eight steps done. The old raw owner hints are inherited from the original helper and do not make these four independent product defects. The runner is pinned at `8cf63f7acf9fb07dbbda4e8592a683cb0fb1089e`; the corrected complete-state assertions and a separate full matrix are pinned at `683235c719ca7b9407bab9a25d9b43210c984d1c`. No failed row was edited into a pass.
+- [First independent phone probe](evidence/final-phone/responsive-results.json): **8 PASS**, also preserved. It measured width with navigation open, then closed it before saving the expanded-state screenshot. The final rerun changes only screenshot/visibility ordering and supplies the unambiguous open-navigation frames; it does not inflate the coverage count by adding both runs together.
+- **Later shared-live-state change:** [read-only snapshot](evidence/final-cleanup.json) at **2026-12-09T00:16:40+06:00** found beta paused and its memory non-empty, after the immediate Reset checks had passed. Before the final cleanup at **00:20:04+06:00**, gamma was also killed and beta memory had changed again. The action snapshot includes a beta MEMORY_EDIT at **00:18:54+06:00**, after this runner's phone actions ended at 00:14:37. The cause/actor of these later changes is not established; automatic or concurrent activity cannot be ruled out. This is an open fixture/state-control finding for Tamjid/Taseen, not a confirmed regression attributed to a particular patch.
+- **Bounded final cleanup:** one additional normal UI Reset was performed. [Cleanup evidence and exact inline Node command](evidence/final-cleanup-recheck.json) records all four memories empty and no paused/killed agents both immediately (**00:20:14+06:00**) and 15 seconds later (**00:20:31+06:00**). Alpha/delta were healthy; beta/gamma were probation, not claimed healthy. [Reset screenshot](evidence/final-cleanup-reset.png). Browser contexts were closed. The earlier dirty snapshot is preserved, and these two clean observations are not a promise of sustained exclusive control. Reset does not purge pending approvals, incident history or lifetime ROI.
+
+#### GO/NO-GO and next required work
+
+| Scope | Verdict | Basis / remaining work |
+|---|---|---|
+| DQA-06 and DQA-10–13 local regression paths | GO for the tested configurations | Requested cases and setup/Replay dependencies pass, with unchanged original fixtures and exact source/settings recorded |
+| Hosted 3 AM demo and positive Seen before | GO for the four observed viewport/theme variants | 28/28 corrected checks; actual state checks beyond the banner; captured evidence and hashes below |
+| 375 px responsive controls | GO for the observed emulated flow | 8/8 final independent checks; both themes, loaded page, expanded/closed navigation, Review and Reset |
+| AL-F4 deployment and post-deployment Cost & ROI page | **PENDING** | Explicitly deferred by user; no AL-F4/deployment success or Cost & ROI verification is invented. Alif/Taseen supply/deploy the change under separate authorization, then Orin retests it |
+| Complete final release/sign-off | **NO-GO** | Pending AL-F4/Cost & ROI, unverified deployed Git revision, and unattributed later shared-state changes prevent an unqualified final sign-off. Reserve a controlled test window if sustained cleanup must be certified |
+
+These verdicts describe evidence, not permission to merge or release. This task performs **no merge, direct main push, official sync, deploy, model/settings change or product-source fix**.
+
+#### Exact executed commands and reproduction
+
+From the `orin/final-retest` worktree (existing Python and dashboard dependencies reused via an ignored local junction):
+
+```powershell
+# Local targeted regression suite at 8cf63f7:
+D:/cloudcamp/cloudsentinel-orin/.venv/Scripts/python.exe -B eval/final_retest_session.py --run-local-retest --output eval/evidence/final-local
+# Initial hosted probe at 8cf63f7 (exit 1 from retired completion copy; retained):
+node eval/final_retest_live.cjs --run-live-demo --playwright-root dashboard/web --output eval/evidence/final-live
+# Corrected hosted matrix at 683235c (exit 0):
+node eval/final_retest_live.cjs --run-live-demo --playwright-root dashboard/web --output eval/evidence/final-live-recheck
+# First independent phone run at 683235c (exit 0):
+node eval/final_retest_responsive.cjs --run-live-demo --playwright-root dashboard/web --output eval/evidence/final-phone
+# Final phone capture at 43b51d4 (exit 0):
+node eval/final_retest_responsive.cjs --run-live-demo --playwright-root dashboard/web --output eval/evidence/final-phone-recheck
+# Required repository checks:
+D:/cloudcamp/cloudsentinel-orin/.venv/Scripts/python.exe -B -m pytest -q
+D:/cloudcamp/cloudsentinel-orin/.venv/Scripts/python.exe -B .github/folder_guard.py --branch orin/final-retest --base origin/main
+node --check eval/final_retest_live.cjs
+node --check eval/final_retest_responsive.cjs
+node --check eval/final_retest_local.cjs
+git diff --check
+```
+
+Use the pinned helper version for historical probes, and an unused `--output` directory when reproducing; do not overwrite published evidence or call a corrected rerun the original probe. The local session JSON records assigned loopback ports, exact child commands, public settings, source SHA, runner hashes and teardown. Its C3 fixture key is ephemeral and never published. Only the authorized hosted commands/Reset touch the shared synthetic demo; local backend-refusal steps affect no hosted service. The later cleanup's exact `node -e` code/argv is embedded in its JSON.
+
+Read-only provenance queries were scoped to Taseen's fork: `/branches/main`, latest 20 PRs, first 100 branch entries, `/pulls/81`, `/pulls/82`, `/pulls/83`, `/pulls/84`, `/pulls/85`, `/pulls/89`, and deployment queries (Production and latest entries). No AL-F4 match/authoritative deployment record was located in those bounded preflight queries; the explicit user clarification, not an inference of permanent absence, sets it to PENDING. Frontend HTML/asset fingerprints and health were read without opening the Cost & ROI page.
+
+#### Repository validation and handoff
+
+Full suite on source/helper snapshot `43b51d4efc9380ee6a396f73318209ecdf497ea7`: **1788 passed, 11 skipped, 35 deselected**, exit 0, **146.89 s**. Final subsequent changes publish only report/evidence; no product or helper code changes follow this suite. Node syntax checks passed for the three browser helpers; the Python launcher parsed and executed successfully. Folder guard is run against the final committed eval-only diff before the branch push, and the publication result is reported in the PR. The generated tuning timestamp is restored before commit. No fresh narrated-pitch timing, cloud evaluation, real Docker/K8s control, staging Supabase or AL-F4 Cost & ROI claim is added.
+
+**Handoff:** preserve all prior report sections and raw failed/earlier probes. Publish only `orin/final-retest` as a draft PR to fork main. AL-F4/Cost & ROI remains pending; investigate/reserve shared-live-state control before calling the cleanup durable. Do not merge or deploy. All screenshots/JSON and their SHA-256 hashes, plus the complete changed-file inventory, are in [FINAL-RETEST.md](evidence/FINAL-RETEST.md).
+
+
+### AL-F4 follow-up — 9 December 2026 (Asia/Dhaka)
+
+Checked `2026-12-09T18:05:30.880134+06:00` on `orin/final-retest`, prior report head `0ddd67dac102de9d0cfc579a69afe9ac8aaa4a80`; fork main remains `e56c9bab8a096cf02061bb13ddefe5a503ee6743`. [Read-only GitHub evidence and confirmation provenance](evidence/AL-F4-FOLLOWUP.json). All preceding report sections and raw probes remain historical evidence. This dated follow-up supersedes their open attribution/backend-provenance status only as specified below.
+
+#### Taseen confirmations, relayed privately through the user
+
+- Render runs **`17170ab`**, and **both memory settings are applied**. The fork resolves this abbreviation to `17170abc6232b196ceaca526b992017594f82ca5` ([commit](https://github.com/irfanulhoquetaseen/Cloud-Sentinel/commit/17170abc6232b196ceaca526b992017594f82ca5)). This is owner-confirmed runtime provenance as relayed by the user, not an independently inspected Render deployment. Commit existence is independently checked; the live runtime SHA is not exposed by the public health response. Exact setting values were not restated in the user's confirmation and are not invented here.
+- The **00:16 shared-state change was teammate demo usage, not a bug**, per Taseen. Close the earlier unattributed-state-change blocker on this owner confirmation; retain the dirty/clean snapshots and observations. This does not claim an exclusive test window or new sustained-cleanup test.
+- **Frontend SHA remains unconfirmed.** Do not infer it from fork main, a preview deployment, an asset name, or the backend commit.
+
+Confirmation source: the user's reply in this chat on 9 December 2026, quoting Taseen's private confirmation. No public message/deployment record was supplied; this report identifies the confirmation as user-relayed rather than claiming direct access to the private conversation.
+
+#### AL-F4 gate and current verdict
+
+[AL-F4 PR #90](https://github.com/irfanulhoquetaseen/Cloud-Sentinel/pull/90) is **open and unmerged** at `fde8161273d6166a85dae7768f103ec9a8ee4ef4` (`merged_at` is null), targeting main. Its existing Vercel bot record labels the deployment a **Preview**; that does not establish deployment on the live production frontend. No merge or deployment is performed in this task.
+
+| Scope | Current verdict | Evidence / remaining work |
+|---|---|---|
+| Earlier DQA, live 3 AM and phone retests | Preserve scoped GO | No rerun or additional coverage claimed in this follow-up |
+| Backend deployment and both memory settings | Owner-confirmed, user-relayed | Render `17170ab`; independently resolving the Git commit does not verify runtime |
+| 00:16 shared-state change | Explained by owner; blocker closed | Teammate demo usage per Taseen, not a product bug |
+| Live frontend Git SHA | **PENDING** | Taseen has not confirmed the production frontend SHA |
+| Post-AL-F4 Cost & ROI | **PENDING / NOT RUN** | Wait until #90 is merged and production deployment is confirmed; then retest |
+| Complete final release/sign-off | **NO-GO** | Two remaining gates: production frontend SHA and post-merge/deploy AL-F4 Cost & ROI verification |
+
+The user explicitly instructed: keep Cost & ROI pending until #90 merges and deploys. No Cost & ROI success, production rollout, or unqualified GO is claimed. No hosted synthetic demo state was changed by this follow-up.
+
+#### Follow-up validation and handoff
+
+Validation commands are run from this worktree with the existing virtual environment:
+
+```powershell
+D:/cloudcamp/cloudsentinel-orin/.venv/Scripts/python.exe -B -m pytest -q
+D:/cloudcamp/cloudsentinel-orin/.venv/Scripts/python.exe -B .github/folder_guard.py --branch orin/final-retest --base origin/main
+git diff --check
+```
+
+**Full pytest: 1788 passed, 11 skipped, 35 deselected, exit 0, 146.74 s.** `git diff --check` passed. Pytest regenerated only the `brain/tuning.json` timestamp; the previously clean file was restored, leaving no product-source changes. Folder guard is checked on the committed final diff before push; its result and all five current-head CI statuses are reported in #91. Only eval/ evidence and report updates are authorized; push `orin/final-retest` to update #91 and verify all five checks on the new head. Do not merge, push main, sync the official repository, or deploy. Next: obtain production frontend provenance, await separately authorized #90 merge/deployment, then run Cost & ROI regression checks against that confirmed production revision.
+
+
+### Resumed deployment gate recheck — 9 December 2026 (Asia/Dhaka)
+
+Checked **2026-12-09T18:24:33.039013+06:00**, resuming exactly `e6e2f63e568d7a657bc43aa14b31532cea17d9c2` on `orin/final-retest`. [Fresh public GitHub/frontend evidence](evidence/AL-F4-RESUME-DEC09.json). All completed tests, original failed probes, screenshots and earlier attestations remain unchanged. This section is the current handoff; the dated observations above remain historical.
+
+#### PR #90 merge and deployment
+
+**PENDING:** [#90](https://github.com/irfanulhoquetaseen/Cloud-Sentinel/pull/90) remains **open/unmerged**, head `fde8161273d6166a85dae7768f103ec9a8ee4ef4`, target fork main (`merged=false`, `merged_at=null`). Fork main remains `e56c9bab8a096cf02061bb13ddefe5a503ee6743`. Its successful Vercel status links to the deployment that the bot explicitly labels **Preview**. The bounded GitHub deployments query returned no entries; this is an observation of that API, not proof that no deployment exists. No authenticated production deployment metadata was available in this check.
+
+#### Production frontend SHA
+
+**UNVERIFIED:** production `https://cloudsentinel-sigma.vercel.app` returned HTTP 200 with `/assets/index-m0XEMBK-.js` and `/assets/index-Bpu8OsmK.css`, matching the earlier observed asset paths. HTML exposes no Git SHA metadata. ETag and Vercel response metadata are captured in the JSON; neither they nor matching asset paths identify a Git revision. The preview and local/fork commits cannot establish the production frontend SHA. Earlier user-relayed Taseen backend/memory-setting confirmations remain preserved; this recheck does not independently inspect Render.
+
+#### Cost & ROI and current verdict
+
+**PENDING / NOT RUN.** The prerequisite for the user's conditional retest is unmet: #90 is unmerged and its production deployment is unverified. No browser journey, hosted-demo mutation or Cost & ROI pass is added. **NO-GO for complete final sign-off; preserve all previous scoped GO results.** Remaining gates are authoritative production frontend provenance and the post-merge/deploy AL-F4 Cost & ROI retest. No merge or deployment was performed.
+
+#### Pytest
+
+`D:/cloudcamp/cloudsentinel-orin/.venv/Scripts/python.exe -B -m pytest -q`: **1788 passed, 11 skipped, 35 deselected**, exit **0**, pytest-reported **149.70 s** (wrapper wall time 155.97 s), with dotenv and bytecode disabled. Only the generated tuning timestamp changed; all other tuning JSON fields were compared with HEAD, and original bytes restored. No product code or helper changed. No new benchmark or cloud-model measurement is claimed.
+
+#### Folder guard and evidence integrity
+
+Native command: `D:/cloudcamp/cloudsentinel-orin/.venv/Scripts/python.exe -B .github/folder_guard.py --branch orin/final-retest --base origin/main`. The resumed 99-file committed diff passed; the final committed diff is checked again before branch push, with publication results recorded in #91. All **92 historical artifact hashes** and the prior AL-F4 follow-up hash verify unchanged. Fresh evidence hash and changed-file inventory are appended to [FINAL-RETEST.md](evidence/FINAL-RETEST.md). `git diff --check` is required before publication.
+
+#### CI and next steps
+
+At the resumed head `e6e2f63e568d7a657bc43aa14b31532cea17d9c2`, GitHub independently reports **test, adapters, compose, secrets and folder-guard all completed/success** ([run 48298638666](https://github.com/irfanulhoquetaseen/Cloud-Sentinel/actions/runs/48298638666)). This is historical-head validation, not CI certification for a later commit. Inspect all five jobs on the published follow-up head and record their exact SHA/results in #91.
+
+**Next:** await the separately authorized #90 merge and production deployment; obtain production frontend SHA from authoritative deployment metadata or Taseen's explicit attestation. Then retest shared UTC heatmap alignment/unique labels, common min/max blue scale, hover/keyboard values and missing-versus-zero cells; reconcile overview/per-agent spend and budget ratio to the same ROI scope, keep spend distinct from cost per successful task, and check “Without CloudSentinel” copy. Use actual synthetic samples; do not manufacture shared-live fixtures or count cumulative savings as per-run savings. Only update the verdict for observed evidence. Preserve completed work and publish only this eval-only follow-up to #91. **No merge, deploy, direct main push or official repository write.**
+
+
+### Post-#90 Cost & ROI retest — 9 December 2026 (Asia/Dhaka)
+
+**Current verdict: GO for the observed hosted Cost & ROI behavior; NO-GO for complete final sign-off.** The remaining provenance gate is the **unverified production frontend Git SHA**. The user's latest instruction is: “Retest Cost & ROI. Note SHA unverified. Report before merge.” Accordingly **do not merge in this pass**, even after green checks. Earlier completed retests, failed probes, owner attestations and all prior evidence remain preserved. [Production/GitHub provenance](evidence/AL-F4-PRODUCTION.json), [hosted results and relevant API snapshots](evidence/al-f4-live/results.json), [local edge regression](evidence/al-f4-local-edge.json).
+
+#### #90 merge, deployment status and frontend SHA
+
+[#90](https://github.com/irfanulhoquetaseen/Cloud-Sentinel/pull/90) is **merged**, at `2026-12-09T22:07:47+06:00`, merge commit **`119772ade8dd8b385febdd092dfe0c75163780d6`**. GitHub's Vercel status on that exact commit is success, “Deployment has completed”, linking to [deployment 9mfut82yrCb3Dd4X4a5QVvh1GdRV](https://vercel.com/neo-5bda/cloudsentinel/9mfut82yrCb3Dd4X4a5QVvh1GdRV), updated `2026-12-09T22:08:18+06:00`. The production domain responds HTTP 200 and now serves `/assets/index-V6M7tB-w.js` and `/assets/index-95K1-Pfs.css`, replacing the earlier observed asset paths.
+
+**This does not verify which Git SHA the production domain serves.** The deployment inspector redirected to Vercel sign-in, the unauthenticated deployment API returned HTTP 403, and production HTML has no Git SHA metadata. No authenticated deployment target/domain/source record or owner attestation of the frontend SHA was supplied. Thus #90 merge and its successful Vercel status are verified; a production frontend SHA of `119772a` is **not claimed**. The user explicitly requested the behavioral retest with that limitation recorded. No settings or deployment actions were performed.
+
+#### Source, runner and observed environment
+
+Local source under full pytest and the edge test: **`a062f5a20b98bf2514df8b63896c3c19e4d9dac1`**, the local merge of fork main `119772a` into `orin/final-retest`. The integration brings #90's existing changes into this branch without editing product files; the final PR diff against fork main remains eval-only. The new read-only [browser helper](cost_roi_retest.cjs) was uncommitted during capture; its exact capture-byte SHA-256 is `7714c928b869a8dfce9fc61029ffe7d62608a233d016e71b43d81b2ad241ab13`, independently recorded in results JSON. Git line-ending conversion can change the byte hash on another checkout; the inventory gives LF-normalized source integrity separately.
+
+Hosted capture: **2026-12-09T22:22:56.843000+06:00–2026-12-09T22:23:10.477000+06:00**, Chrome **158.0.8127.108**, desktop 1280×800 and Chromium phone/touch emulation 375×812, light/dark. The production health read reported `mode=fake`, `judge=fallback`; data is synthetic. No real model quality, price, latency, customer savings or physical-device claim is made. Shared counters and samples continue updating, so values are timestamped observations; slight snapshot-to-snapshot display changes are not counted as new interventions.
+
+#### Cost & ROI live checks
+
+| Variant | Result | Observed scope | Evidence |
+|---|---|---|---|
+| 1280-light | **6/6 PASS** | 32 cells in 8 shared UTC buckets; unique labels; common range 6724.91–8059.49 tokens/min | [Overview](evidence/al-f4-live/1280-light-overview.png), [heatmap](evidence/al-f4-live/1280-light-heatmap.png), [keyboard value](evidence/al-f4-live/1280-light-keyboard-value.png), [By agent](evidence/al-f4-live/1280-light-by-agent.png) |
+| 1280-dark | **6/6 PASS** | 32 cells in 8 shared UTC buckets; unique labels; common range 6724.91–8059.49 tokens/min | [Overview](evidence/al-f4-live/1280-dark-overview.png), [heatmap](evidence/al-f4-live/1280-dark-heatmap.png), [keyboard value](evidence/al-f4-live/1280-dark-keyboard-value.png), [By agent](evidence/al-f4-live/1280-dark-by-agent.png) |
+| 375-light | **6/6 PASS** | 32 cells in 8 shared UTC buckets; unique labels; common range 6724.91–8059.49 tokens/min | [Overview](evidence/al-f4-live/375-light-overview.png), [heatmap](evidence/al-f4-live/375-light-heatmap.png), [keyboard value](evidence/al-f4-live/375-light-keyboard-value.png), [By agent](evidence/al-f4-live/375-light-by-agent.png) |
+| 375-dark | **6/6 PASS** | 32 cells in 8 shared UTC buckets; unique labels; common range 6760.31–8026.68 tokens/min | [Overview](evidence/al-f4-live/375-dark-overview.png), [heatmap](evidence/al-f4-live/375-dark-heatmap.png), [keyboard value](evidence/al-f4-live/375-dark-keyboard-value.png), [By agent](evidence/al-f4-live/375-dark-by-agent.png) |
+
+**24/24 grouped assertions PASS**, runner exit 0. These are four variants of the same page audit, not 24 independent incidents. In each variant:
+
+- Overview fleet spend matches the received `/v1/roi.total_spend_usd`; every overview agent spend matches that response's `spend_by_agent`, and its budget percentage uses the same spend divided by the received fleet budget. Per-success cost is displayed separately and checked against its appropriate ROI value/denominator. At the first capture total spend was `$2.65` and cost/success `$0.0021`; no savings/interventions were present. Displayed rounded agent amounts need not sum exactly to the rounded report total.
+- All 32 heatmap accessible values are compared to averages computed from the **actual received metric fields** over common UTC buckets. Every `data-level` matches `(value - visible_min) / (visible_max - visible_min)`; the legend matches the extrema, and both themes use blue endpoints `#e0efff` and `#255ba8`. The visible minimum is nonzero, so the deployed nonzero-minimum scale is positively exercised.
+- An actual cell exposes its complete agent/UTC/value string on hover and keyboard focus; Escape dismisses the tooltip. The full accessible value remains available on the phone, where time labels can wrap at narrow width.
+- “Without CloudSentinel” is visible. The document fits 1280/375 px without page-wide horizontal overflow; the wide agent table is confined to its own overflow container. Touch panning was not exercised. By agent opens with task economics and budget cards rendered; **that navigation row checks rendering and captures content, not a second numeric audit of fleet-based budget cards**.
+
+No response routes/WebSockets were mocked or intercepted; no app state was injected, forced clicks used, demo run/reset performed, or non-read API requests recorded. Scoped listeners recorded **zero uncaught page errors and zero same-origin HTTP ≥400 responses** during the hosted run. This does not certify unvisited endpoints or universal accessibility.
+
+**Live edge coverage limits:** the observed 32 cells per variant contained **no missing cells and no zero cells**, and time labels were in distinct minutes. Do not label missing-versus-zero or repeated-minute production cases passed from this run. No synthetic gaps were manufactured in the shared live fleet.
+
+#### Local edge coverage, distinct from production
+
+The **existing** `dashboard/web/e2e.spec.ts` test “Cost & ROI scales token usage and reconciles agent spend with the fleet total” passed **1/1**, no retries/flakes/unexpected/skipped tests, Playwright reporter duration **7.398 s**. It ran on fresh isolated local real fake-brain/Vite processes with a temporary SQLite database; the test deliberately mocks ROI, fleet, metrics and the WebSocket. It checks repeated-minute labels, shared alignment, nonzero min/max levels, missing-sample semantics, hover/focus, ROI `$0.88` despite independently zero-spend fleet telemetry, separate `$0.0021` fleet rate / `$0.0020` alpha rate, and comparison copy. This is fixture-based regression evidence only. Both local services were stopped; no hosted writes occurred.
+
+Existing `src/utils/__tests__/burn.test.ts`: **6/6 PASS**, exit 0, **3.48 s**. This locally verifies a numeric zero stays `0` while missing samples stay `null`, common UTC columns, same-second aggregation and empty data. No new product tests/source were added outside eval/.
+
+#### Pytest
+
+On integrated source `a062f5a`: `D:/cloudcamp/cloudsentinel-orin/.venv/Scripts/python.exe -B -m pytest -q` → **1788 passed, 11 skipped, 35 deselected**, exit **0**, **145.60 s**. Dotenv/bytecode disabled. Only `brain/tuning.json.generated_at` changed; all other fields were compared to HEAD and the original file restored. Subsequent changes add only the executed eval helper and report/evidence.
+
+#### Folder guard and CI
+
+Run `D:/cloudcamp/cloudsentinel-orin/.venv/Scripts/python.exe -B .github/folder_guard.py --branch orin/final-retest --base origin/main` on the final committed head; run `git diff --check`, verify inventory hashes and local report links, then push only `orin/final-retest`. All five required CI jobs must be inspected on that exact published head; the publication results are recorded in #91 rather than attributing old CI to new commits. The prior teammate approval was on `890ecd8`; do not describe it as a review of this newly added evidence.
+
+#### Reproduce and current handoff
+
+Hosted read-only reproduction from the retest checkout (existing dependencies and Chrome; choose a fresh directory):
+
+```powershell
+node eval/cost_roi_retest.cjs --read-only-live --playwright-root D:/cloudcamp/cloudsentinel-orin/dashboard/web --output eval/evidence/al-f4-live-manual
+```
+
+Manual check: open `https://cloudsentinel-sigma.vercel.app/cost`; in both themes at 1280 and 375 px compare overview total and agent amounts with the page's `/v1/roi` response, compare overview budget percentages with that ROI spend / fleet budget, and keep cost/success separate. Inspect UTC labels/blue legend, hover and Tab-focus a cell, press Escape, verify comparison copy, then open By agent. Use the captured metric response for time-aligned comparisons; live polling continues. The local mocked regression's exact child commands/ports and outcome are in `al-f4-local-edge.json`; run it only against isolated local services, never production.
+
+**State / next:** publish the eval-only update and final validation to #91, then **report before merge**. Preserve all earlier evidence. The observed Cost & ROI behavior passes; complete final sign-off remains **NO-GO solely for unverified production frontend provenance**, with the local/live edge-coverage limits stated above. Obtain authoritative deployed frontend SHA before closing that gate. Any later merge needs the user's post-report direction, green current-head CI and a valid teammate approval. **No merge, deploy, direct main push or official-repository change in this pass.**
+
+
+### Final GO — 10 December 2026 (Asia/Dhaka)
+
+**Final verdict: GO for the evaluated CloudSentinel release/demo scope.** This dated decision supersedes the previous complete-sign-off NO-GO solely by closing its remaining production frontend-provenance gate. Original observations, failures, evidence files and historical scope/coverage limits remain intact.
+
+#### Taseen confirmation and provenance
+
+The user instructed in this chat on **10 December 2026**: “Record Taseen’s confirmed frontend SHA 923929b and deploys 119772a/923929b in RELEASE-CHECK.md. Set final GO.” Record this as **Taseen's owner confirmation, relayed by the user**, not direct access to a private message or an independently inspected deployment dashboard. Taseen confirms that the production frontend serves **`923929b6d99b16ba3c8102f12538db1b4bbb0ab9`**, and confirms deployments of both revisions below. No exact deployment setting values or backend-to-commit mapping were supplied in this instruction; none is invented here.
+
+| Confirmed deployment commit | Independently resolved GitHub commit | Public Vercel status, separately observed |
+|---|---|---|
+| `119772a` | [`119772ade8dd8b385febdd092dfe0c75163780d6`](https://github.com/irfanulhoquetaseen/Cloud-Sentinel/commit/119772ade8dd8b385febdd092dfe0c75163780d6), #90 merge | Success; [deployment 9mfut82yrCb3Dd4X4a5QVvh1GdRV](https://vercel.com/neo-5bda/cloudsentinel/9mfut82yrCb3Dd4X4a5QVvh1GdRV), updated 9 Dec 22:08:18 +06:00 |
+| `923929b` | [`923929b6d99b16ba3c8102f12538db1b4bbb0ab9`](https://github.com/irfanulhoquetaseen/Cloud-Sentinel/commit/923929b6d99b16ba3c8102f12538db1b4bbb0ab9), #91 merge; **confirmed production frontend SHA** | Success; [deployment 7D9Vm5EfN1pu2M5pjFSHhu8sDcLG](https://vercel.com/neo-5bda/cloudsentinel/7D9Vm5EfN1pu2M5pjFSHhu8sDcLG), updated 9 Dec 22:46:01 +06:00 |
+
+GitHub independently resolves both full SHAs and reports “Deployment has completed” for their Vercel statuses. Those public statuses support completed deployments; the **production-domain/source mapping is established by Taseen's confirmation**, not inferred from an asset name, local checkout, preview or successful status. The earlier inspector sign-in/API-403 observations remain true historical limits on independent runtime inspection. Frontend provenance is now **owner-confirmed**, rather than unverified.
+
+#### Why final GO is justified
+
+The retained post-#90 hosted Cost & ROI run passed **24/24 grouped checks** at 9 Dec 22:22:56–22:23:10 +06:00, across 1280×800 / 375×812 Chromium emulation and light/dark. It matched overview/report and agent spend, separate cost/success, budget ratios and actual shared UTC heatmap samples; checked common nonzero scale/legend, hover/focus/Escape, comparison copy and document viewport fit; and rendered By agent. Its scoped listeners recorded no API writes, uncaught page errors or same-origin HTTP ≥400 responses. [Actual results](evidence/al-f4-live/results.json), [local mocked edge regression, 1/1 PASS](evidence/al-f4-local-edge.json), [original provenance limits](evidence/AL-F4-PRODUCTION.json), [artifact inventory/hashes](evidence/FINAL-RETEST.md).
+
+The production frontend/product source at `923929b` is identical to `119772a`: independent Git comparison finds **120 changed paths, all eval/**. This supports retaining the measured behavioral results without claiming a new hosted run on `923929b`. The previously completed DQA, live 3 AM and phone retests remain as recorded. Taseen's earlier user-relayed Render/memory-setting confirmation and explanation of teammate shared-demo usage remain preserved in the dated sections above. With the final frontend-provenance gate closed by the new confirmation, no recorded final-sign-off blocker remains for this evaluated scope.
+
+**Limits remain:** synthetic fake/fallback application data, deterministic local C3 fixture, phone emulation rather than a physical handset, untouched original failed probes, and live edge cases not present in the sampled data. Missing/zero and repeated-minute edges were tested locally, not newly on production; touch panning and a second numeric audit of fleet-based By agent budget cards were not exercised. No real-model quality/latency/cost, customer savings, fresh narrated pitch timing, broad accessibility certification or universal deployment certification is added. Final GO does not erase these limits or authorize a deployment.
+
+#### Pytest
+
+`D:/cloudcamp/cloudsentinel-orin/.venv/Scripts/python.exe -B -m pytest -q` on fork-main source `923929b`: **1787 passed, 12 skipped, 35 deselected**, exit **0**, **153.57 s** (wrapper wall time 159.30 s). Dotenv and bytecode were disabled. Only `brain/tuning.json.generated_at` changed; all other fields were verified identical and the original file restored. These counts describe this run; earlier test counts remain historical. The report-only verdict change adds no product code or new test behavior.
+
+#### Folder guard
+
+Before publication, run `D:/cloudcamp/cloudsentinel-orin/.venv/Scripts/python.exe -B .github/folder_guard.py --branch orin/final-go --base origin/main` on the final committed diff, plus `git diff --check`. Only **`eval/RELEASE-CHECK.md`** changes. Preserve all historical evidence and verify local report links.
+
+#### CI and handoff
+
+**User authorization:** publish `orin/final-go` as a PR to `main` in `irfanulhoquetaseen/Cloud-Sentinel`; **no merge**. Do not push directly to main, sync the official repository or deploy. Create a draft PR by default and inspect `test`, `adapters`, `compose`, `secrets` and `folder-guard` individually on its exact published head; record final results in the PR. Existing #91 CI/approval/merge records are historical, not current-head certification for this new PR.
+
+**State / next:** the final-GO decision, owner-confirmed provenance and passing local pytest are recorded. All 112 indexed artifact hashes plus two prior follow-up hashes and all local report links verify unchanged. Publish the report-only branch after the committed guard passes, inspect the five exact-head CI jobs and record their outcomes in the PR. Leave the PR open for review; no merge is authorized. No hosted demo, settings, fixtures, thresholds, models, benchmark data, screenshots or other files are changed.
+
+Manual verification: read the current verdict and confirmation table above, open the linked #90/#91 commits and Vercel status/deployment records, then compare the retained 24-check JSON and screenshots with their original timestamps. The production SHA is owner-confirmed; do not relabel it as independently observed runtime metadata or regenerate historical measurements to support this documentation-only update.

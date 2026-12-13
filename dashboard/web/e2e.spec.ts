@@ -259,3 +259,53 @@ test.describe('Touch layout', () => {
     });
   }
 });
+
+test('Cost & ROI scales token usage and reconciles agent spend with the fleet total', async ({ page }) => {
+  await page.routeWebSocket('**/v1/stream', (socket) => socket.close());
+  const roi = await page.request.get('/v1/roi').then((response) => response.json());
+  await page.route('**/v1/roi', (route) => route.fulfill({ json: {
+    ...roi, total_spend_usd: 0.88, spend_by_agent: { alpha: 0.32, beta: 0.56 },
+    cost_per_successful_task_usd: 0.0021,
+    tasks_by_agent: { alpha: { ...roi.tasks_by_agent.alpha, succeeded: 160, cost_per_success_usd: 0.002 } },
+  } }));
+  await page.route('**/v1/fleet', (route) => route.fulfill({ json: { agents: [
+    { agent_id: 'alpha', budget_usd: 1, spend_usd: 0 },
+    { agent_id: 'beta', budget_usd: 1, spend_usd: 0 },
+  ] } }));
+  await page.route('**/v1/metrics?*', (route) => route.fulfill({ json: { metrics: [
+    { agent_id: 'alpha', created_at: '2026-12-08T23:40:04Z', tokens_per_min: 1234 },
+    { agent_id: 'alpha', created_at: '2026-12-08T23:40:28Z', tokens_per_min: 3981 },
+    { agent_id: 'beta', created_at: '2026-12-08T23:40:28Z', tokens_per_min: 2469 },
+  ] } }));
+  await page.goto('/cost');
+
+  const heatmap = page.getByTestId('burn-heatmap');
+  await expect(heatmap.getByText('Low → high tokens/min')).toBeVisible();
+  await expect(heatmap.getByText('23:40:04', { exact: true })).toHaveCount(1);
+  await expect(heatmap.getByText('23:40:28', { exact: true })).toHaveCount(1);
+  const low = heatmap.getByRole('img', { name: /ALPHA.*1,234 tokens\/min/ });
+  const high = heatmap.getByRole('img', { name: /ALPHA.*3,981 tokens\/min/ });
+  await expect(low).toHaveAttribute('data-level', '0');
+  await expect(high).toHaveAttribute('data-level', '1');
+  await expect(heatmap.getByRole('img', { name: /BETA.*No sample/ })).not.toHaveAttribute('data-level', /.+/);
+  await high.hover();
+  await expect(page.getByRole('tooltip')).toHaveText(/3,981 tokens\/min/);
+  await page.mouse.move(0, 0);
+  await low.focus();
+  await expect(page.getByRole('tooltip')).toHaveText(/1,234 tokens\/min/);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+
+  await expect(page.getByRole('region', { name: 'Total fleet spend' })).toContainText('$0.88');
+  await expect(page.getByRole('region', { name: 'Cost per success' })).toContainText('$0.0021');
+  const table = page.getByRole('table', { name: 'Agent spend and savings' });
+  const alpha = table.getByRole('row', { name: /^alpha/ });
+  await expect(alpha.getByRole('cell', { name: '$0.32', exact: true })).toBeVisible();
+  await expect(alpha.getByRole('cell', { name: '$0.0020', exact: true })).toBeVisible();
+  await expect(table.getByRole('row', { name: /^beta/ }).getByRole('cell', { name: '$0.56' })).toBeVisible();
+  await expect(page.getByText('Without CloudSentinel', { exact: true })).toBeVisible();
+
+  await page.getByRole('tab', { name: 'By agent' }).click();
+  const economics = page.getByRole('table', { name: 'Task economics', exact: true });
+  await expect(economics.getByRole('row', { name: /^alpha/ }).getByRole('cell', { name: '$0.0020', exact: true })).toBeVisible();
+});

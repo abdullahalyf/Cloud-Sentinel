@@ -8,4 +8,4 @@ Each prompt lists **purpose → where it lives → output**. Mark proprietary on
 | P2 | Team coding prompts (per person, per day) | `docs/tasks/*.md` | code + tests |
 | P3 | Architecture/scaffold prompt (lead architect brief) | this repo's Day-0 commit history | docs + scaffold |
 
-TODO(Alif, Day 5): paste the final judge prompt here with 2 example verdicts. TODO(everyone): add any prompt that shaped a major feature.
+The final judge prompt is `SYSTEM_PROMPT` in `brain/judge.py`; example verdicts are in `docs/research/judge-eval.md` and `brain/eval_data/`. Other prompts that shaped a major feature are listed above and in `docs/tasks/`.

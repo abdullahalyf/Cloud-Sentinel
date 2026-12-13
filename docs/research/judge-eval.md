@@ -340,7 +340,8 @@ tokens). That is the trade the slide should show: the free judge is safe but bli
 judge sees.
 
 **Cost of the live run itself:** 70 incidents × 3 runs = 210 verdicts ≈ **$0.03** on Haiku, and
-roughly 10× that on Opus. It is not a money decision; it is a "somebody has to paste a key" one.
+about 40× that on Opus (by the prices in `shared/pricing.py`). It is not a money decision; it is a
+"somebody has to paste a key" one.
 
 ### Running the missing rows
 

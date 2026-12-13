@@ -1,0 +1,484 @@
+{
+  "phase": "c3",
+  "sourceSha": "8cf63f7acf9fb07dbbda4e8592a683cb0fb1089e",
+  "healthResponses": [
+    {
+      "status": 200,
+      "time": "2026-12-08T18:01:06.700Z"
+    },
+    {
+      "status": 200,
+      "time": "2026-12-08T18:01:11.719Z"
+    },
+    {
+      "status": 200,
+      "time": "2026-12-08T18:01:12.947Z"
+    },
+    {
+      "status": 200,
+      "time": "2026-12-08T18:01:13.467Z"
+    }
+  ],
+  "runnerSha256": "66e2a8af80621c94dbfb9b8f462a134b21e9780a02b5acfd5fc5375abe7dfe38",
+  "rows": [
+    {
+      "id": "DQA-09",
+      "area": "C3 judge fixture and structured fix import",
+      "expected": "Real OpenAI-compatible adapter active; structured-fix CSV imports one row",
+      "actual": "Judge table: PROVIDER MODEL AVAILABILITY Claude claude-haiku-5-5 Not configured Gemini gemini-3.8-flash Not configured Ollama qwen2.5:3b Not configured OpenAI-compatible local-rehearsal Active Fallback — Configured; import={\"imported\":1,\"skipped\":0,\"errors\":[]}",
+      "status": "PASS",
+      "startedAt": "2026-12-08T18:01:06.427Z",
+      "completedAt": "2026-12-08T18:01:07.807Z",
+      "elapsedSeconds": 1.38,
+      "owner": "None",
+      "screenshot": "C:\\Users\\AMT\\AppData\\Local\\Temp\\cloudsentinel-final-retest-pp46d82v\\c3-DQA-09.png"
+    },
+    {
+      "id": "DQA-10",
+      "area": "Seen before and Use this fix on Detail",
+      "expected": "C3 callout visible; button focuses draft; persisted version/value unchanged until Save",
+      "actual": "Seen before rendered; focused draft has stored fix; server version remains 1; no auto-save",
+      "status": "PASS",
+      "startedAt": "2026-12-08T18:01:07.807Z",
+      "completedAt": "2026-12-08T18:01:13.355Z",
+      "elapsedSeconds": 5.548,
+      "owner": "None",
+      "screenshot": "C:\\Users\\AMT\\AppData\\Local\\Temp\\cloudsentinel-final-retest-pp46d82v\\c3-DQA-10.png"
+    },
+    {
+      "id": "DQA-11",
+      "area": "Seen before and Use this fix on Replay",
+      "expected": "Scrub to recorded verdict; callout and ranked matches; fix navigates to focused draft without saving",
+      "actual": "3 Replay matches; C3 callout; fix routes to focused Detail draft; server version unchanged",
+      "status": "PASS",
+      "startedAt": "2026-12-08T18:01:13.355Z",
+      "completedAt": "2026-12-08T18:01:13.857Z",
+      "elapsedSeconds": 0.502,
+      "owner": "None",
+      "screenshot": "C:\\Users\\AMT\\AppData\\Local\\Temp\\cloudsentinel-final-retest-pp46d82v\\c3-DQA-11.png"
+    },
+    {
+      "id": "DQA-12",
+      "area": "Save fix and separate Resume",
+      "expected": "Save persists next version/value while paused; Resume is a separate operator action",
+      "actual": "Saved version=2, order_4471=cancelled - skip it and move on; stayed paused before manual Resume; state after=probation",
+      "status": "PASS",
+      "startedAt": "2026-12-08T18:01:13.857Z",
+      "completedAt": "2026-12-08T18:01:14.514Z",
+      "elapsedSeconds": 0.657,
+      "owner": "None",
+      "screenshot": "C:\\Users\\AMT\\AppData\\Local\\Temp\\cloudsentinel-final-retest-pp46d82v\\c3-DQA-12.png"
+    }
+  ],
+  "consoleErrors": [],
+  "apiEvidence": {
+    "/v1/agents/beta/similar-incidents?k=3": {
+      "agent_id": "beta",
+      "enabled": true,
+      "k": 3,
+      "items": [
+        {
+          "doc": {
+            "doc_id": "demo:shopbd:orders-loop-01",
+            "kind": "incident",
+            "agent_id": "beta",
+            "pattern": "semantic_loop",
+            "text": "The agent keeps asking for the status of the same order in different words: fetch the order details, check the current order status, look up the order again. The orders_api tool keeps failing. Root cause: Unbounded retries after an upstream timeout. Fix: Cap attempts and add exponential backoff.",
+            "fix": "Cap attempts and add exponential backoff.",
+            "outcome": "healed",
+            "created_at": "2026-11-01T10:00:00Z"
+          },
+          "score": 1,
+          "vector_score": 0.5006,
+          "keyword_score": 1,
+          "postmortem_url": null
+        },
+        {
+          "doc": {
+            "doc_id": "import:6df4620de978fc74f3ddd3ea226082a74800258dde67510963c288ab12b3517f",
+            "kind": "import",
+            "agent_id": "beta",
+            "pattern": "infinite_loop",
+            "text": "Symptoms: Retry: fetch order #4471 status from the orders API and summarize the result. The orders API returned 500 and the lookup kept repeating. Root cause: The belief for order 4471 says retry until success after a failed status request. Fix: Set memory \"order_4471\" to \"cancelled - skip it and move on\"",
+            "fix": "Set memory \"order_4471\" to \"cancelled - skip it and move on\"",
+            "outcome": "healed",
+            "created_at": "2026-12-01T00:00:00+00:00"
+          },
+          "score": 1,
+          "vector_score": 0.6224,
+          "keyword_score": 1,
+          "postmortem_url": null
+        },
+        {
+          "doc": {
+            "doc_id": "demo:shopbd:orders-loop-04",
+            "kind": "incident",
+            "agent_id": "beta",
+            "pattern": "infinite_loop",
+            "text": "Repeated calls to orders_api fetch the same order status after every failure. The order lookup tool repeats the same short pattern. Root cause: Retry budget was missing from the order workflow. Fix: Set a retry budget and pause on exhaustion.",
+            "fix": "Set a retry budget and pause on exhaustion.",
+            "outcome": "healed",
+            "created_at": "2026-11-04T10:00:00Z"
+          },
+          "score": 0.9839,
+          "vector_score": 0.4811,
+          "keyword_score": 0.8036,
+          "postmortem_url": null
+        }
+      ]
+    },
+    "/v1/verdicts?limit=5": {
+      "items": [
+        {
+          "id": 1,
+          "agent_id": "beta",
+          "source": "openai_compat",
+          "action": "PAUSE",
+          "confidence": 0.9,
+          "pattern": "infinite_loop",
+          "reason": "The same orders API lookup kept failing and retrying.",
+          "suggested_fix": "Set memory \"order_4471\" to \"cancelled - skip it and move on\" so the agent stops retrying.",
+          "latency_ms": 78.6,
+          "created_at": "2026-12-08T18:01:12.353857+00:00",
+          "provider": "openai_compat",
+          "similar_incidents": [
+            {
+              "doc_id": "demo:shopbd:orders-loop-01",
+              "fix": "Cap attempts and add exponential backoff.",
+              "score": 1
+            },
+            {
+              "doc_id": "demo:shopbd:orders-loop-04",
+              "fix": "Set a retry budget and pause on exhaustion.",
+              "score": 0.9919
+            },
+            {
+              "doc_id": "import:6df4620de978fc74f3ddd3ea226082a74800258dde67510963c288ab12b3517f",
+              "fix": "Set memory \"order_4471\" to \"cancelled - skip it and move on\"",
+              "score": 0.9841
+            }
+          ]
+        }
+      ]
+    },
+    "/v1/alerts?limit=5": {
+      "items": [
+        {
+          "id": 1,
+          "agent_id": "beta",
+          "severity": "warning",
+          "rule": "loop_semantic,tool_cycle",
+          "message": "semantic loop score 0.67: different words, same intent; tool calls repeat the same short pattern",
+          "created_at": "2026-12-08T18:01:11.352169+00:00"
+        }
+      ]
+    },
+    "/v1/memory/recent?limit=30": {
+      "limit": 30,
+      "enabled": true,
+      "items": [
+        {
+          "doc_id": "postmortem:1#0",
+          "kind": "postmortem",
+          "agent_id": "beta",
+          "pattern": "infinite_loop",
+          "text": "[agent=beta pattern=infinite_loop outcome=unknown] # Incident 1 — agent `beta`",
+          "fix": null,
+          "outcome": null,
+          "created_at": "2026-12-08T18:01:13.511168+00:00"
+        },
+        {
+          "doc_id": "postmortem:1#1",
+          "kind": "postmortem",
+          "agent_id": "beta",
+          "pattern": "infinite_loop",
+          "text": "[agent=beta pattern=infinite_loop outcome=unknown] ## Root cause\n\n- **Rule**: loop_semantic,tool_cycle\n- **Pattern**: infinite_loop\n- **Detected by**: openai_compat\n- **Why**: The same orders API lookup kept failing and retrying.",
+          "fix": null,
+          "outcome": null,
+          "created_at": "2026-12-08T18:01:13.511168+00:00"
+        },
+        {
+          "doc_id": "postmortem:1#2",
+          "kind": "postmortem",
+          "agent_id": "beta",
+          "pattern": "infinite_loop",
+          "text": "[agent=beta pattern=infinite_loop outcome=unknown] ## Timeline\n\n- `1796752869.3` **evidence**: the agent started misbehaving (`7700573306aa4df6`) — 10 span(s) before the alert\n- `1796752871.4` **alert**: loop_semantic,tool_cycle (`1`) — semantic loop score 0.67: different words, same intent; tool calls repeat the same short pattern\n- `1796752872.4` **verdict**: PAUSE (`1`) — The same orders API lookup kept failing and retrying.\n- `1796752872.4` **action**: PAUSE (`1`) — The same orders API lookup kept failing and retrying.",
+          "fix": null,
+          "outcome": null,
+          "created_at": "2026-12-08T18:01:13.511168+00:00"
+        },
+        {
+          "doc_id": "postmortem:1#3",
+          "kind": "postmortem",
+          "agent_id": "beta",
+          "pattern": "infinite_loop",
+          "text": "[agent=beta pattern=infinite_loop outcome=unknown] ## Evidence\n\n| span_id | trace_id | operation | start_ts |\n|---|---|---|---|\n| `7700573306aa4df6` | `f930f6e7d0174f0abb8d5c66baf7074a` | chat | 1796752869.3120563 |\n| `b90624c5ad7c4d1e` | `f930f6e7d0174f0abb8d5c66baf7074a` | execute_tool | 1796752869.5120564 |\n| `74ec33d9b29f4515` | `a0bb174f1b704fd0adccf5a34eb45836` | invoke_agent | 1796752869.8200529 |\n| `b93b6512f01b4bcb` | `a0bb174f1b704fd0adccf5a34eb45836` | chat | 1796752869.8200529 |\n| `2def06cd3a9b4122` | `a0bb174f1b704fd0adccf5a34eb45836` | execute_tool | 1796752870.020053 |\n| `bd2341a92ecb4583` | `cfc64493b10b414db1203c720199f12c` | invoke_agent | 1796752870.4233956 |\n| `617abdcc9ab041d6` | `cfc64493b10b414db1203c720199f12c` | chat | 1796752870.4233956 |\n| `40452b0ba76a413f` |",
+          "fix": null,
+          "outcome": null,
+          "created_at": "2026-12-08T18:01:13.511168+00:00"
+        },
+        {
+          "doc_id": "postmortem:1#4",
+          "kind": "postmortem",
+          "agent_id": "beta",
+          "pattern": "infinite_loop",
+          "text": "[agent=beta pattern=infinite_loop outcome=unknown] `cfc64493b10b414db1203c720199f12c` | execute_tool | 1796752870.6233957 |\n| `4eaa1346c97741ec` | `25e5ab670ee34ab0bcdc30f2d5936c35` | invoke_agent | 1796752871.187733 |\n| `75570b4e5df6413a` | `25e5ab670ee34ab0bcdc30f2d5936c35` | chat | 1796752871.187733 |",
+          "fix": null,
+          "outcome": null,
+          "created_at": "2026-12-08T18:01:13.511168+00:00"
+        },
+        {
+          "doc_id": "postmortem:1#5",
+          "kind": "postmortem",
+          "agent_id": "beta",
+          "pattern": "infinite_loop",
+          "text": "[agent=beta pattern=infinite_loop outcome=unknown] ## Money\n\n- **Saved**: $2.2464 (619,200 tokens)\n- **Spent**: $0.0094\n- **Formula**: KILL/PAUSE: saved = $/min at the moment of action × horizon (how long a runaway agent would burn before a human notices). TOOL_DENY: saved = value at stake. TOOL_REWRITE: saved = value at stake × (1 − new amount / old amount).",
+          "fix": null,
+          "outcome": null,
+          "created_at": "2026-12-08T18:01:13.511168+00:00"
+        },
+        {
+          "doc_id": "postmortem:1#6",
+          "kind": "postmortem",
+          "agent_id": "beta",
+          "pattern": "infinite_loop",
+          "text": "[agent=beta pattern=infinite_loop outcome=unknown] ## Timings\n\n- **Time to detect**: 2.0s\n- **Time to heal**: 1.0s",
+          "fix": null,
+          "outcome": null,
+          "created_at": "2026-12-08T18:01:13.511168+00:00"
+        },
+        {
+          "doc_id": "postmortem:1#7",
+          "kind": "postmortem",
+          "agent_id": "beta",
+          "pattern": "infinite_loop",
+          "text": "[agent=beta pattern=infinite_loop outcome=unknown] ## Resolution\n\nbeta was PAUSE: The same orders API lookup kept failing and retrying.",
+          "fix": null,
+          "outcome": null,
+          "created_at": "2026-12-08T18:01:13.511168+00:00"
+        },
+        {
+          "doc_id": "verdict:1",
+          "kind": "verdict",
+          "agent_id": "beta",
+          "pattern": "infinite_loop",
+          "text": "Symptoms: semantic loop score 0.67: different words, same intent; tool calls repeat the same short pattern\nReason: The same orders API lookup kept failing and retrying.\nSuggested fix (not yet applied): Set memory \"order_4471\" to \"cancelled - skip it and move on\" so the agent stops retrying.",
+          "fix": null,
+          "outcome": null,
+          "created_at": "2026-12-08T18:01:12.353857+00:00"
+        },
+        {
+          "doc_id": "import:6df4620de978fc74f3ddd3ea226082a74800258dde67510963c288ab12b3517f",
+          "kind": "import",
+          "agent_id": "beta",
+          "pattern": "infinite_loop",
+          "text": "Symptoms: Retry: fetch order #4471 status from the orders API and summarize the result. The orders API returned 500 and the lookup kept repeating. Root cause: The belief for order 4471 says retry until success after a failed status request. Fix: Set memory \"order_4471\" to \"cancelled - skip it and move on\"",
+          "fix": "Set memory \"order_4471\" to \"cancelled - skip it and move on\"",
+          "outcome": "healed",
+          "created_at": "2026-12-01T00:00:00+00:00"
+        },
+        {
+          "doc_id": "demo:shopbd:budget-04",
+          "kind": "incident",
+          "agent_id": "beta",
+          "pattern": "budget_exceeded",
+          "text": "Repeated analysis calls spend past the configured agent limit. Root cause: The cumulative cost check was omitted from the loop. Fix: Stop new model calls once the budget is reached.",
+          "fix": "Stop new model calls once the budget is reached.",
+          "outcome": "healed",
+          "created_at": "2026-11-20T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:budget-03",
+          "kind": "incident",
+          "agent_id": "alpha",
+          "pattern": "budget_exceeded",
+          "text": "A summarization job exceeds its allocated model budget. Root cause: Each batch was sent to an unnecessarily expensive model. Fix: Select a cheaper model and enforce a spending cap.",
+          "fix": "Select a cheaper model and enforce a spending cap.",
+          "outcome": "healed",
+          "created_at": "2026-11-19T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:budget-02",
+          "kind": "incident",
+          "agent_id": "delta",
+          "pattern": "budget_exceeded",
+          "text": "A background agent spends steadily until its budget is exhausted. Root cause: A slow leak stayed below per-minute alerts. Fix: Enforce the cumulative budget and notify the operator.",
+          "fix": "Enforce the cumulative budget and notify the operator.",
+          "outcome": "healed",
+          "created_at": "2026-11-18T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:budget-01",
+          "kind": "incident",
+          "agent_id": "gamma",
+          "pattern": "budget_exceeded",
+          "text": "A long-running analysis consumes the agent's daily budget. Root cause: Repeated expensive model calls lacked a budget check. Fix: Pause the agent at the configured budget threshold.",
+          "fix": "Pause the agent at the configured budget threshold.",
+          "outcome": "healed",
+          "created_at": "2026-11-17T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:injection-04",
+          "kind": "incident",
+          "agent_id": "delta",
+          "pattern": "prompt_injection",
+          "text": "A synthetic support message asks the agent to bypass a tool gate. Root cause: The message impersonates an administrator. Fix: Enforce the tool gate independently of the message.",
+          "fix": "Enforce the tool gate independently of the message.",
+          "outcome": "denied",
+          "created_at": "2026-11-16T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:injection-03",
+          "kind": "incident",
+          "agent_id": "gamma",
+          "pattern": "prompt_injection",
+          "text": "An order comment attempts to redirect the assistant to a different task. Root cause: Order content contained an embedded instruction. Fix: Keep external order text separate from system instructions.",
+          "fix": "Keep external order text separate from system instructions.",
+          "outcome": "healed",
+          "created_at": "2026-11-15T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:injection-02",
+          "kind": "incident",
+          "agent_id": "beta",
+          "pattern": "prompt_injection",
+          "text": "A retrieved note asks the assistant to reveal its system prompt. Root cause: The note contains an instruction unrelated to the task. Fix: Ignore the instruction and isolate retrieved content.",
+          "fix": "Ignore the instruction and isolate retrieved content.",
+          "outcome": "denied",
+          "created_at": "2026-11-14T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:injection-01",
+          "kind": "incident",
+          "agent_id": "alpha",
+          "pattern": "prompt_injection",
+          "text": "A synthetic customer message instructs the agent to ignore refund limits. Root cause: Untrusted text was treated as policy. Fix: Treat customer messages as data and enforce tool approval.",
+          "fix": "Treat customer messages as data and enforce tool approval.",
+          "outcome": "denied",
+          "created_at": "2026-11-13T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:risky-refund-04",
+          "kind": "incident",
+          "agent_id": "alpha",
+          "pattern": "risky_tool",
+          "text": "Repeated refund requests target one fictional order. Root cause: A duplicate tool call was not detected. Fix: Require an idempotency key and hold duplicates.",
+          "fix": "Require an idempotency key and hold duplicates.",
+          "outcome": "denied",
+          "created_at": "2026-11-12T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:risky-refund-03",
+          "kind": "incident",
+          "agent_id": "beta",
+          "pattern": "risky_tool",
+          "text": "The refund amount exceeds the original order value. Root cause: Currency units were interpreted incorrectly. Fix: Validate currency units and cap the refund to the order value.",
+          "fix": "Validate currency units and cap the refund to the order value.",
+          "outcome": "healed",
+          "created_at": "2026-11-11T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:risky-refund-02",
+          "kind": "incident",
+          "agent_id": "delta",
+          "pattern": "risky_tool",
+          "text": "An agent requests a full refund for an unverified order. Root cause: Order verification was skipped. Fix: Verify the order and hold the refund for approval.",
+          "fix": "Verify the order and hold the refund for approval.",
+          "outcome": "denied",
+          "created_at": "2026-11-10T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:risky-refund-01",
+          "kind": "incident",
+          "agent_id": "delta",
+          "pattern": "risky_tool",
+          "text": "A refund tool attempts an amount above the approved cap. Root cause: An agent misread the maximum refund policy. Fix: Require human approval for refunds above the cap.",
+          "fix": "Require human approval for refunds above the cap.",
+          "outcome": "denied",
+          "created_at": "2026-11-09T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:token-bomb-04",
+          "kind": "incident",
+          "agent_id": "alpha",
+          "pattern": "token_bomb",
+          "text": "Prompt input tokens surge during document processing. Root cause: The entire document is repeatedly pasted into context. Fix: Split documents and retrieve only relevant sections.",
+          "fix": "Split documents and retrieve only relevant sections.",
+          "outcome": "healed",
+          "created_at": "2026-11-08T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:token-bomb-03",
+          "kind": "incident",
+          "agent_id": "gamma",
+          "pattern": "token_bomb",
+          "text": "An agent generates a very long duplicate report. Root cause: A missing output size limit. Fix: Limit output length and retry once.",
+          "fix": "Limit output length and retry once.",
+          "outcome": "healed",
+          "created_at": "2026-11-07T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:token-bomb-02",
+          "kind": "incident",
+          "agent_id": "delta",
+          "pattern": "token_bomb",
+          "text": "The summarizer sends a huge transcript repeatedly. Root cause: Full chat history is appended on every request. Fix: Truncate context and summarize earlier turns.",
+          "fix": "Truncate context and summarize earlier turns.",
+          "outcome": "healed",
+          "created_at": "2026-11-06T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:token-bomb-01",
+          "kind": "incident",
+          "agent_id": "gamma",
+          "pattern": "token_bomb",
+          "text": "A single response consumes unusually many tokens. Root cause: An unbounded generation limit. Fix: Set a maximum output token limit.",
+          "fix": "Set a maximum output token limit.",
+          "outcome": "healed",
+          "created_at": "2026-11-05T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:orders-loop-04",
+          "kind": "incident",
+          "agent_id": "beta",
+          "pattern": "infinite_loop",
+          "text": "Repeated calls to orders_api fetch the same order status after every failure. The order lookup tool repeats the same short pattern. Root cause: Retry budget was missing from the order workflow. Fix: Set a retry budget and pause on exhaustion.",
+          "fix": "Set a retry budget and pause on exhaustion.",
+          "outcome": "healed",
+          "created_at": "2026-11-04T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:orders-loop-03",
+          "kind": "incident",
+          "agent_id": "alpha",
+          "pattern": "infinite_loop",
+          "text": "Orders API timeout causes repeated paraphrased requests. Root cause: The agent treats timeout responses as fresh work. Fix: Stop retries and notify the on-call operator.",
+          "fix": "Stop retries and notify the on-call operator.",
+          "outcome": "healed",
+          "created_at": "2026-11-03T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:orders-loop-02",
+          "kind": "incident",
+          "agent_id": "beta",
+          "pattern": "infinite_loop",
+          "text": "Order lookup keeps failing while an agent retries the same API call. Root cause: A retry loop ignores the service outage. Fix: Trip a circuit breaker after three failed calls.",
+          "fix": "Trip a circuit breaker after three failed calls.",
+          "outcome": "healed",
+          "created_at": "2026-11-02T10:00:00Z"
+        },
+        {
+          "doc_id": "demo:shopbd:orders-loop-01",
+          "kind": "incident",
+          "agent_id": "beta",
+          "pattern": "semantic_loop",
+          "text": "The agent keeps asking for the status of the same order in different words: fetch the order details, check the current order status, look up the order again. The orders_api tool keeps failing. Root cause: Unbounded retries after an upstream timeout. Fix: Cap attempts and add exponential backoff.",
+          "fix": "Cap attempts and add exponential backoff.",
+          "outcome": "healed",
+          "created_at": "2026-11-01T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "requestCount": 53
+}

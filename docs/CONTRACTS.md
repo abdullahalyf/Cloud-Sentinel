@@ -14,6 +14,8 @@ Only Alif or Taseen edit `shared/`. Adding an *optional* field with a default is
 
 ## 1. Folder ownership (one owner, one branch prefix)
 
+_Round-1 assignment, kept as history. In the final round `brain/` belongs to Tamjid and `dashboard/` to Alif (see `AGENTS.md` and `docs/final-round/README.md`)._
+
 | Folder | Owner | Branch prefix | Tool |
 |---|---|---|---|
 | `brain/` | Alif | `alif/*` | Claude Code + Codex |
@@ -53,7 +55,7 @@ Tests live **inside the owner's folder**: `brain/tests/`, `telemetry/tests/`, `e
 | `SUPABASE_URL`, `SUPABASE_KEY` | "" | store | both set → Supabase, else SQLite |
 | `LOCAL_DB_PATH` | `data/cloudsentinel.db` | store | SQLite file |
 | `CS_API_URL` | `http://localhost:8000` | dashboard, sdk, mcp | where the C2 API is |
-| `CS_API_TOKEN` | "" | api, dashboard, sdk, mcp | if set, every request must send header `X-CS-Token` |
+| `CS_API_TOKEN` | "" | api, dashboard, sdk, mcp | if set, every HTTP request except `/v1/health` must send header `X-CS-Token`; the WebSocket `/v1/stream` takes it as the `token` query parameter. The collector has no token check |
 | `CS_API_HOST`, `CS_API_PORT` | `0.0.0.0`, `8000` | brain | API bind |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://localhost:4318` | sdk | collector base URL (standard OTel var) |
 | `CS_COLLECTOR_PORT` | `4318` | collector | bind port |

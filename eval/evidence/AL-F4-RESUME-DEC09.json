@@ -1,0 +1,132 @@
+{
+  "checked_at": "2026-12-09T18:24:33.039013+06:00",
+  "repository": "irfanulhoquetaseen/Cloud-Sentinel",
+  "report_head_before_update": "e6e2f63e568d7a657bc43aa14b31532cea17d9c2",
+  "github": {
+    "/pulls/90": {
+      "number": 90,
+      "html_url": "https://github.com/irfanulhoquetaseen/Cloud-Sentinel/pull/90",
+      "state": "open",
+      "merged": false,
+      "merged_at": null,
+      "head_sha": "fde8161273d6166a85dae7768f103ec9a8ee4ef4",
+      "base_ref": "main"
+    },
+    "/pulls/91": {
+      "number": 91,
+      "html_url": "https://github.com/irfanulhoquetaseen/Cloud-Sentinel/pull/91",
+      "state": "open",
+      "merged": false,
+      "merged_at": null,
+      "head_sha": "e6e2f63e568d7a657bc43aa14b31532cea17d9c2",
+      "base_ref": "main"
+    },
+    "/branches/main": {
+      "name": "main",
+      "sha": "e56c9bab8a096cf02061bb13ddefe5a503ee6743"
+    },
+    "/deployments?per_page=8": [],
+    "/issues/90/comments?per_page=30": [
+      {
+        "html_url": "https://github.com/irfanulhoquetaseen/Cloud-Sentinel/pull/90#issuecomment-7526495270",
+        "created_at": "2026-12-08T18:14:34Z",
+        "body": "[vc]: #gqPfi/IGYcgZFaeet30gGG3cPkc/uCLnHo5SEXMv8UA=:eyJpc01vbm9yZXBvIjp0cnVlLCJ0eXBlIjoiZ2l0aHViIiwicHJvamVjdHMiOlt7Im5hbWUiOiJjbG91ZHNlbnRpbmVsIiwicHJvamVjdElkIjoicHJqXzJ2THlPTzVGTnFnTG9LSnpmMkk3ekhMQzdZMXIiLCJpbnNwZWN0b3JVcmwiOiJodHRwczovL3ZlcmNlbC5jb20vbmVvLTViZGEvY2xvdWRzZW50aW5lbC9EWTlBdk1raXpjRXVGTWtlNk1iaEdwN3VmRXR5IiwicHJldmlld1VybCI6ImNsb3Vkc2VudGluZWwtZ2l0LWFsaWYtYWwtZjQtY29zdC1yb2ktbmVvLTViZGEudmVyY2VsLmFwcCIsIm5leHRDb21taXRTdGF0dXMiOiJERVBMT1lFRCIsImxpdmVGZWVkYmFjayI6eyJyZXNvbHZlZCI6MCwidW5yZXNvbHZlZCI6MCwidG90YWwiOjAsImxpbmsiOiJjbG91ZHNlbnRpbmVsLWdpdC1hbGlmLWFsLWY0LWNvc3Qtcm9pLW5lby01YmRhLnZlcmNlbC5hcHAifSwicm9vdERpcmVjdG9yeSI6ImRhc2hib2FyZC93ZWIifV19\nThe latest updates on your projects. Learn more about [Vercel for GitHub](https://vercel.link/github-learn-more).\n\n| Project | Deployment | Actions | Updated |\n| :--- | :----- | :------ | :------ |\n| <a href=\"https://vercel.com/neo-5bda/cloudsentinel\"><sup><img src=\"https://vercel.com/api/www/avatar?projectId=prj_2vLyOO5FNqgLoKJzf2I7zHLC7Y1r&teamId=team_NOJ5O0vAsnYoMoYxYGpoGa62&s=32\" width=\"16\" height=\"16\" align=\"middle\" alt=\"\" /></sup></a> [cloudsentinel](https://vercel.com/neo-5bda/cloudsentinel) | ![Ready](https://vercel.com/static/status/ready.svg) [Ready](https://vercel.com/neo-5bda/cloudsentinel/DY9AvMkizcEuFMke6MbhGp7ufEty) | [Preview](https://cloudsentinel-git-alif-al-f4-cost-roi-neo-5bda.vercel.app) | <relative-time datetime=\"2026-12-08T18:16:10.861Z\">Dec 8, 2026 6:16pm UTC</relative-time> |\n\n"
+      }
+    ],
+    "/commits/fde8161273d6166a85dae7768f103ec9a8ee4ef4/status": {
+      "sha": "fde8161273d6166a85dae7768f103ec9a8ee4ef4",
+      "state": "success",
+      "statuses": [
+        {
+          "state": "success",
+          "context": "Vercel",
+          "description": "Deployment has completed",
+          "target_url": "https://vercel.com/neo-5bda/cloudsentinel/DY9AvMkizcEuFMke6MbhGp7ufEty",
+          "updated_at": "2026-12-08T18:16:11Z"
+        }
+      ]
+    },
+    "/commits/e6e2f63e568d7a657bc43aa14b31532cea17d9c2/check-runs?per_page=100": [
+      {
+        "name": "Vercel Preview Comments",
+        "head_sha": "e6e2f63e568d7a657bc43aa14b31532cea17d9c2",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/irfanulhoquetaseen/Cloud-Sentinel/runs/148284809827"
+      },
+      {
+        "name": "CodeRabbit",
+        "head_sha": "e6e2f63e568d7a657bc43aa14b31532cea17d9c2",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/irfanulhoquetaseen/Cloud-Sentinel/runs/148284682390"
+      },
+      {
+        "name": "secrets",
+        "head_sha": "e6e2f63e568d7a657bc43aa14b31532cea17d9c2",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/irfanulhoquetaseen/Cloud-Sentinel/actions/runs/48298638666/job/148284664844"
+      },
+      {
+        "name": "folder-guard",
+        "head_sha": "e6e2f63e568d7a657bc43aa14b31532cea17d9c2",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/irfanulhoquetaseen/Cloud-Sentinel/actions/runs/48298638666/job/148284664739"
+      },
+      {
+        "name": "test",
+        "head_sha": "e6e2f63e568d7a657bc43aa14b31532cea17d9c2",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/irfanulhoquetaseen/Cloud-Sentinel/actions/runs/48298638666/job/148284664704"
+      },
+      {
+        "name": "compose",
+        "head_sha": "e6e2f63e568d7a657bc43aa14b31532cea17d9c2",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/irfanulhoquetaseen/Cloud-Sentinel/actions/runs/48298638666/job/148284664597"
+      },
+      {
+        "name": "adapters",
+        "head_sha": "e6e2f63e568d7a657bc43aa14b31532cea17d9c2",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/irfanulhoquetaseen/Cloud-Sentinel/actions/runs/48298638666/job/148284664415"
+      }
+    ]
+  },
+  "frontend": {
+    "url": "https://cloudsentinel-sigma.vercel.app",
+    "http_status": 200,
+    "headers": {
+      "Etag": "\"5b2ae6092b00872da7d35354297ffb56\"",
+      "Last-Modified": "Tue, 08 Dec 2026 17:43:08 GMT",
+      "X-Vercel-Cache": "HIT",
+      "X-Vercel-Id": "bom1::lpqtp-1796819077555-69ce068a046a"
+    },
+    "assets": [
+      "/assets/index-m0XEMBK-.js",
+      "/assets/index-Bpu8OsmK.css"
+    ],
+    "git_sha_metadata_matches": [],
+    "verified_git_sha": null
+  },
+  "cost_roi_retest": "PENDING / NOT RUN: #90 remains open/unmerged; preview does not verify production rollout.",
+  "verdict": "NO-GO for complete final sign-off; preserve previous scoped GO results.",
+  "provenance_limit": "Frontend HTML and public GitHub records only; no authenticated Vercel/Render runtime metadata inspected. Empty GitHub deployment list does not prove absence of deployment.",
+  "mutations": "Evidence/report only. No hosted-demo state changes, merge, deployment, product changes or official-repository writes.",
+  "validation": {
+    "pytest_command": "D:/cloudcamp/cloudsentinel-orin/.venv/Scripts/python.exe -B -m pytest -q",
+    "pytest_exit": 0,
+    "passed": 1788,
+    "skipped": 11,
+    "deselected": 35,
+    "pytest_reported_seconds": 149.7,
+    "historical_artifact_hashes_verified": 92,
+    "prior_followup_hash_verified": true,
+    "product_changes": "Only test-generated brain/tuning.json generated_at changed; verified all other JSON fields identical and restored original bytes."
+  }
+}

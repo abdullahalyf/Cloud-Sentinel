@@ -616,7 +616,15 @@ class Judge:
         data = json.loads(response.text)
         if not isinstance(data, dict):
             raise RuntimeError("judge reply was not a JSON object")
-        return parse_verdict(data, "gemini")
+        v = parse_verdict(data, "gemini")
+        usage = getattr(response, "usage_metadata", None)
+        if usage is not None:
+            v.input_tokens = int(getattr(usage, "prompt_token_count", 0) or 0)
+            # Gemini bills thinking tokens as output tokens, so they count toward the cost.
+            v.output_tokens = (int(getattr(usage, "candidates_token_count", 0) or 0)
+                               + int(getattr(usage, "thoughts_token_count", 0) or 0))
+            v.cost_usd = cost_usd(self.cfg.gemini_model, v.input_tokens, v.output_tokens)
+        return v
 
     def _ollama(self, ctx: JudgeContext, prompt_variant: Optional[str] = None) -> Verdict:
         response = self._client.post("/api/chat", json={

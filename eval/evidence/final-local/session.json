@@ -1,0 +1,128 @@
+{
+  "sourceSha": "8cf63f7acf9fb07dbbda4e8592a683cb0fb1089e",
+  "startedAt": "2026-12-08T23:59:43.989460+06:00",
+  "scope": "Local real API/FakeFleet; fallback parity, original structured-fix CSV with unchanged synthetic C3 provider fixture, actual backend refusal",
+  "api": "http://127.0.0.1:62163",
+  "web": "http://127.0.0.1:62164",
+  "commands": [
+    {
+      "name": "fallback",
+      "command": [
+        "D:\\cloudcamp\\cloudsentinel-orin\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "brain",
+        "--fake",
+        "--no-auto-rogue"
+      ],
+      "cwd": "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel",
+      "settings": {
+        "CS_MEMORY_ENABLED": "true",
+        "CS_EMBED_PROVIDER": "hash",
+        "JUDGE_PROVIDER": "fallback"
+      }
+    },
+    {
+      "name": "vite",
+      "command": [
+        "node",
+        "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel\\dashboard\\web\\node_modules\\vite\\bin\\vite.js",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "62164",
+        "--strictPort"
+      ],
+      "cwd": "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel\\dashboard\\web",
+      "settings": {
+        "CS_MEMORY_ENABLED": "true",
+        "CS_EMBED_PROVIDER": "hash",
+        "JUDGE_PROVIDER": "fallback"
+      }
+    },
+    {
+      "name": "fallback",
+      "command": [
+        "node",
+        "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel\\eval\\final_retest_local.cjs",
+        "C:\\Users\\AMT\\AppData\\Local\\Temp\\cloudsentinel-final-retest-pp46d82v\\config.json",
+        "fallback"
+      ],
+      "cwd": "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel"
+    },
+    {
+      "name": "waking",
+      "command": [
+        "node",
+        "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel\\eval\\final_retest_local.cjs",
+        "C:\\Users\\AMT\\AppData\\Local\\Temp\\cloudsentinel-final-retest-pp46d82v\\config.json",
+        "waking"
+      ],
+      "cwd": "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel"
+    },
+    {
+      "name": "c3",
+      "command": [
+        "D:\\cloudcamp\\cloudsentinel-orin\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "brain",
+        "--fake",
+        "--no-auto-rogue"
+      ],
+      "cwd": "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel",
+      "settings": {
+        "CS_MEMORY_ENABLED": "true",
+        "CS_EMBED_PROVIDER": "hash",
+        "JUDGE_PROVIDER": "openai_compat",
+        "CS_BASELINE_ENABLED": "false",
+        "OPENAI_COMPAT_BASE_URL": "http://127.0.0.1:62165/v1",
+        "OPENAI_COMPAT_MODEL": "local-rehearsal"
+      }
+    },
+    {
+      "name": "c3",
+      "command": [
+        "node",
+        "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel\\eval\\final_retest_local.cjs",
+        "C:\\Users\\AMT\\AppData\\Local\\Temp\\cloudsentinel-final-retest-pp46d82v\\config.json",
+        "c3"
+      ],
+      "cwd": "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel"
+    }
+  ],
+  "phases": [
+    {
+      "name": "fallback",
+      "exitCode": 0
+    },
+    {
+      "name": "waking",
+      "exitCode": 0
+    },
+    {
+      "name": "c3",
+      "exitCode": 0
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "c3",
+      "stopped": true
+    },
+    {
+      "name": "vite",
+      "stopped": true
+    },
+    {
+      "name": "fallback",
+      "stopped": true
+    }
+  ],
+  "runnerSha256": {
+    "final_retest_session.py": "227bb733b7a1baab4516cee366d6e008f478bbbeb6e113ee7cf511853a48d2ff",
+    "final_retest_local.cjs": "66e2a8af80621c94dbfb9b8f462a134b21e9780a02b5acfd5fc5375abe7dfe38"
+  },
+  "completedAt": "2026-12-09T00:01:15.090074+06:00",
+  "exitCode": 0
+}

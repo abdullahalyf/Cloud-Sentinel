@@ -1,0 +1,78 @@
+{
+  "checkedAt": "2026-12-09T22:26:07.194292+06:00",
+  "applicationSourceSha": "119772ade8dd8b385febdd092dfe0c75163780d6",
+  "localMeasuredMergeSha": "a062f5a20b98bf2514df8b63896c3c19e4d9dac1",
+  "frontendGitSha": null,
+  "frontendShaStatus": "UNVERIFIED; user instructed to note unverified SHA and report before merge.",
+  "github": {
+    "/pulls/90": {
+      "number": 90,
+      "html_url": "https://github.com/irfanulhoquetaseen/Cloud-Sentinel/pull/90",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-09T16:07:47Z",
+      "merge_commit_sha": "119772ade8dd8b385febdd092dfe0c75163780d6",
+      "headSha": "b08abf5c81b390548b641127fc9269eb4bfda956"
+    },
+    "/commits/119772a/status": {
+      "sha": "119772ade8dd8b385febdd092dfe0c75163780d6",
+      "state": "success",
+      "statuses": [
+        {
+          "context": "Vercel",
+          "state": "success",
+          "description": "Deployment has completed",
+          "target_url": "https://vercel.com/neo-5bda/cloudsentinel/9mfut82yrCb3Dd4X4a5QVvh1GdRV",
+          "updated_at": "2026-12-09T16:08:18Z"
+        }
+      ]
+    },
+    "/pulls/91/reviews?per_page=100": [
+      {
+        "user": "irfanulhoquetaseen",
+        "state": "APPROVED",
+        "commit_id": "890ecd8b9392225bd6b5fabdabad9ac7844f9db6",
+        "submitted_at": "2026-12-09T16:06:27Z",
+        "html_url": "https://github.com/irfanulhoquetaseen/Cloud-Sentinel/pull/91#pullrequestreview-6264208058"
+      }
+    ]
+  },
+  "productionResponse": {
+    "url": "https://cloudsentinel-sigma.vercel.app",
+    "status": 200,
+    "headers": {
+      "Etag": "\"524e5a899717172eaaf9215873db5c3d\"",
+      "Last-Modified": "Wed, 09 Dec 2026 16:18:26 GMT",
+      "X-Vercel-Id": "bom1::vlfrq-1796833569251-e607782e640c"
+    },
+    "assets": [
+      "/assets/index-V6M7tB-w.js",
+      "/assets/index-95K1-Pfs.css"
+    ],
+    "gitShaMetadataMatches": []
+  },
+  "deploymentInspector": {
+    "url": "https://vercel.com/neo-5bda/cloudsentinel/9mfut82yrCb3Dd4X4a5QVvh1GdRV",
+    "observedBrowserRedirect": "https://vercel.com/login?next=%2Fneo-5bda%2Fcloudsentinel%2F9mfut82yrCb3Dd4X4a5QVvh1GdRV",
+    "publicDeploymentApi": "HTTP 403; no authenticated deployment metadata inspected"
+  },
+  "validation": {
+    "pytest": {
+      "passed": 1788,
+      "skipped": 11,
+      "deselected": 35,
+      "exitCode": 0,
+      "seconds": 145.6
+    },
+    "vitest": {
+      "command": "node node_modules/vitest/vitest.mjs run src/utils/__tests__/burn.test.ts",
+      "passed": 6,
+      "exitCode": 0,
+      "seconds": 3.48
+    },
+    "tuning": "Only generated_at changed; all other fields checked equal, then restored."
+  },
+  "verdict": "GO for observed hosted Cost & ROI behavior; NO-GO for complete final sign-off because production frontend SHA is unverified.",
+  "mergeAuthorization": "Latest user steering: Retest Cost & ROI. Note SHA unverified. Report before merge. No merge in this pass.",
+  "mutationScope": "No production API writes; no direct main push, merge or deployment action."
+}

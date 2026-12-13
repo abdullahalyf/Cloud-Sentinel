@@ -26,7 +26,7 @@ Measured over 90 simulated seconds per scenario using `python -m eval.harness --
 | Scenario | Failure Mode | Spend WITH CloudSentinel | Spend WITHOUT CloudSentinel | Immediate $ Saved | Direct Waste Reduction | Protection Mechanism |
 |:---|:---|:---:|:---:|:---:|:---:|:---|
 | **healthy** | Legitimate traffic | $0.0480 | $0.0592 | $0.0112 | 0.0% (Zero false pause) | Adaptive median baseline |
-| **paraphrase_loop** | Semantic loop on Order 4471 | $0.0522 | $0.2135 | **$0.1613** | **96.6%** | Semantic loop detector (cosine + n-gram) |
+| **paraphrase_loop** | Semantic loop on Order 4471 | $0.0522 | $0.2135 | **$0.1613** | **96.6%** | Semantic loop detector (Jaccard similarity over normalised word sets) |
 | **exact_loop** | Retrying failing tool cycle | $0.0521 | $0.5193 | **$0.4672** | **98.8%** | Tool cycle detector |
 | **token_bomb** | Massive prompt history dump | $0.1019 | $6.4073 | **$6.3054** | **98.4%** | Hard token rate limit ($< 2$ s kill) |
 | **bad_tool_call** | Rogue 50,000 BDT refund | $0.0898 | $0.1164 + $410.00 | **$410.0266** | **100.0%** | Policy-as-code tool approval gate |

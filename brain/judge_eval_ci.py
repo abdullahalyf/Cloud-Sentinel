@@ -291,7 +291,7 @@ def update_disclaimer(pack_path: Path, report: RunReport) -> bool:
         f"Claude model over the labelled set ({report.runs_per_incident} runs per "
         f"incident). The cheapest judge, `{cheapest.model}`, costs "
         f"${cheapest.cost_per_verdict_usd:.6f} per verdict. The full table is in "
-        f"[section 4](#4-the-judge--accuracy-offline-and-on-the-real-api)."
+        f"[section 4](#4-the-judge--accuracy)."
     )
     updated = text.replace(old, new)
     if updated == text:

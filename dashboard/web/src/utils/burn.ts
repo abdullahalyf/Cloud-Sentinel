@@ -42,26 +42,37 @@ export function aggregateField(metrics: MetricRow[], field: NumericField, max = 
   return { values, labels };
 }
 
-/** Agents x time buckets of average tokens/min, for the "when agents burn" heatmap. */
-export function burnHeatmap(metrics: MetricRow[], cols = 8): { rows: string[]; cols: string[]; values: number[][] } {
-  const byAgent = new Map<string, MetricRow[]>();
-  metrics.forEach((m) => byAgent.set(m.agent_id, [...(byAgent.get(m.agent_id) ?? []), m]));
-  const rows = [...byAgent.keys()].sort();
-  const longest = Math.max(0, ...[...byAgent.values()].map((l) => l.length));
-  const n = Math.min(cols, longest);
-  const labels: string[] = Array.from({ length: n }, () => '');
-  const values = rows.map((id) => {
-    const list = [...(byAgent.get(id) ?? [])].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
-    const out: number[] = [];
-    for (let c = 0; c < n; c++) {
-      const from = Math.floor((c * list.length) / n);
-      const to = Math.max(from + 1, Math.floor(((c + 1) * list.length) / n));
-      const slice = list.slice(from, to);
-      out.push(slice.length ? slice.reduce((s, m) => s + (m.tokens_per_min || 0), 0) / slice.length : 0);
-      const lastRow = slice[slice.length - 1];
-      if (lastRow && !labels[c]) labels[c] = new Date(lastRow.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
-    return out;
-  });
-  return { rows, cols: labels, values };
+/** Average tokens/min in shared time buckets. Missing samples stay distinct from zero. */
+export function burnHeatmap(metrics: MetricRow[], cols = 8): { rows: string[]; cols: string[]; values: (number | null)[][] } {
+  const samples = metrics.map((metric) => ({ metric, time: Math.floor(Date.parse(metric.created_at) / 1000) }))
+    .filter(({ time, metric }) => Number.isFinite(time) && Number.isFinite(metric.tokens_per_min));
+  if (!samples.length || cols < 1) return { rows: [], cols: [], values: [] };
+
+  const times = [...new Set(samples.map(({ time }) => time))].sort((a, b) => a - b);
+  const start = times[0];
+  const width = Math.ceil((times[times.length - 1] - start + 1) / Math.min(cols, times.length));
+  const bucketFor = (time: number) => Math.floor((time - start) / width);
+  const bucketEnds = new Map(times.map((time) => [bucketFor(time), time]));
+  const buckets = [...bucketEnds.keys()];
+  const totals = new Map<string, Map<number, { sum: number; count: number }>>();
+  for (const { metric, time } of samples) {
+    const bucket = bucketFor(time);
+    const agent = totals.get(metric.agent_id) ?? new Map();
+    const total = agent.get(bucket) ?? { sum: 0, count: 0 };
+    agent.set(bucket, { sum: total.sum + metric.tokens_per_min, count: total.count + 1 });
+    totals.set(metric.agent_id, agent);
+  }
+
+  const stamps = [...bucketEnds.values()].map((time) => new Date(time * 1000).toISOString());
+  const labels = [16, 19].map((end) => stamps.map((stamp) => stamp.slice(11, end)));
+  const colsByTime = labels.find((candidate) => new Set(candidate).size === candidate.length) ?? stamps;
+  const rows = [...totals.keys()].sort();
+  return {
+    rows,
+    cols: colsByTime,
+    values: rows.map((id) => buckets.map((bucket) => {
+      const total = totals.get(id)?.get(bucket);
+      return total ? total.sum / total.count : null;
+    })),
+  };
 }

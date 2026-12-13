@@ -612,3 +612,22 @@ svg.lucide { stroke-width: 1.5; }
   .cost-method-share { grid-column: 1 / -1; grid-row: 3; }
   .cost-method-detail { padding-inline-start: 4px; }
 }
+
+.heatmap-grid {
+  display: grid;
+  align-items: center;
+  gap: 4px;
+}
+.heatmap-time { font-size: 11px; color: var(--color-text-muted); text-align: center; overflow-wrap: anywhere; }
+.heatmap-agent { font-size: var(--type-micro-size); font-weight: 600; overflow-wrap: anywhere; }
+.heatmap-cell {
+  height: 2rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-fill);
+  cursor: help;
+}
+.heatmap { --heatmap-low: #e0efff; --heatmap-high: #255ba8; }
+.heatmap-legend { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); font-size: var(--type-micro-size); color: var(--color-text-secondary); }
+.heatmap-swatches { display: flex; gap: 2px; }
+.heatmap-swatches span { width: 12px; height: 12px; border: 1px solid var(--color-control-border); border-radius: 2px; }

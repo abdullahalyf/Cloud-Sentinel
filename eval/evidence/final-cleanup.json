@@ -1,0 +1,54 @@
+{
+  "checkedAt": "2026-12-09T00:16:40+06:00",
+  "url": "https://cloudsentinel-sigma.vercel.app",
+  "mode": "fake",
+  "states": [
+    {
+      "agent_id": "alpha",
+      "state": "healthy"
+    },
+    {
+      "agent_id": "beta",
+      "state": "paused"
+    },
+    {
+      "agent_id": "delta",
+      "state": "healthy"
+    },
+    {
+      "agent_id": "gamma",
+      "state": "healthy"
+    }
+  ],
+  "memories": [
+    {
+      "agent_id": "alpha",
+      "version": 20,
+      "empty": true
+    },
+    {
+      "agent_id": "beta",
+      "version": 41,
+      "empty": false
+    },
+    {
+      "agent_id": "delta",
+      "version": 20,
+      "empty": true
+    },
+    {
+      "agent_id": "gamma",
+      "version": 20,
+      "empty": true
+    }
+  ],
+  "noPausedOrKilled": false,
+  "memoriesEmpty": false,
+  "frontendAssets": [
+    "/assets/index-m0XEMBK-.js",
+    "/assets/index-Bpu8OsmK.css"
+  ],
+  "htmlSha256": "ef90dfffb98fc3ab51028ea4ab2e28c1ada0e5c984e4562ae36d5c6630b2d981",
+  "deployedGitSha": "not exposed/verified",
+  "Cost_ROI_after_AL_F4": "PENDING per user; not tested"
+}

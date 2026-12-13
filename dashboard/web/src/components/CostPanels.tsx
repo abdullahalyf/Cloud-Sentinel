@@ -67,7 +67,7 @@ export const SavingsPanel: React.FC<{ roi: RoiReport; actions: ActionRow[] }> = 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
-            <MetricHint detail={metric.avoidedProjection}>Without Cloud-Sentinel</MetricHint>
+            <MetricHint detail={metric.avoidedProjection}>Without CloudSentinel</MetricHint>
             <strong>{fmtUsd(cmp.wouldHave)}</strong>
           </div>
           <Bar frac={cmp.wouldHave > 0 ? 1 : 0} color="var(--chart-strong)" height={14} />

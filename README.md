@@ -7,9 +7,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)
 ![React 18](https://img.shields.io/badge/react-18-61dafb.svg)
-![Tests](https://img.shields.io/badge/tests-1183%20passed-brightgreen.svg)
+![Tests](https://img.shields.io/badge/tests-1783%20passed-brightgreen.svg)
 ![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-GenAI%20spans-425cc7.svg)
-![MCP](https://img.shields.io/badge/MCP-17%20tools-8a2be2.svg)
+![MCP](https://img.shields.io/badge/MCP-18%20tools-8a2be2.svg)
 
 CloudSentinel watches autonomous AI agents through standard OpenTelemetry spans. When an agent loops, overspends, gets prompt-injected or tries a dangerous tool call, CloudSentinel **pauses, heals or kills** it within seconds, from **outside** the agent's own code, where a broken or compromised agent cannot switch it off. Every intervention is priced in dollars saved.
 
@@ -31,7 +31,7 @@ CloudSentinel watches autonomous AI agents through standard OpenTelemetry spans.
 1. Open the **live demo**: [cloudsentinel-sigma.vercel.app](https://cloudsentinel-sigma.vercel.app). If you see *"The demo API is waking up"*, wait about a minute: the free backend sleeps when idle.
 2. **Fleet** page: four simulated agents of the fictional shop *ShopBD* (`alpha` support, `beta` order tracking, `gamma` analytics, `delta` refunds), all green.
 3. In the left sidebar click **Run the 3 AM demo** → **Start**. `beta` falls into a *paraphrase loop* on order 4471: it asks the same thing in different words each time, so exact-match rules miss it.
-4. Within seconds `beta` turns **PAUSED**: the loop detector flagged it, the LLM judge confirmed it, and the breaker paused it (paused, not killed, so its state is kept).
+4. Within seconds `beta` turns **PAUSED**: the loop detector flagged it, the judge confirmed it (the hosted demo uses the deterministic fallback judge; with an API key it is Claude or Gemini), and the breaker paused it (paused, not killed, so its state is kept).
 5. Open **beta** → memory editor → **Apply suggestion** → **Save** → **Resume**. The bad belief ("retry until success") is fixed and `beta` returns on **probation**, then healthy. *Heal, don't just kill.*
 6. The demo continues: `gamma` fires a token bomb (killed by a hard limit, no LLM needed) and `delta` asks to refund **50,000 BDT**. Go to **Approvals** → **Rewrite** the amount (e.g. 500) → **Approve**, or **Deny**.
 7. Open **Cost & ROI**: dollars saved per intervention and the burn-down where `beta`'s spend flattens.
@@ -109,7 +109,7 @@ In offline/demo mode (`python -m brain --fake`) the four agents are simulated **
 |:-:|---|---|---|
 | **P1** | Token-flow & loop dashboard | Live $/min and token rates; `@xyflow/react` node-flow graph where cycles turn red; incident replay | `dashboard/web/src/views/` |
 | **P2** | Circuit breaker outside the agent | Hard limits → no-LLM loop detector → LLM judge; breaker FSM with probation; auto-heal of confident memory patches | `brain/engine.py`, `brain/detectors.py`, `brain/loops.py`, `brain/judge.py`, `brain/breaker.py`, `brain/heal.py` |
-| **P3** | Command & control API + MCP | REST API (`/v1/*`, Swagger at `/docs`) + 17-tool MCP server: pause/resume/kill, edit memory, approve/deny/**rewrite** tool calls, decide heal proposals | `brain/api.py`, `brain/mcp_pkg/` |
+| **P3** | Command & control API + MCP | REST API (`/v1/*`, Swagger at `/docs`) + 18-tool MCP server: pause/resume/kill, edit memory, approve/deny/**rewrite** tool calls, decide heal proposals | `brain/api.py`, `brain/mcp_pkg/` |
 | **P4** | OpenTelemetry telemetry SDK | OTel GenAI spans, `tool()` / `gate()` / `guard()` helpers, four framework adapters, collector with batching and backpressure, Phoenix + CloudWatch EMF export | `telemetry/sdk/`, `telemetry/collector/` |
 | **P5** | ROI attribution | Dollars saved per intervention, per-task cost and waste | `eval/roi.py`, `/v1/roi`, Cost & ROI page |
 
@@ -270,8 +270,8 @@ render.yaml   Render Blueprint for the hosted API
 ## 🧪 Testing
 
 ```bash
-python -m pytest -q                       # 1183 passed, 5 skipped (20 Nov 2026)
-cd dashboard/web && npx vitest run        # 116 passed (21 files)
+python -m pytest -q                       # 1783 passed, 13 skipped (10 Dec 2026, commit 2ae0b16)
+cd dashboard/web && npx vitest run        # 144 passed (25 files; 10 Dec 2026)
 cd dashboard/web && npm run build         # type-check + production build
 python -m eval.harness                    # runaway benchmark, all scenarios ✅
 ```
@@ -285,6 +285,7 @@ CI (`.github/workflows/ci.yml`) runs the test suite, an offline `--fake` smoke t
 - **Cost guard:** the LLM is called only for gray-zone cases, and there is an hourly judge spend cap.
 - **Auditability:** an optional hash-chained audit log (`CS_AUDIT_ENABLED`) with a `verify` command.
 - **Secrets:** no keys in git (gitleaks in CI); an optional API token; the security detectors can redact secrets from tool outputs.
+- **Public demo API:** the hosted demo runs **without** `CS_API_TOKEN` on purpose, so judges can press every button. It holds only synthetic data and **Reset demo** restores it. For any real deployment set `CS_API_TOKEN` (every route except `/v1/health` then needs the `X-CS-Token` header) and keep the collector on a private network.
 - **Data:** synthetic only. The security corpus uses `{{PLACEHOLDER}}` templates instead of secret-shaped strings.
 - Threat model and judge Q&A: [docs/research/judge-qa-and-threat-model.md](docs/research/judge-qa-and-threat-model.md).
 
@@ -297,13 +298,13 @@ CI (`.github/workflows/ci.yml`) runs the test suite, an offline `--fake` smoke t
 
 ## 👥 Team HECTORS
 
-| Member | Role |
-|---|---|
-| **Irfanul Hoque Taseen** | Team lead · infra, Docker/K8s execution, integration, deployment |
-| **Abdullah Alif** | Brain engine, detectors, breaker FSM, MCP server |
-| **Tamjidul Islam** | Web control tower (React 18 dashboard) |
-| **Md Fojle Rabby** | Telemetry SDK, OpenTelemetry collector, Supabase pipeline |
-| **Anika Tabassom Orin** | Evaluation, ROI engine, pitch |
+| Member | Round 1 (preliminary) | Final round |
+|---|---|---|
+| **Irfanul Hoque Taseen** | Team lead · infra, Docker/K8s execution, integration, deployment | Team lead · release, integration, deployment |
+| **Abdullah Alif** | Brain engine, detectors, breaker FSM, MCP server | Design system, Figma, dashboard redesign, final pitch deck and video |
+| **Tamjidul Islam** | Web control tower (React 18 dashboard) | Brain: RAG-aware judge, new API endpoints, MCP upgrades |
+| **Md Fojle Rabby** | Telemetry SDK, OpenTelemetry collector, Supabase pipeline | Data and integrations: incident memory (pgvector), embeddings, alert webhooks with n8n |
+| **Anika Tabassom Orin** | Evaluation, ROI engine, pitch | QA, release checks and PR reporting |
 
 ## 📚 More documentation
 

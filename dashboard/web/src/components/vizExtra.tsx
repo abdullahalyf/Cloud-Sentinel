@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { TooltipCard, useBoxWidth } from './viz';
+import { useMetricTooltip } from './MetricHint';
 
 /** Lollipop chart with a dashed limit line, tick gauge, heatmap, and stage bars. Plain SVG. */
 
@@ -180,51 +181,64 @@ export const TickGauge: React.FC<{ value: number; center: string; caption?: stri
 
 /* ───────── Heatmap ───────── */
 
+function heatColor(position: number) {
+  return `color-mix(in srgb, var(--heatmap-high) ${position * 100}%, var(--heatmap-low))`;
+}
+
+const tokenRate = new Intl.NumberFormat('en-US', { maximumFractionDigits: 20 });
+const legendRate = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+
+function HeatCell({ value, row, column, shade }: { value: number | null; row: string; column: string; shade: number }) {
+  const reading = value === null ? 'No sample' : `${tokenRate.format(value)} tokens/min`;
+  const label = `${row}, ${column} UTC: ${reading}`;
+  const { trigger, tooltip } = useMetricTooltip(label);
+  return (
+    <span
+      role="img"
+      tabIndex={0}
+      aria-label={label}
+      className="heatmap-cell"
+      data-level={value === null ? undefined : shade}
+      style={{ background: value === null ? undefined : heatColor(shade) }}
+      {...trigger}
+    >
+      {tooltip}
+    </span>
+  );
+}
+
 export const Heatmap: React.FC<{
   rows: string[];
   cols: string[];
-  values: number[][]; // [row][col]
-  format: (v: number) => string;
+  values: (number | null)[][];
   testId?: string;
-}> = ({ rows, cols, values, format, testId }) => {
-  const [hover, setHover] = useState<{ r: number; c: number } | null>(null);
-  const max = Math.max(1e-9, ...values.flat());
+}> = ({ rows, cols, values, testId }) => {
+  const visible = values.flat().filter((value): value is number => value !== null);
+  const low = Math.min(...visible);
+  const high = Math.max(...visible);
+  const level = (value: number) => high === low ? 0.5 : (value - low) / (high - low);
   return (
-    <div data-testid={testId} style={{ position: 'relative' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: `64px repeat(${cols.length}, minmax(0, 1fr))`, gap: 5, alignItems: 'center' }}>
+    <div className="heatmap" data-testid={testId}>
+      <div className="heatmap-grid" style={{ gridTemplateColumns: `minmax(2.5rem, auto) repeat(${cols.length}, minmax(0, 1fr))` }}>
         <span />
-        {cols.map((c, i) => (
-          <span key={i} style={{ fontSize: 11, color: 'var(--color-text-muted)', textAlign: 'center' }}>
-            {c}
-          </span>
-        ))}
-        {rows.map((r, ri) => (
-          <React.Fragment key={r}>
-            <span style={{ fontSize: 12.5, color: 'var(--color-text-secondary)', fontWeight: 600 }}>{r}</span>
-            {cols.map((_, ci) => {
-              const v = values[ri]?.[ci] ?? 0;
-              const k = v / max;
-              const active = hover && hover.r === ri && hover.c === ci;
-              return (
-                <span
-                  key={ci}
-                  onMouseEnter={() => setHover({ r: ri, c: ci })}
-                  onMouseLeave={() => setHover(null)}
-                  title={`${r} · ${cols[ci]}: ${format(v)}`}
-                  className="fade-in"
-                  style={{
-                    height: 34,
-                    borderRadius: 'var(--radius-sm)',
-                    background: v <= 0 ? 'var(--color-fill)' : `color-mix(in srgb, var(--chart-line) ${Math.round(14 + k * 80)}%, var(--color-surface-elevated))`,
-                    boxShadow: active ? '0 0 0 2px var(--color-inverted)' : undefined,
-                    animationDelay: `${(ri * cols.length + ci) * 12}ms`,
-                    transition: 'box-shadow 120ms ease',
-                  }}
-                />
-              );
+        {cols.map((column) => <span key={column} className="heatmap-time">{column}</span>)}
+        {rows.map((row, ri) => (
+          <React.Fragment key={row}>
+            <span className="heatmap-agent">{row}</span>
+            {cols.map((column, ci) => {
+              const value = values[ri][ci];
+              return <HeatCell key={column} row={row} column={column} value={value} shade={value === null ? 0 : level(value)} />;
             })}
           </React.Fragment>
         ))}
+      </div>
+      <div className="heatmap-legend">
+        <span>Low → high tokens/min</span>
+        <span className="heatmap-swatches" aria-hidden="true">
+          {[0, 0.25, 0.5, 0.75, 1].map((shade) =>
+            <span key={shade} style={{ background: heatColor(high === low ? 0.5 : shade) }} />)}
+        </span>
+        {visible.length > 0 && <span>{legendRate.format(low)}–{legendRate.format(high)}</span>}
       </div>
     </div>
   );

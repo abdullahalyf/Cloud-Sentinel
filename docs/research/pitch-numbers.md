@@ -119,12 +119,12 @@ repository can never be un-leaked by a scanner.
 
 ---
 
-## 4. The judge — accuracy, offline and on the real API
+## 4. The judge — accuracy
 
 Two judges, and they are not interchangeable. The **offline (deterministic
 fallback)** judge is a rule-based scorer with no model call; the **Claude**
-judge is the real thing that runs in production. Both are measured, and both
-numbers are here.
+judge calls a paid model. The offline judge is measured; the Claude judge has
+not been run so far (see the block below).
 
 **Offline judge**, over **70 labelled incidents** (34 positive, 36 negative):
 
@@ -144,7 +144,7 @@ python -m brain.judge_eval --judge fallback --runs 1 --write docs/research/judge
 ```
 
 **The 0 ms latency and $0.00 cost are not a performance claim.** They are
-what the *fallback* judge costs. The real numbers come from the Claude judge,
+what the *fallback* judge costs. Claude numbers would come from a Claude run,
 and the block below is written by CI from a real run — never by hand.
 
 <!-- claude-judge:start -->

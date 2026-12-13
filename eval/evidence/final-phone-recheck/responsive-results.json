@@ -1,0 +1,109 @@
+{
+  "url": "https://cloudsentinel-sigma.vercel.app",
+  "startedAt": "2026-12-08T18:14:15.595Z",
+  "timezone": "Asia/Dhaka",
+  "localSourceSha": "43b51d4efc9380ee6a396f73318209ecdf497ea7",
+  "runnerSha256": "455e16441f2e9ee686934bf6c1d3b6b371a689388c07a860dd8a9833af7e383f",
+  "deployedGitSha": "not exposed/verified",
+  "configuredViewport": "375x812",
+  "rows": [
+    {
+      "id": "375-light-responsive-layout",
+      "area": "Phone viewport and theme",
+      "expected": "Theme changes correctly and document fits the configured 375px viewport.",
+      "status": "PASS",
+      "actual": "{\"innerWidth\":375,\"clientWidth\":375,\"scrollWidth\":375,\"theme\":\"light\"}",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:14:19.529Z",
+      "completedAt": "2026-12-08T18:14:19.568Z",
+      "elapsedSeconds": 0.04,
+      "screenshot": "evidence/final-phone-recheck/375-light-responsive-layout.png"
+    },
+    {
+      "id": "375-light-responsive-layout-expanded",
+      "area": "Phone expanded navigation",
+      "expected": "Opening navigation still fits the configured 375px viewport.",
+      "status": "PASS",
+      "actual": "{\"clientWidth\":375,\"scrollWidth\":375}",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:14:19.569Z",
+      "completedAt": "2026-12-08T18:14:19.661Z",
+      "elapsedSeconds": 0.09,
+      "screenshot": "evidence/final-phone-recheck/375-light-responsive-layout-expanded.png"
+    },
+    {
+      "id": "375-light-responsive-review",
+      "area": "Phone Review beta",
+      "expected": "Visible Review beta navigates to beta detail without forced clicks.",
+      "status": "PASS",
+      "actual": "Review beta opens real detail; memory editor rendered. Layout fit is evaluated separately.",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:14:19.708Z",
+      "completedAt": "2026-12-08T18:14:19.876Z",
+      "elapsedSeconds": 0.17,
+      "screenshot": "evidence/final-phone-recheck/375-light-responsive-review.png"
+    },
+    {
+      "id": "375-light-responsive-reset",
+      "area": "Phone demo Reset control",
+      "expected": "Open demo panel and activate Reset without forced clicks or hidden-element access.",
+      "status": "PASS",
+      "actual": "Reset reachable and succeeded in phone viewport.",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:14:20.831Z",
+      "completedAt": "2026-12-08T18:14:27.834Z",
+      "elapsedSeconds": 7,
+      "screenshot": "evidence/final-phone-recheck/375-light-responsive-reset.png"
+    },
+    {
+      "id": "375-dark-responsive-layout",
+      "area": "Phone viewport and theme",
+      "expected": "Theme changes correctly and document fits the configured 375px viewport.",
+      "status": "PASS",
+      "actual": "{\"innerWidth\":375,\"clientWidth\":375,\"scrollWidth\":375,\"theme\":\"dark\"}",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:14:32.074Z",
+      "completedAt": "2026-12-08T18:14:32.130Z",
+      "elapsedSeconds": 0.06,
+      "screenshot": "evidence/final-phone-recheck/375-dark-responsive-layout.png"
+    },
+    {
+      "id": "375-dark-responsive-layout-expanded",
+      "area": "Phone expanded navigation",
+      "expected": "Opening navigation still fits the configured 375px viewport.",
+      "status": "PASS",
+      "actual": "{\"clientWidth\":375,\"scrollWidth\":375}",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:14:32.130Z",
+      "completedAt": "2026-12-08T18:14:32.222Z",
+      "elapsedSeconds": 0.09,
+      "screenshot": "evidence/final-phone-recheck/375-dark-responsive-layout-expanded.png"
+    },
+    {
+      "id": "375-dark-responsive-review",
+      "area": "Phone Review beta",
+      "expected": "Visible Review beta navigates to beta detail without forced clicks.",
+      "status": "PASS",
+      "actual": "Review beta opens real detail; memory editor rendered. Layout fit is evaluated separately.",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:14:32.257Z",
+      "completedAt": "2026-12-08T18:14:32.410Z",
+      "elapsedSeconds": 0.15,
+      "screenshot": "evidence/final-phone-recheck/375-dark-responsive-review.png"
+    },
+    {
+      "id": "375-dark-responsive-reset",
+      "area": "Phone demo Reset control",
+      "expected": "Open demo panel and activate Reset without forced clicks or hidden-element access.",
+      "status": "PASS",
+      "actual": "Reset reachable and succeeded in phone viewport.",
+      "owner": "None",
+      "startedAt": "2026-12-08T18:14:32.857Z",
+      "completedAt": "2026-12-08T18:14:37.840Z",
+      "elapsedSeconds": 4.98,
+      "screenshot": "evidence/final-phone-recheck/375-dark-responsive-reset.png"
+    }
+  ],
+  "errors": [],
+  "completedAt": "2026-12-08T18:14:37.999Z"
+}

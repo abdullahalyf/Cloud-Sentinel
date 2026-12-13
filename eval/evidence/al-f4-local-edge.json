@@ -1,0 +1,112 @@
+{
+  "startedAt": "2026-12-09T22:24:24.895793+06:00",
+  "sourceSha": "a062f5a20b98bf2514df8b63896c3c19e4d9dac1",
+  "scope": "Existing Cost & ROI Playwright regression on isolated local Vite/real fake brain; test deliberately mocks ROI, fleet and metric responses. Not production evidence.",
+  "commands": [
+    {
+      "name": "brain",
+      "command": [
+        "D:\\cloudcamp\\cloudsentinel-orin\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "brain",
+        "--fake",
+        "--no-auto-rogue"
+      ],
+      "cwd": "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel"
+    },
+    {
+      "name": "vite",
+      "command": [
+        "node",
+        "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel\\dashboard\\web\\node_modules\\vite\\bin\\vite.js",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "61502",
+        "--strictPort"
+      ],
+      "cwd": "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel\\dashboard\\web"
+    },
+    {
+      "name": "regression",
+      "command": [
+        "node",
+        "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel\\dashboard\\web\\node_modules\\@playwright\\test\\cli.js",
+        "test",
+        "--grep",
+        "Cost & ROI scales token usage",
+        "--workers=1",
+        "--reporter=json",
+        "--output",
+        "C:\\Users\\AMT\\AppData\\Local\\Temp\\cloudsentinel-cost-roi-edge-ky61tsig\\test-results"
+      ],
+      "cwd": "C:\\Users\\AMT\\.codex\\worktrees\\orin-final-retest\\Cloud-Sentinel\\dashboard\\web"
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "vite",
+      "stopped": true
+    },
+    {
+      "name": "brain",
+      "stopped": true
+    }
+  ],
+  "exitCode": 0,
+  "stats": {
+    "startTime": "2026-12-09T16:24:28.211Z",
+    "duration": 7398.344,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "suites": [
+    {
+      "title": "e2e.spec.ts",
+      "file": "e2e.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Cost & ROI scales token usage and reconciles agent spend with the fleet total",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3946,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T16:24:30.980Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b1c7859d981cc20c96be-582cc273c5562beae9ca",
+          "file": "e2e.spec.ts",
+          "line": 263,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "completedAt": "2026-12-09T22:24:35.911433+06:00"
+}

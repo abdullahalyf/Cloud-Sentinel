@@ -19,6 +19,16 @@ describe('burn aggregation', () => {
     expect(h.values).toEqual([[100, 300], [10, 30]]);
     expect(h.cols).toHaveLength(2);
   });
+  it('uses unique UTC labels and aligns uneven samples to the same columns', () => {
+    const heat = burnHeatmap([m('a', 0, 0), m('b', 5, 20), m('a', 12, 30)], 3);
+    expect(new Set(heat.cols).size).toBe(3);
+    expect(heat.values).toEqual([[0, null, 30], [null, 20, null]]);
+  });
+  it('groups samples from the same second instead of charting millisecond differences', () => {
+    const earlier = { ...m('a', 0, 20), created_at: '2026-11-10T09:00:00.001Z' };
+    const later = { ...m('a', 0, 40), created_at: '2026-11-10T09:00:00.003Z' };
+    expect(burnHeatmap([earlier, later])).toEqual({ rows: ['a'], cols: ['09:00'], values: [[30]] });
+  });
   it('handles no data', () => {
     expect(burnHeatmap([])).toEqual({ rows: [], cols: [], values: [] });
     expect(aggregateBurn([]).values).toEqual([]);

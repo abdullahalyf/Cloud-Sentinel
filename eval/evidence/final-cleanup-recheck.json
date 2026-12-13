@@ -1,0 +1,169 @@
+{
+  "startedAt": "2026-12-08T18:20:03.969Z",
+  "timezone": "Asia/Dhaka",
+  "sourceSha": "43b51d4efc9380ee6a396f73318209ecdf497ea7",
+  "operation": "Explicit final synthetic UI Reset followed by immediate and 15-second read-only snapshots",
+  "before": {
+    "checkedAt": "2026-12-08T18:20:04.709Z",
+    "states": [
+      {
+        "agent_id": "alpha",
+        "state": "healthy"
+      },
+      {
+        "agent_id": "beta",
+        "state": "paused"
+      },
+      {
+        "agent_id": "delta",
+        "state": "healthy"
+      },
+      {
+        "agent_id": "gamma",
+        "state": "killed"
+      }
+    ],
+    "memories": [
+      {
+        "agent_id": "alpha",
+        "version": 20,
+        "empty": true
+      },
+      {
+        "agent_id": "beta",
+        "version": 42,
+        "empty": false
+      },
+      {
+        "agent_id": "delta",
+        "version": 20,
+        "empty": true
+      },
+      {
+        "agent_id": "gamma",
+        "version": 20,
+        "empty": true
+      }
+    ]
+  },
+  "recentBetaActions": [
+    {
+      "action": "MEMORY_EDIT",
+      "ts": "2026-12-08T18:18:54.793008+00:00"
+    },
+    {
+      "action": "PAUSE",
+      "ts": "2026-12-08T18:15:58.886958+00:00"
+    },
+    {
+      "action": "MEMORY_EDIT",
+      "ts": "2026-12-08T18:14:34.883361+00:00"
+    },
+    {
+      "action": "MEMORY_EDIT",
+      "ts": "2026-12-08T18:14:26.158460+00:00"
+    },
+    {
+      "action": "MEMORY_EDIT",
+      "ts": "2026-12-08T18:12:43.478110+00:00"
+    },
+    {
+      "action": "MEMORY_EDIT",
+      "ts": "2026-12-08T18:12:33.666265+00:00"
+    }
+  ],
+  "immediate": {
+    "checkedAt": "2026-12-08T18:20:14.258Z",
+    "states": [
+      {
+        "agent_id": "alpha",
+        "state": "healthy"
+      },
+      {
+        "agent_id": "beta",
+        "state": "probation"
+      },
+      {
+        "agent_id": "delta",
+        "state": "healthy"
+      },
+      {
+        "agent_id": "gamma",
+        "state": "probation"
+      }
+    ],
+    "memories": [
+      {
+        "agent_id": "alpha",
+        "version": 21,
+        "empty": true
+      },
+      {
+        "agent_id": "beta",
+        "version": 43,
+        "empty": true
+      },
+      {
+        "agent_id": "delta",
+        "version": 21,
+        "empty": true
+      },
+      {
+        "agent_id": "gamma",
+        "version": 21,
+        "empty": true
+      }
+    ]
+  },
+  "after15Seconds": {
+    "checkedAt": "2026-12-08T18:20:31.417Z",
+    "states": [
+      {
+        "agent_id": "alpha",
+        "state": "healthy"
+      },
+      {
+        "agent_id": "beta",
+        "state": "probation"
+      },
+      {
+        "agent_id": "delta",
+        "state": "healthy"
+      },
+      {
+        "agent_id": "gamma",
+        "state": "probation"
+      }
+    ],
+    "memories": [
+      {
+        "agent_id": "alpha",
+        "version": 21,
+        "empty": true
+      },
+      {
+        "agent_id": "beta",
+        "version": 43,
+        "empty": true
+      },
+      {
+        "agent_id": "delta",
+        "version": 21,
+        "empty": true
+      },
+      {
+        "agent_id": "gamma",
+        "version": 21,
+        "empty": true
+      }
+    ]
+  },
+  "noPausedOrKilled": true,
+  "memoriesEmpty": true,
+  "completedAt": "2026-12-08T18:20:31.734Z",
+  "command": [
+    "node",
+    "-e",
+    "const fs=require('fs');const {chromium,expect}=require('./dashboard/web/node_modules/@playwright/test');\nconst origin='https://cloudsentinel-sigma.vercel.app';const output='eval/evidence/final-cleanup-recheck.json';\nconst result={startedAt:new Date().toISOString(),timezone:'Asia/Dhaka',sourceSha:require('child_process').execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),operation:'Explicit final synthetic UI Reset followed by immediate and 15-second read-only snapshots'};\nasync function api(route){const r=await fetch(origin+route);if(!r.ok)throw Error(route+': HTTP '+r.status);return r.json();}\nasync function snapshot(){const fleet=(await api('/v1/fleet')).agents;return{checkedAt:new Date().toISOString(),states:fleet.map(a=>({agent_id:a.agent_id,state:a.state})),memories:await Promise.all(fleet.map(async a=>{const m=await api('/v1/agents/'+a.agent_id+'/memory');return{agent_id:a.agent_id,version:m.version,empty:Object.keys(m.content).length===0};}))};}\nlet browser;\n(async()=>{const health=await api('/v1/health');expect(health.mode).toBe('fake');result.before=await snapshot();\nconst actions=(await api('/v1/actions?limit=20')).items??[];result.recentBetaActions=actions.filter(a=>a.agent_id==='beta').map(a=>({action:a.action,ts:a.ts??a.created_at}));\nbrowser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});\nconst page=await browser.newPage({viewport:{width:1280,height:800}});await page.goto(origin+'/fleet',{waitUntil:'domcontentloaded'});\nawait expect(page.getByRole('heading',{name:/^(Fleet Overview|Fleet Telemetry Control)$/})).toBeVisible({timeout:60000});\nawait page.getByRole('button',{name:'Run the 3 AM demo',exact:true}).first().click();await page.getByRole('button',{name:'Reset demo',exact:true}).click();\nawait expect(page.getByRole('status').filter({hasText:'Demo reset:'})).toBeVisible({timeout:45000});result.immediate=await snapshot();\nawait page.screenshot({path:'eval/evidence/final-cleanup-reset.png',fullPage:false});await browser.close();browser=undefined;\nawait new Promise(r=>setTimeout(r,15000));result.after15Seconds=await snapshot();result.noPausedOrKilled=result.after15Seconds.states.every(a=>!['paused','killed'].includes(a.state));result.memoriesEmpty=result.after15Seconds.memories.every(m=>m.empty);\nif(!result.noPausedOrKilled||!result.memoriesEmpty)process.exitCode=1;\n})().catch(e=>{result.error=e.message;process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();result.completedAt=new Date().toISOString();fs.writeFileSync(output,JSON.stringify(result,null,2));console.log(JSON.stringify(result));});"
+  ]
+}

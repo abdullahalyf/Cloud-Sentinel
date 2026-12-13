@@ -1,4 +1,5 @@
-# ⚠️ v1 file — update on Day 7 (Taseen): build infra/docker/agent.Dockerfile, label cloudsentinel.agent_id, add OTEL/CS_API env (copy from ../docker-compose.yml).
+# ⚠️ Historical v1 file, kept for reference. It builds, but its agents lack the OTEL/CS_API env of the main compose file.
+# The supported scale evidence is the benchmark:  python -m brain.scale_bench --agents 100 500 1000 --repeats 3
 # SCALE DEMO: 10 agents at once ("we can monitor many agents").
 #   Start:  docker compose -f docker-compose.scale.yml up -d --build
 #   Reset:  docker compose -f docker-compose.scale.yml up -d --force-recreate
@@ -14,8 +15,8 @@ name: cloudsentinel-scale
 
 x-agent: &agent
   build:
-    context: .
-    dockerfile: agents/Dockerfile
+    context: ..
+    dockerfile: infra/docker/agent.Dockerfile
   image: cloudsentinel-agent
   mem_limit: 512m
   restart: "no"          # a killed agent must stay dead

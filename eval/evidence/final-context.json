@@ -1,0 +1,81 @@
+{
+  "checkedAt": "2026-12-09T00:05:16+06:00",
+  "fork": "irfanulhoquetaseen/Cloud-Sentinel",
+  "baseSha": "e56c9bab8a096cf02061bb13ddefe5a503ee6743",
+  "prerequisites": [
+    {
+      "number": 81,
+      "title": "fix(dashboard): show Fleet waking on local API refusal",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-08T16:27:07Z",
+      "merge_sha": "4522666f7d01f5e23e48b6e6613a130beefc6731",
+      "head_sha": "42f3e0e71799bdc78f3f371851e7f9ba62d5dff7"
+    },
+    {
+      "number": 82,
+      "title": "refactor(dashboard): simplify Fleet and audit every dashboard view",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-08T16:27:21Z",
+      "merge_sha": "cdf95c5174a8364810178dbd6e9f13d657c73df6",
+      "head_sha": "eb24bdb36e2ea58660f228ec79c0bb9bf517718d"
+    },
+    {
+      "number": 83,
+      "title": "fix(dashboard): fit the dashboard and demo on phones",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-08T16:27:37Z",
+      "merge_sha": "17170abc6232b196ceaca526b992017594f82ca5",
+      "head_sha": "b3dc07e5dfd3a320b557e5ea5b4047c571ea86f3"
+    },
+    {
+      "number": 84,
+      "title": "TJ-F1: Seen before on the free demo, and the loop pattern fix",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-08T15:15:53Z",
+      "merge_sha": "069fe5ca6d23ad5d40f83912efe35eaebe7469d9",
+      "head_sha": "50374e5041d95a06ff1619ef5b87fed6c3658ea4"
+    },
+    {
+      "number": 85,
+      "title": "TJ-F4: Agent Detail searches the same incident as Replay (DQA-06)",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-08T15:16:07Z",
+      "merge_sha": "670539f91a16cc62e2fc33dbfda10337c2e8511e",
+      "head_sha": "fc82bdc51d81be8e7448a77448254057a10dd4d5"
+    },
+    {
+      "number": 89,
+      "title": "Enable incident memory on the live demo (render.yaml)",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-08T17:37:47Z",
+      "merge_sha": "e56c9bab8a096cf02061bb13ddefe5a503ee6743",
+      "head_sha": "e68807530f8e2dc10283fb7ad325ab19b56b44e4"
+    }
+  ],
+  "AL_F4": {
+    "status": "PENDING",
+    "costRoiRetest": "PENDING",
+    "authority": "User explicitly instructed to mark AL-F4 and post-deployment Cost & ROI pending and continue other retests"
+  },
+  "deployedGitSha": "not exposed/verified",
+  "frontend": {
+    "url": "https://cloudsentinel-sigma.vercel.app/fleet",
+    "htmlSha256": "ef90dfffb98fc3ab51028ea4ab2e28c1ada0e5c984e4562ae36d5c6630b2d981",
+    "etag": "\"5b2ae6092b00872da7d35354297ffb56\"",
+    "assets": [
+      "/assets/index-m0XEMBK-.js",
+      "/assets/index-Bpu8OsmK.css"
+    ]
+  },
+  "health": {
+    "ok": true,
+    "mode": "fake",
+    "judge": "fallback"
+  }
+}

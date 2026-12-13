@@ -72,6 +72,8 @@ python scripts/demo.py reset              # reset after a demo
 ```
 
 ## Alif's agent loop (Codex in VS Code: autonomous, no human checks)
+
+> Round-1 section, kept as history: in the final round `brain/` and `shared/` belong to Tamjid and `dashboard/` to Alif (see the ownership table above).
 Alif's work in `brain/` and `shared/` is done by an AI agent end to end. If you are that agent (the user says "continue
 Alif's backlog", "run the loop" or "next task"), follow these steps exactly. You need no memory of earlier sessions.
 Everything you need is in the repo.
