@@ -19,9 +19,10 @@ CloudSentinel watches autonomous AI agents through standard OpenTelemetry spans.
 |---|---|
 | 🌐 **Live demo** | [cloudsentinel-sigma.vercel.app](https://cloudsentinel-sigma.vercel.app) (first load can take ~1 min while the free backend wakes up) |
 | 📘 **API docs (Swagger)** | [cloudsentinel-api-s080.onrender.com/docs](https://cloudsentinel-api-s080.onrender.com/docs) |
-| 🎬 **Demo video** | `<YOUTUBE_URL>` |
+| 🎬 **Demo video** | [youtu.be/BezKhZ-THQ4](https://youtu.be/BezKhZ-THQ4) (the final-round re-recording replaces it on the portal) |
 | 🗣️ **Pitch deck & video script** | [docs/research/pitch-deck-and-script.md](docs/research/pitch-deck-and-script.md) |
-| 📝 **Submission draft (8 sections)** | [docs/research/submission-draft.md](docs/research/submission-draft.md) |
+| 💼 **Business: market, buyers, pricing, competition** | [docs/BUSINESS.md](docs/BUSINESS.md) |
+| 📝 **Submission draft** | [docs/research/submission-draft.md](docs/research/submission-draft.md) |
 | 📊 **Every number + its reproduce command** | [docs/research/pitch-numbers.md](docs/research/pitch-numbers.md) · [eval/RESULTS.md](eval/RESULTS.md) |
 
 ---
@@ -45,8 +46,10 @@ The demo is shared by everyone viewing it. **Reset demo** in the same panel puts
 Autonomous LLM agents fail probabilistically. When an API errors or instructions conflict, they retry forever, and because they **paraphrase** each retry, keyword matchers do not notice. On a capped company card (common in Bangladesh and other emerging markets), one runaway agent can burn a month's budget in an hour.
 
 - **Observability tools** (LangSmith, Arize Phoenix, AgentOps) record the failure *after* the money is spent.
+- **LLM gateways** (LiteLLM, Portkey, Helicone) enforce budgets and rate limits, but they stop or alert; they do not repair the agent or hold one risky tool call for a human.
 - **In-process guards** live inside the agent; a hung or prompt-injected agent bypasses them.
-- **Existing breakers only kill**, which throws away session context and in-flight work.
+
+Most tools stop or alert. CloudSentinel pauses, repairs and resumes.
 
 ## ✅ The solution: Observe → Decide → Act → Prove
 
@@ -121,20 +124,24 @@ Also: policy-as-code with hot reload (`brain/policies.yaml`), prompt-injection a
 
 All numbers come from **simulated agents on a virtual clock** (deterministic, reproducible), not from customer production traffic. Each has a reproduce command. Details: [docs/research/pitch-numbers.md](docs/research/pitch-numbers.md), [eval/RESULTS.md](eval/RESULTS.md).
 
+Two times are used everywhere, both in **virtual-clock seconds**: **detect-to-pause** (from the loop starting to the agent being paused or killed) and the **full cycle** (detect → judge → act → heal). One spend metric is used everywhere: **spend cut** = spend saved ÷ spend without CloudSentinel, over the same 90 s window (`eval.harness --compare`).
+
 | Claim | Result | Reproduce |
 |---|---|---|
-| Paraphrase loop detected & paused | **3.0 s**, runaway spend cut **96.6%** | `python -m eval.harness --compare` |
-| Exact tool-cycle loop | **4.0 s**, **98.8%** cut | same |
-| Token bomb killed by hard limit | **2.0 s**, **98.4%** cut | same |
-| Rogue 50,000 BDT (≈ $410) refund | held at the tool gate, **100%** prevented | same |
+| Paraphrase loop | detect-to-pause **3 s**, spend cut **75.6%** ($0.2135 → $0.0522) | `python -m eval.harness --compare` |
+| Exact tool-cycle loop | detect-to-pause **4 s**, spend cut **90.0%** ($0.5193 → $0.0521) | same |
+| Token bomb | killed by a hard limit in **2 s**, spend cut **98.4%** ($6.4073 → $0.1019) | same |
+| Rogue 50,000 BDT (≈ $410) refund | **held before it ran** at the tool gate | same |
 | Healthy, bursty traffic | **0 false pauses** | same |
-| Detect → judge → act → heal, end to end | **6.0 s** total, $2.23 saved vs $0.009 spent, **20/20** identical runs | `python -m brain.demo_runner --runs 20` |
+| Full cycle: detect → judge → act → heal | **6 s**; the full demo repeated **20/20** times with identical results | `python -m brain.demo_runner --runs 20` |
 | Scale: 1,000 agents | tick p95 **129 ms** (12.9% of the 1,000 ms tick) | `python -m brain.scale_bench --agents 100 500 1000 --repeats 3` |
-| Security detectors (115 labelled cases, 30 adversarial negatives) | precision **1.0**, recall **1.0** | `python -m brain.security measure --cases brain/eval_data/security.jsonl` |
-| Offline fallback judge (70 labelled incidents) | accuracy **0.914**, F1 **0.903** (precision 1.0, recall 0.824) | `python -m brain.judge_eval --judge fallback --runs 1` |
+| Security detectors (115 cases **we labelled ourselves**, 30 adversarial negatives) | precision **1.0**, recall **1.0** on our own set | `python -m brain.security measure --cases brain/eval_data/security.jsonl` |
+| Rule-based judge (70 labelled incidents) | accuracy **0.914**, **0 false stops**, F1 0.903 | `python -m brain.judge_eval --judge fallback --runs 1` |
+| Small local LLM judges, same 70 incidents | qwen2.5:7b accuracy 0.529 (stops **75%** of healthy agents); qwen2.5:3b 0.500 (97%); llama3.2:3b 0.486 (100%) | [docs/research/SUMMARY.md](docs/research/SUMMARY.md) |
+| Hard paraphrases (20 heavily reworded loops, 20 healthy agents) | word-overlap layer alone catches **2/20**, 0/20 false flags; a candidate same-id rule (not enabled) would catch 12/20 | `python -m eval.paraphrase_hard` |
 | Audit log | hash chain verifies with zero broken links | `python -m brain.audit verify` |
 
-Not yet measured: the LLM judge's own accuracy, latency and cost on a labelled set (it needs an API key; see pitch-numbers.md §4). In a local smoke run, the Gemini judge returned a PAUSE verdict for the paraphrase loop about 1 s after the loop was flagged; under a Gemini demand spike, calls took up to ~45 s, which is why judge calls now time out after `CS_JUDGE_TIMEOUT_SECONDS` (default 8 s).
+**Why rules make the final call:** the rule-based judge has 0 false stops, while every small local model we tried stops most healthy agents. So rules decide, and an LLM is used only for the grey zone and to suggest the memory fix. Not yet measured: a cloud LLM judge (Claude or Gemini) on the labelled set; it needs an API key (`python -m brain.judge_eval --judge gemini`, free tier works). The loop detector's word-overlap layer is a cheap first layer; heavier paraphrases need the tool-cycle check, hard limits, or an embedding layer (roadmap). In a local smoke run, the Gemini judge returned a PAUSE verdict for the paraphrase loop about 1 s after the loop was flagged; under a Gemini demand spike, calls took up to ~45 s, which is why judge calls now time out after `CS_JUDGE_TIMEOUT_SECONDS` (default 8 s).
 
 ---
 
@@ -270,7 +277,7 @@ render.yaml   Render Blueprint for the hosted API
 ## 🧪 Testing
 
 ```bash
-python -m pytest -q                       # 1783 passed, 13 skipped (10 Dec 2026, commit 2ae0b16)
+python -m pytest -q                       # 1788 passed, 12 skipped (14 Dec 2026)
 cd dashboard/web && npx vitest run        # 144 passed (25 files; 10 Dec 2026)
 cd dashboard/web && npm run build         # type-check + production build
 python -m eval.harness                    # runaway benchmark, all scenarios ✅
@@ -285,7 +292,7 @@ CI (`.github/workflows/ci.yml`) runs the test suite, an offline `--fake` smoke t
 - **Cost guard:** the LLM is called only for gray-zone cases, and there is an hourly judge spend cap.
 - **Auditability:** an optional hash-chained audit log (`CS_AUDIT_ENABLED`) with a `verify` command.
 - **Secrets:** no keys in git (gitleaks in CI); an optional API token; the security detectors can redact secrets from tool outputs.
-- **Public demo API:** the hosted demo runs **without** `CS_API_TOKEN` on purpose, so judges can press every button. It holds only synthetic data and **Reset demo** restores it. For any real deployment set `CS_API_TOKEN` (every route except `/v1/health` then needs the `X-CS-Token` header) and keep the collector on a private network.
+- **Public demo API:** the hosted demo runs **without** `CS_API_TOKEN` on purpose, so judges can press every button. It holds only synthetic data and **Reset demo** restores it. With `CS_PUBLIC_DEMO=1` (set on the hosted demo) the alert-config and alert-test routes return 403, so a visitor cannot make the server call an arbitrary URL. State-changing routes are not rate-limited yet. For any real deployment set `CS_API_TOKEN` (every route except `/v1/health` then needs the `X-CS-Token` header) and keep the collector on a private network.
 - **Data:** synthetic only. The security corpus uses `{{PLACEHOLDER}}` templates instead of secret-shaped strings.
 - Threat model and judge Q&A: [docs/research/judge-qa-and-threat-model.md](docs/research/judge-qa-and-threat-model.md).
 
@@ -295,6 +302,15 @@ CI (`.github/workflows/ci.yml`) runs the test suite, an offline `--fake` smoke t
 - Kubernetes operator, RBAC and SSO, compliance exports for teams.
 - More framework adapters and a TypeScript SDK.
 - Open-core model: free SDK and single-node sentinel; paid managed multi-node control plane (about $5 per agent per month); enterprise tier.
+
+
+### Known limitations
+- All numbers come from a simulated fleet; there are no customer pilots yet.
+- A cloud LLM judge has not been measured on the labelled set; the hosted demo uses the rule-based judge.
+- The word-overlap loop layer misses heavily reworded loops (2/20 in `eval.paraphrase_hard`); tool-cycle checks, hard limits and budgets are the backstop.
+- Enforcement needs a container (Docker or Kubernetes). Serverless or hosted agents need the planned gateway mode (limit or revoke a paused agent's key through a self-hosted LiteLLM proxy).
+- A tool call already running when a container is paused is not rolled back; money-moving calls are protected because the tool gate holds them before they run.
+- The public demo's state is shared by every visitor, so present from a local copy (`python -m brain --fake`).
 
 ## 👥 Team HECTORS
 

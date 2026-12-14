@@ -5,6 +5,8 @@ Thin layer: validation + brain.service. The engine executes commands on its next
 """
 from __future__ import annotations
 
+import os
+
 import asyncio
 import logging
 import time
@@ -325,9 +327,19 @@ def create_app(store, policy: Policy, cfg: Settings, mode: str, judge: str,
     def get_alert_config() -> dict:
         return alert_settings.view()
 
+    # The public demo has no login on purpose, so anyone can press its buttons. Changing where
+    # alerts go (or firing a test alert) would let a visitor make this server call any URL, so
+    # CS_PUBLIC_DEMO=1 makes those two routes read-only (mentor feedback C4).
+    public_demo = os.getenv("CS_PUBLIC_DEMO", "").strip().lower() in ("1", "true", "yes")
+
+    def _no_alert_changes_on_public_demo() -> None:
+        if public_demo:
+            raise HTTPException(403, "alert settings are read-only on the public demo")
+
     @app.put("/v1/alerts/config", dependencies=[Depends(auth)])
     def put_alert_config(body: Any = Body(default=None)) -> dict:
         """A runtime change in this process only (a restart goes back to .env). Never the secret."""
+        _no_alert_changes_on_public_demo()
         try:
             return alert_settings.update(body)
         except BadAlertConfig as exc:
@@ -337,6 +349,7 @@ def create_app(store, policy: Policy, cfg: Settings, mode: str, judge: str,
 
     @app.post("/v1/alerts/test", dependencies=[Depends(auth)])
     def test_alert() -> dict:
+        _no_alert_changes_on_public_demo()
         try:
             return alert_settings.send_test()
         except AlertsUnavailable as exc:

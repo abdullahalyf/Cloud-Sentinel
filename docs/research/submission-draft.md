@@ -3,7 +3,7 @@
 **Track:** InfraSphere AI  
 **Challenge:** AgentOps — "Build, deploy, monitor, and govern AI agents at scale"  
 **Team:** Team HECTORS (Taseen, Alif, Tamjid, Fojle, Orin) · **Product:** CloudSentinel  
-**Submission Status:** Final submission, 20 Nov 2026 (deadline 11:59 PM Bangladesh time)
+**Submission Status:** Finalist update, 14 Dec 2026 (portal window closes 15 Dec, 11:59 PM BST). Updated after the mentor review: one named metric, honest judge results, business section.
 
 ---
 
@@ -15,7 +15,7 @@
 * **Challenge:** AgentOps (Governable, Reliable, and Auditable Autonomous Agents)
 * **Team Language:** English / Bengali (Team Bangladesh)
 * **Public Summary:**  
-  CloudSentinel provides real-time observability, outside-the-agent circuit breaking, human-in-the-loop tool approval gating, and cryptographic auditability for autonomous AI agent fleets. Using standard OpenTelemetry GenAI spans, it detects runaway semantic loops, token bombs, and prompt injections in seconds without requiring LLMs on every tick. Operators can heal looping agents by editing memory beliefs and resuming them on probation, or manage the fleet via Claude Desktop through an embedded Model Context Protocol (MCP) server. Every intervention is attributed to real-dollar ROI savings.
+  CloudSentinel provides real-time observability, outside-the-agent circuit breaking, human-in-the-loop tool approval gating, and an optional tamper-evident, hash-chained audit log for autonomous AI agent fleets. Using standard OpenTelemetry GenAI spans, it detects runaway semantic loops, token bombs, and prompt injections in seconds without requiring LLMs on every tick. Operators can heal looping agents by editing memory beliefs and resuming them on probation, or manage the fleet via Claude Desktop through an embedded Model Context Protocol (MCP) server. Every intervention is attributed to real-dollar ROI savings.
 
 ---
 
@@ -26,24 +26,25 @@
 * **Why Existing Solutions Fail:**  
   1. *Observability platforms (LangSmith, Arize Phoenix, AgentOps.ai)* act only as post-facto black-box recorders; they display the failure after the credit card has already been billed.
   2. *In-process circuit breakers* run inside the agent application loop; when an agent process hangs or is compromised by prompt injection, internal guards are bypassed.
-  3. *Existing breakers only kill;* terminating the process destroys valuable session context, in-flight state, and user dialogues.
+  3. *LLM gateways (LiteLLM, Portkey, Helicone)* enforce budgets and rate limits, but they stop or alert; they do not repair the agent or hold one risky tool call for a human.
+  4. Most tools stop or alert. CloudSentinel pauses, repairs and resumes, keeping the session context.
 * **Measurable Target:**  
-  Detect and pause runaway agent loops in $\le 5$ seconds outside the agent container, reduce runaway token waste by $> 95\%$, and provide a 0% false positive kill rate on healthy traffic.
+  Detect and pause runaway agent loops in $\le 5$ seconds outside the agent container, cut runaway spend sharply, and never pause a healthy agent.
 
 ---
 
 ## Section 3: Proposed Solution & Winning Signal Mapping
 * **Solution Architecture (Observe $\rightarrow$ Decide $\rightarrow$ Act $\rightarrow$ Prove):**
-  * **Observe (OTel SDK):** Drop-in `cloudsentinel` telemetry SDK for Python, featuring 1-line adapters for LangGraph and CrewAI. Spans flow to an OTLP collector with optional dual-export to Arize Phoenix.
+  * **Observe (OTel SDK):** Drop-in `cloudsentinel` telemetry SDK for Python, with adapters for LangGraph, CrewAI, OpenAI Agents and Pydantic AI (plus plain OTel). Spans flow to an OTLP collector with optional dual-export to Arize Phoenix.
   * **Decide (3-Tier Engine):**
     1. *Hard Limits:* Immediate termination in $< 2$s on budget or token rate spikes without LLM costs.
     2. *Semantic Loop Detector:* Jaccard similarity over normalised word sets (stop words removed, small synonym map) clusters paraphrased prompts, catching paraphrase loops in 3.0s (virtual clock) with 0 LLM calls.
     3. *LLM Judge (Claude Haiku 5.5 or Gemini 3.8 Flash, deterministic fallback):* Evaluates ambiguous gray-zone incidents only, identifies root causes, and proposes structured memory repair patches.
   * **Act (Outside the Agent):** Container pause/kill via Docker Socket Proxy or Kubernetes executor. Pre-execution Tool Approval Gate holds high-stakes actions (e.g. refunds $> 5,000$ BDT) for human review (Approve, Deny, or Rewrite arguments).
-  * **Prove (ROI Engine):** Computes exact dollars saved per intervention using calibrated horizon formulas, attributing cost per successful task and dollars wasted.
+  * **Prove (ROI Engine):** Estimates the dollars saved per intervention using calibrated horizon formulas, attributing cost per successful task and dollars wasted.
 * **Winning Signal Alignment:**
   * *Observability & MCP:* Production React 18 dashboard + full 18-tool Model Context Protocol server.
-  * *Evaluation Rigor:* Verified against 70 labeled evaluation incidents and a 20-scenario virtual-clock harness with $100\%$ determinism.
+  * *Evaluation Rigor:* The rule-based (fallback) judge scores 0.914 accuracy with 0 false stops on 70 incidents we labelled; small local LLM judges stop 75–100% of healthy agents, so rules make the final call (cloud judge not yet measured). A 5-scenario virtual-clock harness; the full demo repeated 20/20 times with identical results. Spend cut vs no CloudSentinel: paraphrase loop 75.6%, exact loop 90.0%, token bomb 98.4%; detect-to-pause 2–4 s, full cycle 6 s (virtual clock).
   * *Production Scale:* 1,000-agent load benchmark: decision tick p95 of 129 ms (12.9% of the 1,000 ms tick; the rule is p95 < 50%).
 
 ---
@@ -51,7 +52,8 @@
 ## Section 4: Demo, Repositories & Access Links
 * **GitHub Repository:** [https://github.com/abdullahalyf/Cloud-Sentinel](https://github.com/abdullahalyf/Cloud-Sentinel) (Public, MIT License)
 * **Live Demo:** https://cloudsentinel-sigma.vercel.app · **API docs:** https://cloudsentinel-api-s080.onrender.com/docs (React dashboard on Vercel, API on Render free tier: the first load can take ~1 minute while the backend wakes up)
-* **Demo Video:** `<YOUTUBE_URL>` (≤ 3:01 walkthrough of "The 3 AM Incident")
+* **Demo Video:** https://youtu.be/BezKhZ-THQ4 (≤ 3:01 walkthrough of "The 3 AM Incident"; the final-round re-recording, 2:56, replaces it on the portal)
+* **Business, market and competition:** [docs/BUSINESS.md](../BUSINESS.md)
 * **Local Run Command:**
   ```powershell
   git clone https://github.com/abdullahalyf/Cloud-Sentinel.git
