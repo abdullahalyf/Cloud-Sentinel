@@ -45,4 +45,6 @@ services:
         value: "true"         # incident memory: the free fallback judge shows Seen before (TJ-F1)
       - key: CS_EMBED_PROVIDER
         value: hash           # offline embeddings, no API key or model download
+      - key: CS_PUBLIC_DEMO
+        value: "1"          # public demo: alert config and test routes are read-only (mentor C4)
       # No SUPABASE_URL / SUPABASE_KEY on purpose: the demo uses SQLite in the container.

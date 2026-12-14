@@ -19,32 +19,53 @@
 
 ---
 
-## 2. With vs Without CloudSentinel Benchmark (O8)
+## 2. With vs Without CloudSentinel Benchmark (O8) — one named metric
 
-Measured over 90 simulated seconds per scenario using `python -m eval.harness --compare`:
+> **Updated 14 Dec 2026 (mentor review A1/A2).** Earlier versions of this table mixed two different
+> percentages. From now on every CloudSentinel document uses **spend cut** as its single headline metric.
 
-| Scenario | Failure Mode | Spend WITH CloudSentinel | Spend WITHOUT CloudSentinel | Immediate $ Saved | Direct Waste Reduction | Protection Mechanism |
-|:---|:---|:---:|:---:|:---:|:---:|:---|
-| **healthy** | Legitimate traffic | $0.0480 | $0.0592 | $0.0112 | 0.0% (Zero false pause) | Adaptive median baseline |
-| **paraphrase_loop** | Semantic loop on Order 4471 | $0.0522 | $0.2135 | **$0.1613** | **96.6%** | Semantic loop detector (Jaccard similarity over normalised word sets) |
-| **exact_loop** | Retrying failing tool cycle | $0.0521 | $0.5193 | **$0.4672** | **98.8%** | Tool cycle detector |
-| **token_bomb** | Massive prompt history dump | $0.1019 | $6.4073 | **$6.3054** | **98.4%** | Hard token rate limit ($< 2$ s kill) |
-| **bad_tool_call** | Rogue 50,000 BDT refund | $0.0898 | $0.1164 + $410.00 | **$410.0266** | **100.0%** | Policy-as-code tool approval gate |
+**Spend cut** = (spend without CloudSentinel − spend with CloudSentinel) ÷ spend without, over the same
+90 simulated seconds, from `python -m eval.harness --compare`. All times are **virtual-clock seconds**.
 
-> **Key Presentation Insight:**  
-> In the paraphrase loop scenario, CloudSentinel detected and paused the agent in **3.0 seconds**, slashing runaway spend by **96.6%**. In high-frequency token bombs, container termination stopped over **$6.30 of runaway cost in under 80 virtual seconds**. In money-moving operations, the human-in-the-loop tool gate prevented **$410.00 (50,000 BDT)** in fraudulent disbursements.
+| Scenario | Spend with | Spend without | Spend cut | Detect-to-pause | Protection |
+|:---|---:|---:|---:|---:|:---|
+| healthy | $0.0480 | $0.0592 | n/a (no pause; **0 false pauses**) | — | Adaptive median baseline |
+| paraphrase_loop | $0.0522 | $0.2135 | **75.6%** | **3 s** | Semantic loop detector (word-overlap / Jaccard) |
+| exact_loop | $0.0521 | $0.5193 | **90.0%** | **4 s** | Tool-cycle detector |
+| token_bomb | $0.1019 | $6.4073 | **98.4%** | **2 s** (kill) | Hard token-rate limit |
+| bad_tool_call | $0.0898 | $0.1164 (+ $410 refund) | refund **held before it ran** | — | Tool approval gate |
+
+**Why the harness also prints 0.0% in some rows.** The harness has a second column, *task-waste
+saved*: the cut in spend that the harness attributes to the failing task itself. It prints 96.6%
+(paraphrase) and 98.8% (exact loop), but 0.0% for token_bomb and bad_tool_call, because those
+scenarios do not mark their spend as task waste. It is a different metric, so we no longer quote it
+as a headline. The $410 refund value is not part of the spend columns.
+
+**Full cycle.** Detect → judge → act → heal takes **6 s** of virtual time in `brain.demo_runner`, and
+the full demo gave identical results in **20/20** repeated runs. The old "Median Time to Detect 5.0 s"
+line mixed both times and has been removed: quote **detect-to-pause** (2–4 s) and **full cycle** (6 s).
 
 ---
 
-## 3. Macro Fleet Economics & ROI Attribution (P5)
+## 3. Judge and loop-detector measurements (mentor review A4/C3)
 
-Across 20 continuous demo cycles (`python -m brain.demo_runner --runs 20`):
-* **Median Time to Detect (MTTD):** **5.0 s**
-* **Time to Intervene:** **0.0 s** (instant container freeze / tool denial)
-* **Average Dollars Saved per Incident:** **$2.2344**
-* **Attributed Waste Reduction:** **> 95%** across rogue fleets
-* **False Positive Rate:** **0.0%** on busy and bursty healthy agents
+| Judge on 70 labelled incidents | Accuracy | Healthy agents wrongly stopped |
+|:---|---:|---:|
+| Rule-based (default, makes the final call) | **0.914** | **0%** |
+| qwen2.5:7b (Ollama, local) | 0.529 | 75% |
+| qwen2.5:3b | 0.500 | 97% |
+| llama3.2:3b | 0.486 | 100% |
+| Cloud judge (Gemini / Claude) | not run yet | not run yet |
 
+Source: [docs/research/SUMMARY.md](../docs/research/SUMMARY.md). To add the cloud row:
+`python -m brain.judge_eval --judge gemini` with a free Gemini key.
+
+**Hard paraphrases** (`python -m eval.paraphrase_hard`, 20 heavily reworded loops + 20 healthy agents):
+the word-overlap layer alone catches **2/20** with 0/20 false flags. A candidate rule (≥75% of prompts
+share the same 4+ digit id) would catch **12/20** with 0/20 false flags; it is **not enabled** in the
+product. In the product, tool-cycle checks, hard limits and budgets are the backstop.
+
+Security detectors: precision 1.0 / recall 1.0 **on our own labelled set** of 115 cases.
 
 ---
 

@@ -770,3 +770,14 @@ def test_memory_and_verdict_shapes_match_the_mock(looping, cfg, memory, recent_d
     real_row = real.get("/v1/verdicts").json()["items"][0]
     mock_row = mock.get("/v1/verdicts").json()["items"][0]
     assert set(real_row) | set(C3) == set(mock_row) | set(C3)
+
+
+def test_the_public_demo_cannot_change_or_test_alerts(sim, cfg, monkeypatch):
+    """CS_PUBLIC_DEMO=1: a visitor may read the alert settings but not point them at another URL."""
+    monkeypatch.setenv("CS_PUBLIC_DEMO", "1")
+    fake = FakeEmitter()
+    c = alerts_client(sim, cfg, fake)
+    before = c.get("/v1/alerts/config").json()
+    assert c.put("/v1/alerts/config", json={"webhook_url": "http://localhost:8080/x"}).status_code == 403
+    assert c.post("/v1/alerts/test").status_code == 403
+    assert c.get("/v1/alerts/config").json() == before and fake.configured == []
