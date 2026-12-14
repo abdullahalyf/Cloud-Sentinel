@@ -77,6 +77,9 @@ OLLAMA_CONTEXT_TOKENS = 8192
 OLLAMA_KEEP_ALIVE = "30m"
 
 
+GEMINI_MIN_TIMEOUT_SECONDS = 10.0   # Gemini's minimum request deadline
+
+
 def gemini_http_options(timeout_seconds: float) -> dict:
     """
     How the Gemini client calls the API: v1beta (accepts a system instruction), a hard timeout
@@ -84,8 +87,10 @@ def gemini_http_options(timeout_seconds: float) -> dict:
     once answered 503 only after ~45 s; with this the deterministic fallback decides within
     CS_JUDGE_TIMEOUT_SECONDS instead.
     """
+    # Gemini rejects any request whose deadline is under 10 s (400 INVALID_ARGUMENT), which would
+    # make every call fail and the fallback answer silently, so never send less than that.
     return {"api_version": GEMINI_API_VERSION,
-            "timeout": int(timeout_seconds * 1000),
+            "timeout": int(max(timeout_seconds, GEMINI_MIN_TIMEOUT_SECONDS) * 1000),
             "retry_options": {"attempts": 1}}
 
 SYSTEM_PROMPT = """You are the judgment engine of CloudSentinel, a circuit breaker that protects a \
