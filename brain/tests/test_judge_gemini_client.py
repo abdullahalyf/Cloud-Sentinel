@@ -29,12 +29,18 @@ def test_gemini_client_uses_v1beta(cfg, monkeypatch):
     assert judge.provider == "gemini"
     opts = seen["http_options"]
     assert opts["api_version"] == "v1beta" == GEMINI_API_VERSION
-    assert opts["timeout"] == 8000                 # google-genai wants milliseconds
+    assert opts["timeout"] == 10000                # milliseconds; 8 s is raised to Gemini's 10 s minimum
     assert opts["retry_options"] == {"attempts": 1}  # no automatic retry
 
 
 def test_gemini_options_follow_the_timeout_setting():
-    assert gemini_http_options(2.5)["timeout"] == 2500
+    assert gemini_http_options(30.0)["timeout"] == 30000
+
+
+def test_gemini_timeout_never_goes_below_the_api_minimum():
+    # Gemini answers 400 to any deadline under 10 s, so every call would fall back silently
+    assert gemini_http_options(2.5)["timeout"] == 10000
+    assert gemini_http_options(8.0)["timeout"] == 10000
 
 
 def test_judge_timeout_setting(monkeypatch):
