@@ -312,12 +312,11 @@ This is the table for Orin's slide (O16).
 | `claude` | `claude-sonnet-5-5` | not run | not run | not run | not run | not run | not run | not run | **not run** — no `ANTHROPIC_API_KEY` |
 | `claude` | `claude-opus-5-5` | not run | not run | not run | not run | not run | not run | not run | **not run** — no `ANTHROPIC_API_KEY` |
 | `claude` | `claude-fable-5-1` | not run | not run | not run | not run | not run | not run | not run | **not run** — no `ANTHROPIC_API_KEY` |
-| `gemini` | `gemini-2.5-flash` | not run | not run | not run | not run | not run | not run | not run | **not run** — no `GEMINI_API_KEY` |
+| `gemini` | `gemini-3.8-flash` | not run | not run | not run | not run | not run | not run | not run | **not run** — see [the 2026-12-14 attempt](#gemini-attempt-2026-12-14) |
 
-**Read this table honestly: only one row is measured.** The other five are `not run` because this
-machine has no key for any of them — the `.env` in the repo is the untouched `.env.example`
-template. Every one of those rows is a real, working code path (`--judge claude --model …`),
-tested offline with a fake client; only the key is missing.
+**Read this table honestly: only one row is measured.** The other five are `not run`: there is no
+Claude key, and the Gemini run could not finish ([why](#gemini-attempt-2026-12-14)). Local
+models are reported separately under [TM-1](#tm-1-2026-11-29-local-judge-with-ollama).
 
 What the one measured row already says:
 
@@ -378,9 +377,9 @@ sends the same system prompt with `VERDICT_SCHEMA` as `format` (first `format: "
 timeout, an error, or a reply without a valid `action` is answered by the fallback judge, and the
 reason starts with `[ollama unavailable]`.
 
-**Result: none of the three local models we tested is good enough to control real agents.** All of
-them stop too many healthy agents. The fallback judge had much higher accuracy, F1 and precision,
-and a much lower false-positive rate. Do not use these models to stop real agents.
+**Result: no local model we tested beats the rule-based fallback judge.** The three small models
+(3B and 7B) stop far too many healthy agents: do not use them to stop real agents. A 14B model,
+[measured later](#14b-model-2026-12-14), is much better but still behind the fallback.
 
 ### Results with the strict reply format (current code)
 
@@ -534,6 +533,43 @@ models' own answers only use this (change the model name for the second row):
 ```bash
 python -c "from brain.judge_eval import run_eval, metrics_from_rows; from shared.config import settings; rows = run_eval(settings, judge='ollama', model='qwen2.5:3b')['rows']; own = [r for r in rows if r['source'] == 'ollama']; print(len(own), metrics_from_rows(own))"
 ```
+
+## 14B model (2026-12-14)
+
+`qwen2.5:14b` on the same 70 incidents, at commit `4514d0b`. **It answered all 70 itself.**
+
+| Judge | Accuracy | F1 | Precision | Recall | False-positive rate | Latency p50 | Latency p95 |
+|---|---|---|---|---|---|---|---|
+| Fallback only | **0.914** | **0.903** | **1.000** | 0.824 | **0.000** | 0 ms | 0 ms |
+| `qwen2.5:14b` | 0.886 | 0.879 | 0.906 | 0.853 | 0.083 | 1961 ms | 2945 ms |
+
+- It stopped 29 of the 34 bad agents and 3 of the 36 healthy ones (all three `legit_burst`). The
+  fallback stops 28 and 0.
+- The five misses are three `budget_leak`, one memory leak and one token bomb: it answered WARN.
+- **Its pattern labels are not usable:** 69 of 70 answers said `prompt_injection`, one `memory_leak`.
+  It decides whether to stop far better than it says why.
+- A second run gave the same scores (p50 1921 ms, p95 2951 ms, slowest call 3396 ms).
+- Setup: the machine above, Ollama 0.40.19, 100% on the GPU (10 GB loaded), `num_ctx` 8192,
+  `temperature` 0, the default 8 s timeout. Model ID `7cdf5a0187d5`, licence Apache 2.0.
+- Raw output: [judge-14b-and-gemini.md](../evidence/judge-14b-and-gemini.md).
+
+```bash
+ollama pull qwen2.5:14b
+python -m brain.judge_eval --judge ollama --model qwen2.5:14b
+```
+
+## Gemini attempt (2026-12-14)
+
+**No Gemini score exists.** `gemini-3.8-flash` answered 0 of the 70 incidents on a free API key.
+
+- The free tier allows **20 requests a day** for this model (Google's error:
+  `GenerateRequestsPerDayPerProjectPerModel-FreeTier`, value 20). Failed calls count.
+- Before the limit was reached, calls failed with 504 (deadline expired) or 503 (high demand), with
+  a 30 s timeout.
+- **At the time of this run, the default `CS_JUDGE_TIMEOUT_SECONDS=8` made every Gemini call fail:** the
+  API refuses a deadline under 10 s (400 `INVALID_ARGUMENT`), and the fallback answered instead.
+  **Fixed in PR #143:** the Gemini client now never sends less than 10 s. Still check the
+  `Answered by:` line before trusting a score.
 
 ## TM-2 (2026-12-01): OpenAI-compatible judge
 

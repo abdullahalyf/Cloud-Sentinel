@@ -52,13 +52,15 @@ line mixed both times and has been removed: quote **detect-to-pause** (2–4 s) 
 | Judge on 70 labelled incidents | Accuracy | Healthy agents wrongly stopped |
 |:---|---:|---:|
 | Rule-based (default, makes the final call) | **0.914** | **0%** |
+| qwen2.5:14b (Ollama, local, measured 14 Dec) | 0.886 | 8% (3 of 36) |
 | qwen2.5:7b (Ollama, local) | 0.529 | 75% |
 | qwen2.5:3b | 0.500 | 97% |
 | llama3.2:3b | 0.486 | 100% |
-| Cloud judge (Gemini / Claude) | not run yet | not run yet |
+| Cloud judge (Gemini / Claude) | not measured: Gemini answered 0 of 70 on the free tier (20 requests/day, 503/504) | — |
 
-Source: [docs/research/SUMMARY.md](../docs/research/SUMMARY.md). To add the cloud row:
-`python -m brain.judge_eval --judge gemini` with a free Gemini key.
+Source: [docs/research/SUMMARY.md](../docs/research/SUMMARY.md) and
+[docs/evidence/judge-14b-and-gemini.md](../docs/evidence/judge-14b-and-gemini.md) (raw output, measured by Tamjid).
+The 14B model is much better than the small ones but still behind the rules, so rules keep the final call.
 
 **Hard paraphrases** (`python -m eval.paraphrase_hard`, 20 heavily reworded loops + 20 healthy agents):
 the word-overlap layer alone catches **2/20** with 0/20 false flags. A candidate rule (≥75% of prompts
