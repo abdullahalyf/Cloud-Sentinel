@@ -19,7 +19,7 @@ CloudSentinel watches autonomous AI agents through standard OpenTelemetry spans.
 |---|---|
 | 🌐 **Live demo** | [cloudsentinel-sigma.vercel.app](https://cloudsentinel-sigma.vercel.app) (first load can take ~1 min while the free backend wakes up) |
 | 📘 **API docs (Swagger)** | [cloudsentinel-api-s080.onrender.com/docs](https://cloudsentinel-api-s080.onrender.com/docs) |
-| 🎬 **Demo video** | [youtu.be/BezKhZ-THQ4](https://youtu.be/BezKhZ-THQ4) (the final-round re-recording replaces it on the portal) |
+| 🎬 **Demo video** | [youtu.be/fTWKG88j3kI](https://youtu.be/fTWKG88j3kI) (final-round video, 2:56) |
 | 🗣️ **Pitch deck & video script** | [docs/research/pitch-deck-and-script.md](docs/research/pitch-deck-and-script.md) |
 | 💼 **Business: market, buyers, pricing, competition** | [docs/BUSINESS.md](docs/BUSINESS.md) |
 | 📝 **Submission draft** | [docs/research/submission-draft.md](docs/research/submission-draft.md) |
