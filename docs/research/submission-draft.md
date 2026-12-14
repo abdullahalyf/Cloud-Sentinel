@@ -44,7 +44,7 @@
   * **Prove (ROI Engine):** Estimates the dollars saved per intervention using calibrated horizon formulas, attributing cost per successful task and dollars wasted.
 * **Winning Signal Alignment:**
   * *Observability & MCP:* Production React 18 dashboard + full 18-tool Model Context Protocol server.
-  * *Evaluation Rigor:* The rule-based (fallback) judge scores 0.914 accuracy with 0 false stops on 70 incidents we labelled; small local LLM judges stop 75–100% of healthy agents, so rules make the final call (cloud judge not yet measured). A 5-scenario virtual-clock harness; the full demo repeated 20/20 times with identical results. Spend cut vs no CloudSentinel: paraphrase loop 75.6%, exact loop 90.0%, token bomb 98.4%; detect-to-pause 2–4 s, full cycle 6 s (virtual clock).
+  * *Evaluation Rigor:* The rule-based (fallback) judge scores 0.914 accuracy with 0 false stops on 70 incidents we labelled; a 14B local model reaches 0.886 with 3 of 36 false stops and small models stop 75–100% of healthy agents, so rules make the final call (cloud judge not yet measured: Gemini's free tier answered 0 of 70). A 5-scenario virtual-clock harness; the full demo repeated 20/20 times with identical results. Spend cut vs no CloudSentinel: paraphrase loop 75.6%, exact loop 90.0%, token bomb 98.4%; detect-to-pause 2–4 s, full cycle 6 s (virtual clock).
   * *Production Scale:* 1,000-agent load benchmark: decision tick p95 of 129 ms (12.9% of the 1,000 ms tick; the rule is p95 < 50%).
 
 ---
