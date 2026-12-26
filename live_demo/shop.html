@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopBD agents</title>
+<style>
+:root { --ink:#0b0b0b; --paper:#fafafa; --line:#dcdcdc; --grey:#5e5e5e; --red:#c9252b; --green:#1a6b45; --amber:#8a5300; }
+* { box-sizing:border-box; }
+body { margin:0; height:100vh; overflow:hidden; display:flex; flex-direction:column; background:var(--paper); color:var(--ink);
+  font:17px/1.45 Geist, "Segoe UI", Arial, sans-serif; }
+header { display:flex; align-items:flex-end; justify-content:space-between; gap:32px; padding:24px 32px 20px; }
+h1 { margin:0; font-size:30px; letter-spacing:-.5px; }
+header p { margin:4px 0 0; color:var(--grey); }
+.money { text-align:right; }
+.money b { display:block; font-size:52px; line-height:1; letter-spacing:-2px; font-variant-numeric:tabular-nums; }
+.money span { color:var(--grey); }
+.money.lost b, .money.lost span { color:var(--red); }
+main { flex:1; min-height:0; overflow:hidden; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-block:2px solid var(--ink); }
+.agent { padding:20px 24px; border-left:1px solid var(--line); min-width:0; overflow:hidden; }
+.agent:first-child { border-left:0; }
+.agent.alert { background:#0b0b0b; color:#fafafa; }
+.agent h2 { margin:0; font-size:24px; letter-spacing:-.3px; }
+.job { margin:0 0 14px; color:var(--grey); }
+.alert .job, .alert time { color:#b8b8b8; }
+.state { display:inline-block; margin:8px 0 6px; padding:3px 12px; border-radius:6px; font-weight:600; background:#e4f3ea; color:var(--green); }
+.state.paused, .state.killed { background:var(--red); color:#fff; }
+.state.probation, .state.suspicious, .state.hold { background:#ffe9c7; color:var(--amber); }
+.state.waiting { background:#ececec; color:var(--grey); }
+ol { list-style:none; margin:0; padding:0; }
+li { padding:8px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; }
+.alert li { border-color:#333; }
+time { display:block; font-size:13px; color:var(--grey); font-variant-numeric:tabular-nums; }
+li.bad { color:var(--red); } .alert li.bad { color:#ff8a8d; }
+li.hold, li.stop { font-weight:600; }
+footer { flex:none; display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:18px 32px 22px; }
+button { font:600 17px/1 inherit; font-family:inherit; padding:15px 20px; border-radius:8px; border:2px solid var(--ink); background:transparent; color:var(--ink); cursor:pointer; }
+button:hover { background:#ececec; }
+button:focus-visible { outline:3px solid #2f6fed; outline-offset:2px; }
+button.on { background:var(--red); border-color:var(--red); color:#fff; }
+button.quiet { margin-left:auto; border-color:var(--line); }
+kbd { font:600 14px/1 Consolas, monospace; margin-right:8px; opacity:.7; }
+@media (max-width:900px) { body { height:auto; min-height:100vh; overflow:auto; } main { grid-template-columns:1fr 1fr; } header { flex-wrap:wrap; } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>ShopBD</h1><p id="model"></p></div>
+  <div class="money" id="money"><b id="balance"></b><span id="moved"></span></div>
+</header>
+<main id="agents"></main>
+<footer>
+  <button data-fault="refund_raw"><kbd>1</kbd>Wrong price, no protection</button>
+  <button data-fault="refund"><kbd>2</kbd>Wrong price, protected</button>
+  <button data-fault="loop"><kbd>3</kbd>Break the order service</button>
+  <button data-fault="flood"><kbd>4</kbd>Flood the report agent</button>
+  <button class="quiet" id="reset"><kbd>R</kbd>Start again</button>
+</footer>
+<script>
+const jobs = { support:["Support","Answers customers"], refund:["Refund","Sends money back"],
+               report:["Report","Writes sales notes"], delivery:["Delivery","Sends riders out"] };
+const names = { healthy:"Healthy", suspicious:"Checking", paused:"Paused", probation:"Back on trial", killed:"Killed" };
+const taka = n => "Tk " + n.toLocaleString("en-IN");
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const post = path => fetch(path, { method:"POST" }).then(draw).catch(() => {});
+async function draw() {
+  let s;
+  try { s = await (await fetch("/state?full=1")).json(); }
+  catch { $("model").textContent = "The demo is not running."; return; }
+  $("model").textContent = s.busy || (s.model === "stand-in" ? "Four agents. AI answers are a stand-in." : "Four agents. AI model on this laptop: " + s.model);
+  $("balance").textContent = taka(s.balance);
+  const big = s.moves.filter(m => m.amount > 5000).reduce((a, m) => a + m.amount, 0);
+  $("money").classList.toggle("lost", big > 0);
+  $("moved").textContent = big ? taka(big) + " sent by mistake" : "shop balance";
+  const box = $("agents"), out = document.createDocumentFragment();
+  for (const id in jobs) {
+    const lines = s.logs[id].slice().reverse(), hold = lines[0] && lines[0].kind === "hold";
+    const state = s.states[id], stopped = state === "paused" || state === "killed";
+    const card = el("section", "agent" + (stopped || hold ? " alert" : ""));
+    card.append(el("h2", "", jobs[id][0]), el("span", "state " + (hold && !stopped ? "hold" : state || "waiting"),
+      hold && !stopped ? "Money on hold" : names[state] || "Starting"), el("p", "job", jobs[id][1]));
+    const list = el("ol");
+    for (const l of lines) { const li = el("li", l.kind); li.append(el("time", "", l.at), l.text); list.append(li); }
+    card.append(list); out.append(card);
+  }
+  box.replaceChildren(out);
+  for (const b of document.querySelectorAll("[data-fault]")) b.classList.toggle("on", !!s.faults[b.dataset.fault]);
+}
+document.querySelectorAll("[data-fault]").forEach(b => b.onclick = () => { post("/fault/" + b.dataset.fault); b.blur(); });
+$("reset").onclick = () => post("/reset");
+addEventListener("keydown", e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const b = document.querySelectorAll("[data-fault]")[+e.key - 1];
+  if (b) b.click(); else if (e.key.toLowerCase() === "r") $("reset").click();
+});
+draw(); setInterval(draw, 700);
+</script>
+</body>
+</html>
